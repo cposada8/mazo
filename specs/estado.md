@@ -369,12 +369,12 @@ solver. `roadmap.md` has the phases:
 
 1. Phase 112 — Cada uno pone uno: el reparto de secretos (shared layer; the duel moved onto it).
 2. Phase 113 — Palabras: cada uno pone una.
-3. Phase 114 — La puerta: iniciar sesión o entrar como invitado (Clerk, as `fwc_2026`).
-4. Phase 115 — Quién entró y cuándo (the panel).
-5. Phase 116 — Cada palabra jugada queda guardada (SQL; signed-in users only).
-6. Phase 117 — Tus estadísticas (summary and table by word, one page).
-7. Phase 118 — Punto y Fama: cada uno pone uno.
-8. Phase 119 — El bot, dentro de Punto y Fama.
+3. Phase 114 — Punto y Fama: cada uno pone uno.
+4. Phase 115 — El bot, dentro de Punto y Fama.
+5. Phase 116 — La puerta: iniciar sesión o entrar como invitado (Clerk, as `fwc_2026`).
+6. Phase 117 — Quién entró y cuándo (the panel).
+7. Phase 118 — Cada palabra jugada queda guardada (SQL; signed-in users only).
+8. Phase 119 — Tus estadísticas (summary and table by word, one page).
 
 **Milestone 8, el Mentiroso** (the owner, 2026-11-05), closed. Its rules are
 `specs/mentiroso-rules.md`, settled; `roadmap.md` has the phases:

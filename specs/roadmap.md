@@ -4103,7 +4103,9 @@ word and guesses the other three. The duel already holds secrets on the
 server and keeps them out of every response until the end, so that part
 is moved into the race's shared layer first, and both games stand on it.*
 
-*The door comes before statistics, so every board recorded belongs to a
+*The four that need no sign-in come first (the owner, 2026-11-26): the
+sets, in Palabras and Punto y Fama, and the bot moved inside. Then the
+door, and the door before statistics, so every board recorded belongs to a
 signed-in user from the first day and nothing has to be claimed later.
 Nothing played before it is counted.*
 
@@ -4150,13 +4152,35 @@ not in the dictionary is refused, each guesses the other two — no word is
 in any response before the end but its setter's, and the finish table
 says who set each one.
 
-### Phase 114 — La puerta: iniciar sesión o entrar como invitado
+### Phase 114 — Punto y Fama: cada uno pone uno
+The duel grows to **2–8 players** on Phase 112: each sets a number for
+the others and guesses everyone else's, one after another. «Duelo» keeps
+its name for two; with more, the lobby says «Cada uno pone uno». No try
+limit, as ever, so everyone gets to finish (the duel's rule); the ranking
+is **fewer tries in total**, then time. At the end, every number turned
+over, with who set it and each player's guesses.
+
+**Done when:** four phones play it to the end, each guessing three
+numbers, no number in any response before the end but its setter's; and
+a two-player duel plays exactly as before.
+
+### Phase 115 — El bot, dentro de Punto y Fama
+The bot that guesses your number stops being a door of its own beside the
+four games: entering Punto y Fama offers **«Contra el bot»** next to the
+ways to play with people, and it opens the same `/punto-y-fama/bot`,
+still in the phone alone, still offline. The link under the games goes;
+the rules pages point to the new place.
+
+**Done when:** the home page shows four games and no fifth link; the bot
+is reached from inside Punto y Fama, and still plays with the network cut.
+
+### Phase 116 — La puerta: iniciar sesión o entrar como invitado
 The app goes behind a door, the way `fwc_2026` is: the first time a phone
 opens Mazo it sees **«Iniciar sesión»** (Clerk) or **«Entrar como
 invitado»** — a name and nothing more, which becomes the alias at every
 table. Not to keep anyone out, but so the owner can see who comes in
-(Phase 115), and so a signed-in player's statistics have someone to belong
-to (Phase 116).
+(Phase 117), and so a signed-in player's statistics have someone to belong
+to (Phase 118).
 
 - **Once per phone.** The entry is remembered for a long time; nobody is
   asked again on every visit. An invitation link opened by a friend asks
@@ -4178,7 +4202,7 @@ a name and plays with it as alias; another signs in and stays signed in
 after a reload; an invitation link goes door → table; the bots still play
 offline on a phone that has entered.
 
-### Phase 115 — Quién entró y cuándo
+### Phase 117 — Quién entró y cuándo
 In the owner's panel, **«Entradas»**: every entry, newest first — the
 name, user or guest, the date and time. One row per visit, not per page
 (`fwc_2026`'s `LoginEvent`, de-duped by a session cookie). And per person,
@@ -4188,7 +4212,7 @@ how many visits and the last one, to see at a glance who comes back.
 in the panel with the right names and times, a reload adds no row, and a
 visit the next day does.
 
-### Phase 116 — Cada palabra jugada queda guardada
+### Phase 118 — Cada palabra jugada queda guardada
 When a Palabras partida ends, the server keeps **one row per signed-in
 player and word**: the word, who set it (the bag, or a player), the tries
 typed, how many, guessed or missed, the mode, the length, the date. Guests
@@ -4199,7 +4223,7 @@ then `mazo` before the release. No page yet; the panel counts the rows.
 leaves ten rows with their tries, an abandoned seat's unfinished words are
 not counted, and nothing is written twice.
 
-### Phase 117 — Tus estadísticas
+### Phase 119 — Tus estadísticas
 One page for the signed-in player, from the identity sheet and from
 Palabras' lobby and finish table — all their numbers together (the owner,
 2026-11-26: they are all statistics of the player):
@@ -4219,28 +4243,6 @@ counting.
 **Done when:** after three partidas under a user, every number on the page
 — summary and table — matches the rows by hand, a word played twice shows
 2 intentada, and sorting by average tries puts the hardest on top.
-
-### Phase 118 — Punto y Fama: cada uno pone uno
-The duel grows to **2–8 players** on Phase 112: each sets a number for
-the others and guesses everyone else's, one after another. «Duelo» keeps
-its name for two; with more, the lobby says «Cada uno pone uno». No try
-limit, as ever, so everyone gets to finish (the duel's rule); the ranking
-is **fewer tries in total**, then time. At the end, every number turned
-over, with who set it and each player's guesses.
-
-**Done when:** four phones play it to the end, each guessing three
-numbers, no number in any response before the end but its setter's; and
-a two-player duel plays exactly as before.
-
-### Phase 119 — El bot, dentro de Punto y Fama
-The bot that guesses your number stops being a door of its own beside the
-four games: entering Punto y Fama offers **«Contra el bot»** next to the
-ways to play with people, and it opens the same `/punto-y-fama/bot`,
-still in the phone alone, still offline. The link under the games goes;
-the rules pages point to the new place.
-
-**Done when:** the home page shows four games and no fifth link; the bot
-is reached from inside Punto y Fama, and still plays with the network cut.
 
 ---
 
