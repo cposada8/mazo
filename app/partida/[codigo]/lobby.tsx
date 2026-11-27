@@ -287,12 +287,20 @@ export function Lobby({
           La mesa <span className="text-muted-foreground">· {NOMBRE_DE_JUEGO[juego]}</span>
         </h1>
         {juego === 'puntoyfama' && (
-          <Link
-            href="/como-se-juega/punto-y-fama"
-            className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
-          >
-            Cómo se juega Punto y Fama
-          </Link>
+          <span className="flex gap-4">
+            <Link
+              href="/como-se-juega/punto-y-fama"
+              className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+            >
+              Cómo se juega Punto y Fama
+            </Link>
+            <Link
+              href="/estadisticas?juego=puntoyfama"
+              className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+            >
+              Tus estadísticas
+            </Link>
+          </span>
         )}
         {juego === 'palabras' && (
           <span className="flex gap-4">
@@ -303,7 +311,7 @@ export function Lobby({
               Cómo se juega Palabras
             </Link>
             <Link
-              href="/estadisticas"
+              href="/estadisticas?juego=palabras"
               className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
             >
               Tus estadísticas

@@ -157,15 +157,18 @@ model PartidaJugada {
 
   @@unique([usuario, partidaId])
   @@index([usuario, creadaEn])
+  @@index([usuario, juego, largo])
 }
 
-/// One word one signed-in player ended in a Palabras partida (Phase 118):
-/// guessed or missed, with every try. The word in play when a race closed is
-/// not one — it was never ended.
+/// One secret one signed-in player ended in a race (Phase 118): a Palabras
+/// word or, since Phase 121, a Punto y Fama number — guessed or missed, with
+/// every try. The one in play when a race closed is not one: never ended.
 model PalabraJugada {
   id         String   @id @default(cuid())
   usuario    String
   partidaId  String
+  /// 'palabras' | 'puntoyfama' (Phase 121).
+  juego      String   @default("palabras")
   /// Its place in this player's list, 0-based.
   indice     Int
   palabra    String
@@ -181,4 +184,5 @@ model PalabraJugada {
 
   @@unique([usuario, partidaId, indice])
   @@index([usuario, palabra])
+  @@index([usuario, juego, largo])
 }

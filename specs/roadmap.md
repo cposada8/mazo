@@ -4382,6 +4382,66 @@ were. In the browser: Tomás through AGUJA and ARADA, me through AGUJA with
 no response; «AR» still there after closing.
 ---
 
+## Asked for after v2.6.1
+
+*The owner, 2026-11-27: statistics for Punto y Fama too. «Ahí los números
+no son tan importantes»: which number it was matters little — what does is
+**how many you have guessed and in how many tries**, with the spread of
+tries. So no table by number, unlike Palabras; the spread is the heart of
+the page. Partidas won stay apart at the end, as in Palabras (v2.6.1).*
+
+*Only the races count — «Números límite», «Tiempo límite» and «Cada uno
+pone uno». The bot is the bot guessing *your* number, and the old duel is
+no longer opened (Phase 114 replaced it): neither is recorded. Nothing
+played before Phase 121 is counted.*
+
+### Phase 121 — Cada número jugado queda guardado ✅
+When a Punto y Fama race closes, each seat with a signed-in user behind it
+keeps what Palabras keeps (Phase 118): one row for the partida — mode,
+digits, place, players, won — and one per number they ended, with whether
+they got it, how many tries and which. The same tables, told apart by the
+game: `PalabraJugada` gains `juego` (`prisma/sql/121-numeros-jugados.sql`,
+additive, `'palabras'` for every row already there). Written once, by the
+request that sees the race close — a last guess, the clock, or a leave.
+
+**Done when:** a race of each kind under a user leaves one partida row and
+one row per number ended, with the right tries; a guest beside them leaves
+nothing; the Palabras statistics are unchanged by it.
+
+**Done.** `lib/server/registro.ts` records either race (`registrarCarrera`),
+hooked into Punto y Fama's referee (`alCerrar`) and its own leave
+(`retirarDeCarreraPF`); the duel is skipped. `PalabraJugada.juego` and an
+index on both tables by user, game and length (`121-numeros-jugados.sql`,
+applied to `mazo-dev`). Tested: a race of two numbers — one at once, one
+after a miss — and a guest beside it; a race closed by two leaves.
+
+### Phase 122 — Tus estadísticas de Punto y Fama ✅
+The same page, `/estadisticas`, with the game chosen at the top —
+**Palabras · Punto y Fama** — and, under Punto y Fama, the number of
+digits (four by default) the way Palabras has letters:
+
+- **Three figures:** números adivinados, **promedio de intentos**, and your
+  best — the fewest tries a number took.
+- **En cuántos intentos — the spread**, one bar per count from 1 to the
+  most it has taken, a long tail folded into one last bar («15+»), and a
+  bar for those not guessed only when there is any. Your average marked on
+  it.
+- **Partidas**, apart at the end: played, won.
+
+No table by number and no list of numbers. Entrances: Punto y Fama's lobby
+and its finish screen, as Palabras has.
+
+**Done when:** after a few races under a user, every figure and bar
+matches the rows by hand, the digits tabs split them, and the Palabras tab
+shows exactly what it did before.
+
+**Done.** `estadisticasPF` beside `estadisticasDe`, which now reads
+Palabras' rows only. The page's head is shared: title, name, the game as
+tabs, and «4 cifras · 5 cifras» or letters. The average is the bold count
+on the spread, with a note under it. Lobby and finish screen link to the
+game's own tab. In the browser at phone width: fifteen numbers of four
+digits and one of five — 7.3 average, best 3, a 21-try number in «15+».
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:

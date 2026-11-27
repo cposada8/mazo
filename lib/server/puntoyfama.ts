@@ -25,8 +25,14 @@ import {
   vistaPuntoYFama,
 } from '@/lib/engine/puntoyfama'
 import { limpiarCodigo } from '@/lib/codigo'
-import { type MesaCarrera, type ResultadoDeCarrera, arbitroDeCarrera } from './carrera'
+import {
+  type MesaCarrera,
+  type ResultadoDeCarrera,
+  arbitroDeCarrera,
+  retirarDeCarrera as retirarDeLaCarrera,
+} from './carrera'
 import { prisma } from './db'
+import { registrarPuntoYFama } from './registro'
 
 // ------------------------------------------------------------- the races
 
@@ -38,7 +44,14 @@ const arbitro = arbitroDeCarrera<IntentoPF, VistaPuntoYFama>({
   intentar: intentarNumero,
   vista: vistaPuntoYFama,
   poner: ponerNumero,
+  // Phase 121: a signed-in player's numbers are kept when the race closes.
+  alCerrar: registrarPuntoYFama,
 })
+
+/** Leaving a Punto y Fama race; if it closes the race, what was played is kept (Phase 121). */
+export function retirarDeCarreraPF(partidaId: string, indice: number) {
+  return retirarDeLaCarrera(partidaId, indice, registrarPuntoYFama)
+}
 
 export const leerCarreraPF = arbitro.leer
 export const intentarEnCarreraPF = arbitro.intentar
