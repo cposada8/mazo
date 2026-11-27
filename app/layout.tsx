@@ -3,6 +3,9 @@ import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { ClerkProvider } from "@clerk/nextjs";
+import { esES } from "@clerk/localizations";
+import { Cuenta } from "@/components/cuenta";
 import { ProveedorDeConsultas } from "@/components/consultas";
 import { ProveedorDeIdentidad } from "@/components/identidad";
 import { ProveedorDeTema, SelectorDeTema } from "@/components/tema";
@@ -39,7 +42,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Mazo",
-  description: "Juegos de cartas: Carioca y Mentiroso.",
+  description: "Carioca, el Mentiroso, Palabras y Punto y Fama.",
 };
 
 // `cover` lets the table reach the notch's row instead of living in a
@@ -64,10 +67,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             the theme class does, so a reload does not flash the default one
             (Phase 43). */}
         <script dangerouslySetInnerHTML={{ __html: GUION_DEL_BLANCO }} />
+        <ConPuerta>
         <ProveedorDeTema>
           <ProveedorDeConsultas>
             <ProveedorDeIdentidad aliases={leerAliases()}>
               <div className="mx-auto flex w-full max-w-3xl items-center justify-end gap-3 px-4 pt-3">
+                {HAY_PUERTA && <Cuenta />}
                 {/* Brightness sits beside the theme because it is the same
                     kind of decision: how this screen should look in the room
                     it is being read in. */}
@@ -78,7 +83,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </ProveedorDeIdentidad>
           </ProveedorDeConsultas>
         </ProveedorDeTema>
+        </ConPuerta>
       </body>
     </html>
+  );
+}
+
+/**
+ * The door (Phase 116): Clerk only where its keys are. Inside <body>, as
+ * Clerk's Core 3 asks; in Spanish, and pointing at Mazo's own pages.
+ */
+const HAY_PUERTA = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+function ConPuerta({ children }: { children: React.ReactNode }) {
+  if (!HAY_PUERTA) return <>{children}</>;
+  return (
+    <ClerkProvider localization={esES} signInUrl="/entrar" signUpUrl="/registro">
+      {children}
+    </ClerkProvider>
   );
 }

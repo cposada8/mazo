@@ -4211,7 +4211,7 @@ is reached from inside Punto y Fama, and still plays with the network cut.
 opens `/punto-y-fama/bot`, untouched and still offline. The rules say
 where it is now. In the browser: the button, the seat gone, the bot open.
 
-### Phase 116 — La puerta: iniciar sesión o entrar como invitado
+### Phase 116 — La puerta: iniciar sesión o entrar como invitado ✅
 The app goes behind a door, the way `fwc_2026` is: the first time a phone
 opens Mazo it sees **«Iniciar sesión»** (Clerk) or **«Entrar como
 invitado»** — a name and nothing more, which becomes the alias at every
@@ -4241,6 +4241,23 @@ to (Phase 118).
 a name and plays with it as alias; another signs in and stays signed in
 after a reload; an invitation link goes door → table; the bots still play
 offline on a phone that has entered.
+
+**Done.** `proxy.ts` (Clerk's middleware) lets through a Clerk session or
+a guest's signed cookie (`mazo_invitado`, a year; `lib/entrada.ts`, from
+`fwc_2026`'s `lib/guest.ts`); anyone else goes to `/entrar?volver=…`, and
+an API call without either gets 401. `/entrar` is «Entrar como invitado» —
+the phone's alias offered — over Clerk's `<SignIn>`, in Spanish;
+`/registro` is `<SignUp>`. `GET/POST/DELETE /api/entrada` read, enter and
+leave as a guest. The site's bar shows the name and a «Salir» that signs
+out or drops the cookie; an account's name becomes the alias the first
+time a phone sees it. Clerk is `fwc_2026`'s application (the owner,
+2026-11-26: «usa la de fwc … le puedes cambiar el nombre»); its two keys
+went to the project's env vars for all three environments and to
+`.env.local`. In the browser: `/partida/ABCDE` sent to the door and back
+after «Esteban»; «Salir» back to the door; a test account (made through
+Clerk's API — Clerk's bot check, rightly, stops a scripted sign-up) signed
+in with a sign-in ticket, its name in the bar and as the alias, and
+«Cerrar sesión» back to the door.
 
 ### Phase 117 — Quién entró y cuándo
 In the owner's panel, **«Entradas»**: every entry, newest first — the
