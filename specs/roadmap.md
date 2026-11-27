@@ -4109,7 +4109,7 @@ door, and the door before statistics, so every board recorded belongs to a
 signed-in user from the first day and nothing has to be claimed later.
 Nothing played before it is counted.*
 
-### Phase 112 — Cada uno pone uno: el reparto de secretos
+### Phase 112 — Cada uno pone uno: el reparto de secretos ✅
 Move the duel's secret-setting into `lib/engine/comun/carrera.ts`: a race
 whose lists are not drawn from the seed but **set by the players** — each
 one sets one item, the server holds it, and each player's list is
@@ -4132,7 +4132,19 @@ guessing the other three in their order; the duel's tests pass unchanged;
 and no response, at any point before the end, holds an item to anyone but
 its owner.
 
-### Phase 113 — Palabras: cada uno pone una
+**Done**, with one change of plan (Mazo's): the duel was **not** moved
+onto the shared layer — duels already open keep their own state and play
+to the end — and Punto y Fama's lobby offers the new way in its place
+(Phase 114). `lib/engine/comun/carrera.ts`: `puestas` on the race,
+`ponerEn` (checked by the game's own rule, so a word must be a word),
+`bolsaDe`/`autoresDe` (round the table from the seat after yours), every
+`Terminada` carrying its `autor`; `retirarJugador` drops a secret not yet
+in play and closes the race with one player left; `sumarJugador` refuses.
+The view says who has set theirs, never what. The referee gains `poner`.
+Tests: `__tests__/engine/puestas.test.ts` (four seats, three each, no
+response holding another's) and `__tests__/server/puestas.test.ts`.
+
+### Phase 113 — Palabras: cada uno pone una ✅
 A third way to race in Palabras' lobby, beside «Palabras límite» and
 «Tiempo límite»: **«Cada uno pone una»**, from 2 to 8 players. After the
 host starts, each player types **a word of the chosen length**, refused
@@ -4152,7 +4164,18 @@ not in the dictionary is refused, each guesses the other two — no word is
 in any response before the end but its setter's, and the finish table
 says who set each one.
 
-### Phase 114 — Punto y Fama: cada uno pone uno
+**Done.** The lobby's third «Modalidad», «Cada uno pone una», hides
+«Cuántas palabras» and says how many each will guess. On the board:
+«Escribe una palabra para los demás» on one row of tiles, the keyboard,
+«No está en el diccionario» on a word that is not; then «Tu palabra para
+los demás», the chips of who has set theirs, «Esperando a tomas…»; the
+3-2-1 when the last is in. The finish table's rows are the words — «la
+tuya», «de kari» — with «la puso» in the setter's column, and «La que más
+costó: COMER, de tomas — la adivinaron 2 de 2». In the browser with three
+seats (two through the API): XQZWK refused, PERRO set, waiting for tomas,
+GATOS and COMER played, the table as above.
+
+### Phase 114 — Punto y Fama: cada uno pone uno ✅
 The duel grows to **2–8 players** on Phase 112: each sets a number for
 the others and guesses everyone else's, one after another. «Duelo» keeps
 its name for two; with more, the lobby says «Cada uno pone uno». No try
@@ -4164,7 +4187,16 @@ over, with who set it and each player's guesses.
 numbers, no number in any response before the end but its setter's; and
 a two-player duel plays exactly as before.
 
-### Phase 115 — El bot, dentro de Punto y Fama
+**Done.** `MODOS_PF` gains `'puestas'`, offered instead of «Duelo»
+(«Cada uno pone uno … Con dos, es el duelo»); old `'duelo'` partidas
+still open the old board. The race ranks finishers by fewer tries, then
+time (`orden: 'intentos'`), never closes after the first (no wait), and
+the finish screen says «Usaste 3 intentos en total · gana quien usa
+menos». In the browser with three seats: 1123 refused, 1234 set, «el
+tuyo / de kari / de tomas» at the end, kari first with 2, me second with
+3, tomas third with 3 but later.
+
+### Phase 115 — El bot, dentro de Punto y Fama ✅
 The bot that guesses your number stops being a door of its own beside the
 four games: entering Punto y Fama offers **«Contra el bot»** next to the
 ways to play with people, and it opens the same `/punto-y-fama/bot`,
@@ -4174,13 +4206,44 @@ the rules pages point to the new place.
 **Done when:** the home page shows four games and no fifth link; the bot
 is reached from inside Punto y Fama, and still plays with the network cut.
 
-### Phase 116 — La puerta: iniciar sesión o entrar como invitado
+**Done.** The door's fifth link is gone; Punto y Fama's lobby shows
+«Contra el bot» under the table, which leaves the seat (as «Salir») and
+opens `/punto-y-fama/bot`, untouched and still offline. The rules say
+where it is now. In the browser: the button, the seat gone, the bot open.
+
+### Phase 116 — La tabla, en plena carrera
+*The owner, 2026-11-26:* in Palabras, the finish table can be opened
+**from a menu while the race is still on** — to go back over earlier words
+of the same partida without finishing the word in play or the whole race.
+It shows what the finish table shows, with one rule: **a rival's tries are
+there only on words you have already ended** — guessed or missed — and
+never on the one you are on or any after it.
+
+- **Where:** a button in the board's header opens the table over the
+  board; closing it leaves the word in play exactly as it was, the clock
+  running (it never stops).
+- **What it holds:** your own words in full; each rival's tries on your
+  ended words; their standing so far (provisional, as the rivals' cards
+  already show). A word you have not reached is not a row.
+- **«Cada uno pone una»:** the same, by word (Mazo's call): a rival's
+  tries on a word appear once you have ended that word — and on your own
+  word, which is no secret to you, as each rival ends it.
+- **The view** (`vista-carrera.ts`) is what changes: today a rival's
+  `palabras` come only once you are done (Phase 88's rule); from here,
+  their ended words that you have also ended come always.
+
+**Done when:** mid-race, after ending two words, the table opens from the
+header with those two rows and the rivals' tries on them; the word in
+play, and any word a rival is on that you are not past, is in no
+response; closing it leaves the typed letters where they were.
+
+### Phase 117 — La puerta: iniciar sesión o entrar como invitado
 The app goes behind a door, the way `fwc_2026` is: the first time a phone
 opens Mazo it sees **«Iniciar sesión»** (Clerk) or **«Entrar como
 invitado»** — a name and nothing more, which becomes the alias at every
 table. Not to keep anyone out, but so the owner can see who comes in
-(Phase 117), and so a signed-in player's statistics have someone to belong
-to (Phase 118).
+(Phase 118), and so a signed-in player's statistics have someone to belong
+to (Phase 119).
 
 - **Once per phone.** The entry is remembered for a long time; nobody is
   asked again on every visit. An invitation link opened by a friend asks
@@ -4202,7 +4265,7 @@ a name and plays with it as alias; another signs in and stays signed in
 after a reload; an invitation link goes door → table; the bots still play
 offline on a phone that has entered.
 
-### Phase 117 — Quién entró y cuándo
+### Phase 118 — Quién entró y cuándo
 In the owner's panel, **«Entradas»**: every entry, newest first — the
 name, user or guest, the date and time. One row per visit, not per page
 (`fwc_2026`'s `LoginEvent`, de-duped by a session cookie). And per person,
@@ -4212,7 +4275,7 @@ how many visits and the last one, to see at a glance who comes back.
 in the panel with the right names and times, a reload adds no row, and a
 visit the next day does.
 
-### Phase 118 — Cada palabra jugada queda guardada
+### Phase 119 — Cada palabra jugada queda guardada
 When a Palabras partida ends, the server keeps **one row per signed-in
 player and word**: the word, who set it (the bag, or a player), the tries
 typed, how many, guessed or missed, the mode, the length, the date. Guests
@@ -4223,7 +4286,7 @@ then `mazo` before the release. No page yet; the panel counts the rows.
 leaves ten rows with their tries, an abandoned seat's unfinished words are
 not counted, and nothing is written twice.
 
-### Phase 119 — Tus estadísticas
+### Phase 120 — Tus estadísticas
 One page for the signed-in player, from the identity sheet and from
 Palabras' lobby and finish table — all their numbers together (the owner,
 2026-11-26: they are all statistics of the player):

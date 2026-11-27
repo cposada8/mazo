@@ -367,14 +367,17 @@ solver. `roadmap.md` has the phases:
 
 **Next — asked for after v2.5.0** (the owner, 2026-11-26): a word set by each player for the others, a door (sign in or enter as a guest with a name) with the entries in the panel, Palabras' statistics for signed-in users, then the same «each one sets one» for Punto y Fama and the bot inside it. `roadmap.md` has the phases:
 
-1. Phase 112 — Cada uno pone uno: el reparto de secretos (shared layer; the duel moved onto it).
-2. Phase 113 — Palabras: cada uno pone una.
-3. Phase 114 — Punto y Fama: cada uno pone uno.
-4. Phase 115 — El bot, dentro de Punto y Fama.
-5. Phase 116 — La puerta: iniciar sesión o entrar como invitado (Clerk, as `fwc_2026`).
-6. Phase 117 — Quién entró y cuándo (the panel).
-7. Phase 118 — Cada palabra jugada queda guardada (SQL; signed-in users only).
-8. Phase 119 — Tus estadísticas (summary and table by word, one page).
+1. ~~Phase 112 — Cada uno pone uno: el reparto de secretos.~~ ✅ On dev: `puestas` in the shared race; the old duel left as it was.
+2. ~~Phase 113 — Palabras: cada uno pone una.~~ ✅ On dev.
+3. ~~Phase 114 — Punto y Fama: cada uno pone uno.~~ ✅ On dev: offered instead of «Duelo»; fewer tries wins.
+4. ~~Phase 115 — El bot, dentro de Punto y Fama.~~ ✅ On dev: «Contra el bot» in its lobby.
+5. Phase 116 — La tabla, en plena carrera (asked 2026-11-26: the finish table from a menu mid-race, rivals only on words you ended).
+6. Phase 117 — La puerta: iniciar sesión o entrar como invitado (Clerk, as `fwc_2026`).
+7. Phase 118 — Quién entró y cuándo (the panel).
+8. Phase 119 — Cada palabra jugada queda guardada (SQL; signed-in users only).
+9. Phase 120 — Tus estadísticas (summary and table by word, one page).
+
+No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
 
 **Milestone 8, el Mentiroso** (the owner, 2026-11-05), closed. Its rules are
 `specs/mentiroso-rules.md`, settled; `roadmap.md` has the phases:
