@@ -4086,6 +4086,158 @@ with the guess's slots left empty.
 
 ---
 
+## Asked for after v2.5.0
+
+*The owner, 2026-11-26: four things, in this order of weight — first, **a
+word set by each player for the others**; then **statistics** for
+Palabras, under a name and nothing more; the same «each one sets one» for
+Punto y Fama; and the bot that guesses your number moved inside Punto y
+Fama. Accounts with a key come after, built on the name.*
+
+*«Cada uno pone una» is the duel's idea — set a secret for the others —
+grown to any number of players: with four at the table, each sets one
+word and guesses the other three. The duel already holds secrets on the
+server and keeps them out of every response until the end, so that part
+is moved into the race's shared layer first, and both games stand on it.*
+
+*Statistics start with **recording**, before any page shows them: every
+board finished from then on is kept, with or without a name, so the
+per-word table fills from everyone's play and a name set later can take
+the browser's earlier boards with it. Nothing played before is counted.*
+
+### Phase 112 — Cada uno pone uno: el reparto de secretos
+Move the duel's secret-setting into `lib/engine/comun/carrera.ts`: a race
+whose lists are not drawn from the seed but **set by the players** — each
+one sets one item, the server holds it, and each player's list is
+**everyone else's**, never their own. The race opens when every seat has
+set theirs. Punto y Fama's duel becomes the two-player case of it, with no
+behaviour change. The rules go into both rules documents first, as
+drafts for the owner:
+
+- **Order (Mazo's call):** your list starts with the item of the seat
+  after yours and goes round the table, so no two players chase the same
+  word at the same moment.
+- **Joining** closes when the host starts the setting; no late joiners —
+  their item would be missing from everyone's list.
+- **Leaving** before the race opens takes your item with you; once it is
+  open, your item stays in the others' lists.
+- **Nobody sees an item before the end** but the one who set it.
+
+**Done when:** an engine test plays four seats setting four items and each
+guessing the other three in their order; the duel's tests pass unchanged;
+and no response, at any point before the end, holds an item to anyone but
+its owner.
+
+### Phase 113 — Palabras: cada uno pone una
+A third way to race in Palabras' lobby, beside «Palabras límite» and
+«Tiempo límite»: **«Cada uno pone una»**, from 2 to 8 players. After the
+host starts, each player types **a word of the chosen length**, refused
+on ENVIAR — with a shake and «No está en el diccionario» — unless it is
+in the accepted guesses (a real word, not necessarily one of the answers).
+«Esperando a Kari y a Tomás…» until all are in; the 3-2-1; then each
+plays the n−1 words of the others on the usual board.
+
+- **Ranking** is «Palabras límite»'s: most words guessed, then fewer
+  tries, then time; the host's penalty, wait and «Encadenadas» apply as
+  they do there (Mazo's call).
+- **The finish table** shows each word with **who set it**, how many got
+  it and in how many tries — and names the word that resisted most.
+
+**Done when:** three phones play it to the end — each sets a word, a word
+not in the dictionary is refused, each guesses the other two — no word is
+in any response before the end but its setter's, and the finish table
+says who set each one.
+
+### Phase 114 — Cada palabra jugada queda guardada
+When a Palabras partida ends, the server keeps **one row per player and
+word**: the word, who set it (the bag, or a player), the tries typed, how
+many, guessed or missed, the mode, the length, the date — and the
+browser's `secreto`, so a name set later can claim them. New tables, by
+SQL under `prisma/sql/`, on `mazo-dev` and then `mazo` before the release.
+No page yet; the owner's panel counts the rows.
+
+**Done when:** a finished partida of three players and five words leaves
+fifteen rows with their tries, an abandoned seat's unfinished words are
+not counted, and playing it again does not write them twice.
+
+### Phase 115 — Tu nombre
+The first, light version of a user (the owner: «sin clave ni nada»): on
+the identity sheet, **«Guardar mis estadísticas como…»** and a name. The
+name is a row in the database; from then on it is your alias at every
+table, and every board you finish counts for it. On setting it, this
+browser's boards from Phase 114 on go with it.
+
+- **No key (Mazo's call, for this version):** the same name typed on
+  another phone **is** the same user — which is how your statistics follow
+  you from phone to computer. Two friends who both pick «Juan» share one;
+  the key that settles that is Phase 119.
+- Names are compared without case or tildes: «Andrés» and «andres» are one.
+- «Dejar de guardar» goes back to a guest; what was saved stays with the
+  name.
+
+**Done when:** a name set on one phone, a partida played there, the same
+name typed on another phone shows the same boards; and a guest's boards
+count for nobody.
+
+### Phase 116 — Tus estadísticas
+A page for the name, from the identity sheet and from Palabras' lobby and
+finish table: **partidas jugadas, ganadas, % de palabras acertadas**, the
+spread of tries (in 1, 2, … 6, missed) as a bar per try, **the words
+guessed and in how many tries**, newest first, and **the words you use
+most** as tries, with how often. By length, five letters by default.
+
+**Done when:** after three partidas under a name, every number on the page
+matches what was played — checked against the rows by hand — and a guest
+is told to set a name to start counting.
+
+### Phase 117 — La tabla por palabra
+Every word that has been played, with **intentada, ganada, perdida y
+promedio de intentos**, sorted by any column; the hardest and easiest
+at a glance. Counts everyone, guests included — it is about the word, not
+the player. Words set by players are in it too, marked as such.
+
+- **Where (Mazo's call):** in the owner's panel, because the list is the
+  answers themselves; public if the owner prefers.
+
+**Done when:** after a few partidas, a word's row agrees with its rows in
+the database, and sorting by average tries puts the hardest on top.
+
+### Phase 118 — Punto y Fama: cada uno pone uno
+The duel grows to **2–8 players** on Phase 112: each sets a number for
+the others and guesses everyone else's, one after another. «Duelo» keeps
+its name for two; with more, the lobby says «Cada uno pone uno». No try
+limit, as ever, so everyone gets to finish (the duel's rule); the ranking
+is **fewer tries in total**, then time. At the end, every number turned
+over, with who set it and each player's guesses.
+
+**Done when:** four phones play it to the end, each guessing three
+numbers, no number in any response before the end but its setter's; and
+a two-player duel plays exactly as before.
+
+### Phase 119 — El bot, dentro de Punto y Fama
+The bot that guesses your number stops being a door of its own beside the
+four games: entering Punto y Fama offers **«Contra el bot»** next to the
+ways to play with people, and it opens the same `/punto-y-fama/bot`,
+still in the phone alone, still offline. The link under the games goes;
+the rules pages point to the new place.
+
+**Done when:** the home page shows four games and no fifth link; the bot
+is reached from inside Punto y Fama, and still plays with the network cut.
+
+### Phase 120 — Cuenta o invitado
+*Designed when it is started, not before.* Phase 115's name grows into an
+account: at the door, **«Crear usuario»** or **«Entrar como invitado»**.
+A user's statistics are kept (Palabras first, the other games later); a
+guest's are not. A name from Phase 115 is **claimed** by whoever first sets
+a key on it, and keeps its statistics. Open questions for its start: a
+key of our own (name + PIN, hashed) or a sign-in provider; recovering a
+lost key; whether the per-browser `secreto` stays the seat's key.
+
+**Done when:** a user created on one phone signs in on another with their
+key and finds their statistics; someone else typing that name cannot.
+
+---
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:
