@@ -365,17 +365,16 @@ solver. `roadmap.md` has the phases:
 4. ~~Phase 110 — Apuntes.~~ ✅ In v2.5.0: the pencil marks digits está / no está; one free note per number, private.
 5. ~~Phase 111 — La nota al lado.~~ ✅ In v2.5.0: the note beside the guesses, no sheet; the board never taller than the screen.
 
-**Next — asked for after v2.5.0** (the owner, 2026-11-26): a word set by each player for the others, then Palabras' statistics under a name, then the same for Punto y Fama, the bot inside Punto y Fama, and accounts last. `roadmap.md` has the phases:
+**Next — asked for after v2.5.0** (the owner, 2026-11-26): a word set by each player for the others, a door (sign in or enter as a guest with a name) with the entries in the panel, Palabras' statistics for signed-in users, then the same «each one sets one» for Punto y Fama and the bot inside it. `roadmap.md` has the phases:
 
 1. Phase 112 — Cada uno pone uno: el reparto de secretos (shared layer; the duel moved onto it).
 2. Phase 113 — Palabras: cada uno pone una.
-3. Phase 114 — Cada palabra jugada queda guardada (SQL).
-4. Phase 115 — Tu nombre (no key: the same name is the same user).
-5. Phase 116 — Tus estadísticas.
-6. Phase 117 — Tu tabla por palabra (per user, on the statistics page).
+3. Phase 114 — La puerta: iniciar sesión o entrar como invitado (Clerk, as `fwc_2026`).
+4. Phase 115 — Quién entró y cuándo (the panel).
+5. Phase 116 — Cada palabra jugada queda guardada (SQL; signed-in users only).
+6. Phase 117 — Tus estadísticas (summary and table by word, one page).
 7. Phase 118 — Punto y Fama: cada uno pone uno.
 8. Phase 119 — El bot, dentro de Punto y Fama.
-9. Phase 120 — Cuenta o invitado (designed when started).
 
 **Milestone 8, el Mentiroso** (the owner, 2026-11-05), closed. Its rules are
 `specs/mentiroso-rules.md`, settled; `roadmap.md` has the phases:
