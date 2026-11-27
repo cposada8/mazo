@@ -65,6 +65,8 @@ export type PropsDeTableroPF = {
   error: { texto: string; code: string; vez: number } | null
   ahora: () => number
   onEnviar: (numero: string) => Promise<unknown>
+  /** «Cada uno pone uno» (Phase 114): your number for the others. */
+  onPoner?: (numero: string) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
   /** The rules, opened over the board (Phase 106). */
@@ -81,6 +83,7 @@ export function TableroPuntoYFama({
   error,
   ahora,
   onEnviar,
+  onPoner,
   onCerrar,
   onSalir,
   reglas,
@@ -114,13 +117,18 @@ export function TableroPuntoYFama({
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
 
-  const empezo = reloj >= vista.inicio
+  // «Cada uno pone uno»: until every number is in, only yours to write.
+  const puestas = vista.puestas
+  const poniendo = puestas !== null && !puestas.abierta && !vista.cerrada
+  const empezo = !poniendo && reloj >= vista.inicio
   const conTiempo = vista.modo === 'tiempo'
   const seAcaboElTiempo = vista.fin !== null && reloj >= vista.fin
   const termine =
     (propio?.terminoEn !== null && propio?.terminoEn !== undefined) || vista.cerrada || seAcaboElTiempo
   const ocupado = enviando || cierre !== null || verReglas
-  const puedeEscribir = Boolean(propio) && empezo && !termine && !ocupado
+  const puedeEscribir = poniendo
+    ? Boolean(propio) && puestas.mia === null && !enviando && !verReglas
+    : Boolean(propio) && empezo && !termine && !ocupado
 
   // The guesses shown: the number just got while it is held, else the one in play.
   const intentos = useMemo<readonly IntentoPF[]>(
@@ -151,6 +159,14 @@ export function TableroPuntoYFama({
     if (!puedeEscribir || !propio) return
     if (!completa(escritura)) return avisar('Faltan cifras.')
     if (repetidas(escritura.letras).size > 0) return avisar('Sin cifras repetidas.')
+    if (poniendo) {
+      const puesta = (await onPoner?.(palabraDe(escritura)).catch(() => null)) as
+        | { ok: boolean }
+        | null
+        | undefined
+      if (puesta?.ok) setEscritura(escrituraVacia(digitos))
+      return
+    }
     const fila = propio.intentos.length
     const antes = propio.terminadas.length
     const respuesta = (await onEnviar(palabraDe(escritura)).catch(() => null)) as
@@ -167,13 +183,13 @@ export function TableroPuntoYFama({
       setCierre(terminado)
       setTimeout(() => setCierre(null), (digitos + 1) * MS_POR_MARCA + 300 + MS_FIN_DE_NUMERO)
     }
-  }, [puedeEscribir, propio, escritura, digitos, onEnviar])
+  }, [puedeEscribir, propio, escritura, digitos, onEnviar, onPoner, poniendo])
 
   const tecla = useCallback(
     (valor: string) => {
       if (!puedeEscribir) return
-      if (lapiz && valor === 'ENVIAR') return setLapiz(false)
-      if (lapiz && /^\d$/.test(valor)) return marcar(valor)
+      if (lapiz && valor === 'ENVIAR' && !poniendo) return setLapiz(false)
+      if (lapiz && !poniendo && /^\d$/.test(valor)) return marcar(valor)
       if (valor === 'ENVIAR') return void enviar()
       if (valor === 'BORRAR') return setEscritura(borrar)
       if (valor === 'IZQUIERDA') return setEscritura((e) => mover(e, e.cursor === null ? cursorDe(e) : e.cursor - 1))
@@ -181,7 +197,7 @@ export function TableroPuntoYFama({
       // A digit may be typed twice while writing; only sending it is refused (Phase 108).
       setEscritura((e) => escribir(e, valor))
     },
-    [puedeEscribir, enviar, lapiz, marcar],
+    [puedeEscribir, enviar, lapiz, marcar, poniendo],
   )
 
   const teclaRef = useRef(tecla)
@@ -203,7 +219,9 @@ export function TableroPuntoYFama({
     return () => window.removeEventListener('keydown', alPresionar)
   }, [])
 
-  const tiempo = conTiempo
+  const tiempo = poniendo
+    ? 0
+    : conTiempo
     ? Math.max(0, (vista.fin ?? reloj) - Math.max(reloj, vista.inicio))
     : propio
       ? propio.terminoEn !== null
@@ -224,7 +242,7 @@ export function TableroPuntoYFama({
               <CircleHelp className="size-4" aria-hidden />
             </button>
           )}
-          {apuntes && !termine && (
+          {apuntes && !termine && !poniendo && (
             <BotonDeNota abierta={nota.abierta} onCambiar={nota.cambiar} conNota={notas.nota.trim() !== ''} />
           )}
         </span>
@@ -250,11 +268,26 @@ export function TableroPuntoYFama({
         </div>
       </header>
 
-      <Rivales vista={vista} nombres={nombres} marcas={(rival) => <RespuestasDeRival respuestas={rival.colores} />} />
+      {!poniendo && (
+        <Rivales vista={vista} nombres={nombres} marcas={(rival) => <RespuestasDeRival respuestas={rival.colores} />} />
+      )}
 
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {!empezo && <CuentaAtras restan={vista.inicio - reloj} />}
-        {termine && !cierre ? (
+        {!poniendo && !empezo && <CuentaAtras restan={vista.inicio - reloj} />}
+        {poniendo ? (
+          <PonerNumero
+            digitos={digitos}
+            mia={puestas.mia}
+            escritura={escritura}
+            conCursor={puedeEscribir}
+            sacudida={haySacudida ? sacudida : null}
+            onTocar={(i) => setEscritura((e) => mover(e, i))}
+            quien={puestas.quien}
+            yo={propio?.asiento ?? null}
+            nombres={nombres}
+            total={vista.total}
+          />
+        ) : termine && !cierre ? (
           <div className="overflow-y-auto">
             <Llegada
               vista={vista}
@@ -306,13 +339,13 @@ export function TableroPuntoYFama({
         </div>
       </div>
 
-      {!termine && (
+      {(poniendo ? puestas.mia === null : !termine) && (
         <TecladoNumerico
           activo={puedeEscribir}
           onTecla={tecla}
-          marcas={apuntes ? notas.marcas : undefined}
-          lapiz={lapiz}
-          onLapiz={apuntes ? () => setLapiz((l) => !l) : undefined}
+          marcas={apuntes && !poniendo ? notas.marcas : undefined}
+          lapiz={lapiz && !poniendo}
+          onLapiz={apuntes && !poniendo ? () => setLapiz((l) => !l) : undefined}
         />
       )}
 
@@ -575,6 +608,95 @@ function MiniNumeros({ intentos }: { intentos: readonly IntentoPF[] }) {
           <Marcas respuesta={intento} chico />
         </div>
       ))}
+    </div>
+  )
+}
+
+/**
+ * «Cada uno pone uno» (Phase 114): your number for the others, written on
+ * the race's slots; once sent it stays there, and below it who is still
+ * writing theirs. No number but yours is on this screen.
+ */
+function PonerNumero({
+  digitos,
+  mia,
+  escritura,
+  conCursor,
+  sacudida,
+  onTocar,
+  quien,
+  yo,
+  nombres,
+  total,
+}: {
+  digitos: number
+  mia: string | null
+  escritura: Escritura
+  conCursor: boolean
+  sacudida: string | null
+  onTocar: (indice: number) => void
+  quien: readonly { asiento: number; puso: boolean }[]
+  yo: number | null
+  nombres: ReadonlyMap<number, string>
+  total: number
+}) {
+  const faltan = quien.filter((q) => !q.puso && q.asiento !== yo)
+  const nombresQueFaltan = faltan.map((q) => nombres.get(q.asiento) ?? '—')
+  return (
+    <div className="m-auto flex w-full flex-col items-center gap-4 text-center">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold">
+          {mia ? 'Tu número para los demás' : 'Escribe un número para los demás'}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {mia
+            ? `Ellos lo adivinan; tú adivinas ${total === 1 ? 'el del otro' : `los ${total} de los otros`}.`
+            : `De ${digitos} cifras, sin repetir. Nadie lo ve hasta el final.`}
+        </p>
+      </div>
+      {mia ? (
+        <div className="flex justify-center gap-2 py-2">
+          {[...mia].map((cifra, i) => (
+            <span
+              key={i}
+              className="bg-foreground text-background palabras-cae flex size-14 items-center justify-center rounded-md font-mono text-3xl font-bold"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              {cifra}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <FilaEscrita
+          digitos={digitos}
+          escritura={escritura}
+          conCursor={conCursor}
+          sacudida={sacudida}
+          onTocar={onTocar}
+        />
+      )}
+      <ul className="flex flex-wrap justify-center gap-2">
+        {quien.map((q) => (
+          <li
+            key={q.asiento}
+            className={cn(
+              'rounded-full border px-3 py-1 text-xs',
+              q.puso ? 'border-emerald-600/40 text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground',
+            )}
+          >
+            {q.asiento === yo ? 'Tú' : (nombres.get(q.asiento) ?? '—')} {q.puso ? '✓' : '…'}
+          </li>
+        ))}
+      </ul>
+      {mia && faltan.length > 0 && (
+        <p className="text-muted-foreground animate-pulse text-sm">
+          Esperando a{' '}
+          {nombresQueFaltan.length <= 1
+            ? nombresQueFaltan.join('')
+            : `${nombresQueFaltan.slice(0, -1).join(', ')} y ${nombresQueFaltan[nombresQueFaltan.length - 1]}`}
+          …
+        </p>
+      )}
     </div>
   )
 }

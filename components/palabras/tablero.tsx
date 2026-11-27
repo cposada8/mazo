@@ -84,6 +84,8 @@ export type PropsDeTablero = {
   /** The server's clock. */
   ahora: () => number
   onEnviar: (palabra: string) => Promise<unknown>
+  /** «Cada uno pone una» (Phase 113): your word for the others. */
+  onPoner?: (palabra: string) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
 }
@@ -96,6 +98,7 @@ export function TableroPalabras({
   error,
   ahora,
   onEnviar,
+  onPoner,
   onCerrar,
   onSalir,
 }: PropsDeTablero) {
@@ -121,7 +124,11 @@ export function TableroPalabras({
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
 
-  const empezo = reloj >= vista.inicio
+  // «Cada uno pone una»: until every word is in, there is no race to show —
+  // only your word to write, and who is still writing theirs.
+  const puestas = vista.puestas
+  const poniendo = puestas !== null && !puestas.abierta && !vista.cerrada
+  const empezo = !poniendo && reloj >= vista.inicio
   const conTiempo = vista.modo === 'tiempo'
   // Against the clock the board stops the instant the time is up, on the
   // server's clock, without waiting for the next read to say so.
@@ -132,7 +139,9 @@ export function TableroPalabras({
     seAcaboElTiempo
   const [verReglas, setVerReglas] = useState(false)
   const ocupado = enviando || volteando !== null || cierre !== null || verReglas
-  const puedeEscribir = Boolean(propio) && empezo && !termine && !vista.cerrada && !ocupado
+  const puedeEscribir = poniendo
+    ? Boolean(propio) && puestas.mia === null && !enviando && !verReglas
+    : Boolean(propio) && empezo && !termine && !vista.cerrada && !ocupado
 
   // What the grid shows: the word just ended while it is held, else the word in play.
   const intentos = useMemo<readonly Intento[]>(
@@ -172,6 +181,14 @@ export function TableroPalabras({
       setTimeout(() => setAviso(null), 1400)
       return
     }
+    if (poniendo) {
+      const puesta = (await onPoner?.(palabraDe(escritura)).catch(() => null)) as
+        | { ok: boolean }
+        | null
+        | undefined
+      if (puesta?.ok) setEscritura(escrituraVacia(largo))
+      return
+    }
     const fila = propio.intentos.length
     const antes = propio.terminadas.length
     const respuesta = (await onEnviar(palabraDe(escritura)).catch(() => null)) as
@@ -198,7 +215,7 @@ export function TableroPalabras({
         }
       }, largo * MS_POR_FICHA + 350 + MS_FIN_DE_PALABRA)
     }
-  }, [puedeEscribir, propio, escritura, largo, onEnviar])
+  }, [puedeEscribir, propio, escritura, largo, onEnviar, onPoner, poniendo])
 
   const tecla = useCallback(
     (valor: string) => {
@@ -241,7 +258,9 @@ export function TableroPalabras({
 
   const fallos = propio?.terminadas.filter((p) => !p.acertada).length ?? 0
   // n words: the time so far with penalties. Against the clock: what is left.
-  const tiempoPropio = conTiempo
+  const tiempoPropio = poniendo
+    ? 0
+    : conTiempo
     ? Math.max(0, (vista.fin ?? reloj) - Math.max(reloj, vista.inicio))
     : propio
       ? propio.terminoEn !== null
@@ -307,11 +326,26 @@ export function TableroPalabras({
         </div>
       </header>
 
-      <Rivales vista={vista} nombres={nombres} marcas={(rival) => <MarcasDeRival colores={rival.colores} largo={largo} />} />
+      {!poniendo && (
+        <Rivales vista={vista} nombres={nombres} marcas={(rival) => <MarcasDeRival colores={rival.colores} largo={largo} />} />
+      )}
 
       <div className="relative flex flex-1 flex-col items-center justify-center">
-        {!empezo && <CuentaAtras restan={vista.inicio - reloj} />}
-        {termine && !cierre && volteando === null ? (
+        {!poniendo && !empezo && <CuentaAtras restan={vista.inicio - reloj} />}
+        {poniendo ? (
+          <PonerPalabra
+            largo={largo}
+            mia={puestas.mia}
+            escritura={escritura}
+            conCursor={puedeEscribir}
+            onTocar={(i) => setEscritura((e) => mover(e, i))}
+            sacudida={haySacudida ? sacudida : null}
+            quien={puestas.quien}
+            yo={propio?.asiento ?? null}
+            nombres={nombres}
+            total={total}
+          />
+        ) : termine && !cierre && volteando === null ? (
           <Llegada
             vista={vista}
             nombres={nombres}
@@ -384,7 +418,7 @@ export function TableroPalabras({
         </div>
       )}
 
-      {!termine && (
+      {(poniendo ? puestas.mia === null : !termine) && (
         <Teclado colorDeTecla={colorDeTecla} activo={puedeEscribir} onTecla={tecla} />
       )}
     </main>
@@ -585,4 +619,107 @@ function MiniGrilla({ intentos }: { intentos: readonly Intento[] }) {
       ))}
     </div>
   )
+}
+
+/**
+ * «Cada uno pone una» (Phase 113): your word for the others, written on one
+ * row of tiles; once sent it stays there, and below it who is still writing.
+ * No word but your own is ever on this screen — the view never holds one.
+ */
+function PonerPalabra({
+  largo,
+  mia,
+  escritura,
+  conCursor,
+  onTocar,
+  sacudida,
+  quien,
+  yo,
+  nombres,
+  total,
+}: {
+  largo: number
+  mia: string | null
+  escritura: Escritura
+  conCursor: boolean
+  onTocar: (indice: number) => void
+  sacudida: string | null
+  quien: readonly { asiento: number; puso: boolean }[]
+  yo: number | null
+  nombres: ReadonlyMap<number, string>
+  /** How many words you will guess: everyone else's. */
+  total: number
+}) {
+  const ancho = `min(${largo * 58}px, calc(100vw - 32px))`
+  const letras = mia ? [...mia] : escritura.letras
+  const faltan = quien.filter((q) => !q.puso && q.asiento !== yo)
+  return (
+    <div className="flex w-full flex-col items-center gap-5 text-center">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold">
+          {mia ? 'Tu palabra para los demás' : 'Escribe una palabra para los demás'}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {mia
+            ? `Ellos la adivinan; tú juegas ${total === 1 ? 'la del otro' : `las ${total} de los otros`}.`
+            : `De ${largo} letras, que exista. Nadie la ve hasta el final.`}
+        </p>
+      </div>
+      <div
+        key={mia ? 'puesta' : `poner-${sacudida}`}
+        className={cn('grid gap-1.5', !mia && sacudida && 'palabras-sacudir')}
+        style={{ width: ancho, gridTemplateColumns: `repeat(${largo}, 1fr)` }}
+      >
+        {Array.from({ length: largo }, (_, i) => {
+          const letra = letras[i] ?? undefined
+          const enCursor = !mia && conCursor && escritura.cursor === i
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={Boolean(mia)}
+              onClick={() => onTocar(i)}
+              aria-label={`Casilla ${i + 1}${letra ? `, ${letra}` : ', vacía'}`}
+              className={cn(
+                'flex aspect-square items-center justify-center rounded-sm border-2 text-2xl font-bold uppercase select-none',
+                mia
+                  ? 'bg-foreground text-background border-foreground palabras-cae'
+                  : letra
+                    ? 'border-muted-foreground/60 palabras-cae'
+                    : 'border-border',
+                enCursor && 'border-foreground ring-foreground/25 ring-2',
+              )}
+              style={mia ? { animationDelay: `${i * 60}ms` } : undefined}
+            >
+              {letra}
+            </button>
+          )
+        })}
+      </div>
+      <ul className="flex flex-wrap justify-center gap-2">
+        {quien.map((q) => (
+          <li
+            key={q.asiento}
+            className={cn(
+              'rounded-full border px-3 py-1 text-xs',
+              q.puso ? 'border-emerald-600/40 text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground',
+            )}
+          >
+            {q.asiento === yo ? 'Tú' : (nombres.get(q.asiento) ?? '—')} {q.puso ? '✓' : '…'}
+          </li>
+        ))}
+      </ul>
+      {mia && faltan.length > 0 && (
+        <p className="text-muted-foreground animate-pulse text-sm">
+          Esperando a {lista(faltan.map((q) => nombres.get(q.asiento) ?? '—'))}…
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** «Ana», «Ana y Leo», «Ana, Leo y Eva». */
+function lista(nombres: readonly string[]): string {
+  if (nombres.length <= 1) return nombres.join('')
+  return `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`
 }

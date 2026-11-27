@@ -84,6 +84,8 @@ export type VistaCarrera<I extends IntentoBase, M> = {
   readonly cerrada: boolean
   /** The standings — final once `cerrada`, provisional before. */
   readonly clasificacion: readonly Puesto[]
+  /** How finishers are ranked: by time, or by fewer tries (Punto y Fama's sets). */
+  readonly orden: 'tiempo' | 'intentos'
   /**
    * «Cada uno pone uno» (Phase 112); null in a race with one list. Who has
    * set theirs — a yes or no, never the secret — and your own, which is
@@ -154,6 +156,7 @@ export function vistaCarrera<I extends IntentoBase, M>(
       })),
     cerrada: cerro,
     clasificacion: clasificacion(estado),
+    orden: estado.orden ?? 'tiempo',
     puestas: estado.puestas
       ? {
           abierta: !porPoner(estado),

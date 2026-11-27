@@ -47,11 +47,12 @@ export function ComoSeJuegaPuntoYFama() {
         </p>
       </Seccion>
 
-      <Seccion titulo="Duelo">
+      <Seccion titulo="Cada uno pone uno">
         <p>
-          <b>Dos personas.</b> Cada una escribe en secreto el número que la otra tiene que adivinar, y
-          adivinan a la vez. <b>Gana quien lo adivina en menos intentos</b>; si empatan, quien lo adivinó
-          primero. El que termina antes espera a que el otro termine, y al final se ven los dos números.
+          De 2 a 8 personas. <b>Cada uno escribe en secreto un número para los demás</b> y adivina el de
+          todos los otros, uno tras otro. <b>Gana quien usa menos intentos en total</b>; si empatan, quien
+          terminó primero. El que termina antes espera a los demás, y al final se ven todos los números.
+          Con dos, es el duelo.
         </p>
       </Seccion>
 

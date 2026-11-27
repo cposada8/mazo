@@ -306,6 +306,7 @@ function CarreraDelServidor({ codigo, onSalir }: { codigo: string; onSalir: () =
       error={remota.error}
       ahora={remota.ahora}
       onEnviar={remota.enviar}
+      onPoner={remota.poner}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
     />
@@ -353,6 +354,7 @@ function MesaPuntoYFama({ codigo, onSalir }: { codigo: string; onSalir: () => vo
       error={remota.error}
       ahora={remota.ahora}
       onEnviar={remota.enviar}
+      onPoner={remota.poner}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
       reglas={<ComoSeJuegaPuntoYFama />}

@@ -164,6 +164,14 @@ export function Llegada<I extends IntentoBase, M>({
             </span>
             {fallos > 0 && ` · ${fallos} sin adivinar`}
           </p>
+        ) : vista.orden === 'intentos' ? (
+          <p className="text-muted-foreground text-sm">
+            Usaste{' '}
+            <span className="text-foreground font-semibold">
+              {vista.clasificacion.find((p) => p.asiento === propio.asiento)?.intentos ?? 0} intentos
+            </span>{' '}
+            en total · gana quien usa menos
+          </p>
         ) : (
           <p className="text-muted-foreground text-sm">
             Tu tiempo: <span className="text-foreground font-mono">{formatoDeTiempo(propio.tiempo ?? 0)}</span>
