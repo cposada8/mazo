@@ -4211,8 +4211,81 @@ is reached from inside Punto y Fama, and still plays with the network cut.
 opens `/punto-y-fama/bot`, untouched and still offline. The rules say
 where it is now. In the browser: the button, the seat gone, the bot open.
 
-### Phase 116 — La tabla, en plena carrera
-*The owner, 2026-11-26:* in Palabras, the finish table can be opened
+### Phase 116 — La puerta: iniciar sesión o entrar como invitado
+The app goes behind a door, the way `fwc_2026` is: the first time a phone
+opens Mazo it sees **«Iniciar sesión»** (Clerk) or **«Entrar como
+invitado»** — a name and nothing more, which becomes the alias at every
+table. Not to keep anyone out, but so the owner can see who comes in
+(Phase 117), and so a signed-in player's statistics have someone to belong
+to (Phase 118).
+
+- **Once per phone.** The entry is remembered for a long time; nobody is
+  asked again on every visit. An invitation link opened by a friend asks
+  for the name and lands on that table.
+- **The guest plays as today**: alias, seats, everything; only statistics
+  are kept for signed-in users. A guest's name is a label, not checked.
+- **Built on `fwc_2026`'s pieces**: Clerk for the session, a signed cookie
+  for the guest (`lib/guest.ts`), the proxy letting either through. The
+  per-browser `secreto` stays what claims a seat.
+- **Its own Clerk application, «mazo»** (the owner, 2026-11-26: not
+  `fwc_2026`'s), installed from the Vercel Marketplace so its keys arrive
+  as the project's environment variables. Its development instance, as
+  `fwc_2026`: a production instance needs a domain of our own, not
+  `*.vercel.app`.
+- **Offline**: a phone that has entered once still plays the bots with the
+  network cut; entering the first time needs it.
+- `tech-stack.md`'s «Auth: None» becomes «Clerk, optional; the guest is a
+  name».
+
+**Done when:** a new phone is stopped at the door, enters as a guest with
+a name and plays with it as alias; another signs in and stays signed in
+after a reload; an invitation link goes door → table; the bots still play
+offline on a phone that has entered.
+
+### Phase 117 — Quién entró y cuándo
+In the owner's panel, **«Entradas»**: every entry, newest first — the
+name, user or guest, the date and time. One row per visit, not per page
+(`fwc_2026`'s `LoginEvent`, de-duped by a session cookie). And per person,
+how many visits and the last one, to see at a glance who comes back.
+
+**Done when:** a guest and a signed-in user entering on two phones appear
+in the panel with the right names and times, a reload adds no row, and a
+visit the next day does.
+
+### Phase 118 — Cada palabra jugada queda guardada
+When a Palabras partida ends, the server keeps **one row per signed-in
+player and word**: the word, who set it (the bag, or a player), the tries
+typed, how many, guessed or missed, the mode, the length, the date. Guests
+leave no rows. New tables, by SQL under `prisma/sql/`, on `mazo-dev` and
+then `mazo` before the release. No page yet; the panel counts the rows.
+
+**Done when:** a finished partida of two users and a guest over five words
+leaves ten rows with their tries, an abandoned seat's unfinished words are
+not counted, and nothing is written twice.
+
+### Phase 119 — Tus estadísticas
+One page for the signed-in player, from the identity sheet and from
+Palabras' lobby and finish table — all their numbers together (the owner,
+2026-11-26: they are all statistics of the player):
+
+- **The summary:** partidas jugadas, ganadas, % de palabras acertadas, and
+  the spread of tries (in 1, 2, … 6, missed) as a bar per try.
+- **The words you use most** as tries, with how often.
+- **Your table by word:** every word you have played, with **intentada,
+  ganada, perdida y promedio de intentos**, sorted by any column, so your
+  hardest and easiest are at a glance. A word drawn again adds to its row;
+  words set by other players are marked with who set them. No spoiler:
+  every word in it is one you have already seen revealed.
+
+By length, five letters by default. A guest is told to sign in to start
+counting.
+
+**Done when:** after three partidas under a user, every number on the page
+— summary and table — matches the rows by hand, a word played twice shows
+2 intentada, and sorting by average tries puts the hardest on top.
+
+### Phase 120 — La tabla, en plena carrera
+*The owner, 2026-11-26 — and, the same day, «ni me parece tan prioritaria»: after the door and statistics.* in Palabras, the finish table can be opened
 **from a menu while the race is still on** — to go back over earlier words
 of the same partida without finishing the word in play or the whole race.
 It shows what the finish table shows, with one rule: **a rival's tries are
@@ -4236,76 +4309,6 @@ never on the one you are on or any after it.
 header with those two rows and the rivals' tries on them; the word in
 play, and any word a rival is on that you are not past, is in no
 response; closing it leaves the typed letters where they were.
-
-### Phase 117 — La puerta: iniciar sesión o entrar como invitado
-The app goes behind a door, the way `fwc_2026` is: the first time a phone
-opens Mazo it sees **«Iniciar sesión»** (Clerk) or **«Entrar como
-invitado»** — a name and nothing more, which becomes the alias at every
-table. Not to keep anyone out, but so the owner can see who comes in
-(Phase 118), and so a signed-in player's statistics have someone to belong
-to (Phase 119).
-
-- **Once per phone.** The entry is remembered for a long time; nobody is
-  asked again on every visit. An invitation link opened by a friend asks
-  for the name and lands on that table.
-- **The guest plays as today**: alias, seats, everything; only statistics
-  are kept for signed-in users. A guest's name is a label, not checked.
-- **Built on `fwc_2026`'s pieces**: Clerk for the session, a signed cookie
-  for the guest (`lib/guest.ts`), the proxy letting either through. The
-  per-browser `secreto` stays what claims a seat.
-- **Clerk's development instance**, as `fwc_2026`: a production instance
-  needs a domain of our own, not `*.vercel.app`.
-- **Offline**: a phone that has entered once still plays the bots with the
-  network cut; entering the first time needs it.
-- `tech-stack.md`'s «Auth: None» becomes «Clerk, optional; the guest is a
-  name».
-
-**Done when:** a new phone is stopped at the door, enters as a guest with
-a name and plays with it as alias; another signs in and stays signed in
-after a reload; an invitation link goes door → table; the bots still play
-offline on a phone that has entered.
-
-### Phase 118 — Quién entró y cuándo
-In the owner's panel, **«Entradas»**: every entry, newest first — the
-name, user or guest, the date and time. One row per visit, not per page
-(`fwc_2026`'s `LoginEvent`, de-duped by a session cookie). And per person,
-how many visits and the last one, to see at a glance who comes back.
-
-**Done when:** a guest and a signed-in user entering on two phones appear
-in the panel with the right names and times, a reload adds no row, and a
-visit the next day does.
-
-### Phase 119 — Cada palabra jugada queda guardada
-When a Palabras partida ends, the server keeps **one row per signed-in
-player and word**: the word, who set it (the bag, or a player), the tries
-typed, how many, guessed or missed, the mode, the length, the date. Guests
-leave no rows. New tables, by SQL under `prisma/sql/`, on `mazo-dev` and
-then `mazo` before the release. No page yet; the panel counts the rows.
-
-**Done when:** a finished partida of two users and a guest over five words
-leaves ten rows with their tries, an abandoned seat's unfinished words are
-not counted, and nothing is written twice.
-
-### Phase 120 — Tus estadísticas
-One page for the signed-in player, from the identity sheet and from
-Palabras' lobby and finish table — all their numbers together (the owner,
-2026-11-26: they are all statistics of the player):
-
-- **The summary:** partidas jugadas, ganadas, % de palabras acertadas, and
-  the spread of tries (in 1, 2, … 6, missed) as a bar per try.
-- **The words you use most** as tries, with how often.
-- **Your table by word:** every word you have played, with **intentada,
-  ganada, perdida y promedio de intentos**, sorted by any column, so your
-  hardest and easiest are at a glance. A word drawn again adds to its row;
-  words set by other players are marked with who set them. No spoiler:
-  every word in it is one you have already seen revealed.
-
-By length, five letters by default. A guest is told to sign in to start
-counting.
-
-**Done when:** after three partidas under a user, every number on the page
-— summary and table — matches the rows by hand, a word played twice shows
-2 intentada, and sorting by average tries puts the hardest on top.
 
 ---
 
