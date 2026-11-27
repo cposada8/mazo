@@ -371,7 +371,7 @@ solver. `roadmap.md` has the phases:
 2. ~~Phase 113 — Palabras: cada uno pone una.~~ ✅ On dev.
 3. ~~Phase 114 — Punto y Fama: cada uno pone uno.~~ ✅ On dev: offered instead of «Duelo»; fewer tries wins.
 4. ~~Phase 115 — El bot, dentro de Punto y Fama.~~ ✅ On dev: «Contra el bot» in its lobby.
-5. ~~Phase 116 — La puerta.~~ ✅ On dev: guest with a name, or Clerk (fwc_2026's application); `proxy.ts`.
+5. ~~Phase 116 — La puerta.~~ ✅ On dev: guest with a name, or Clerk (its own «Mazo» application since 2026-11-27, one development instance for dev and production); `proxy.ts`.
 6. ~~Phase 117 — Quién entró y cuándo.~~ ✅ On dev: `/panel/entradas`.
 7. ~~Phase 118 — Cada palabra jugada queda guardada.~~ ✅ On dev: signed-in players only.
 8. ~~Phase 119 — Tus estadísticas.~~ ✅ On dev: `/estadisticas`.
