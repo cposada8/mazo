@@ -77,6 +77,13 @@ export function PartidaCliente({
   const [repartida, setRepartida] = useState<VistaDeLobby | null>(null)
   const { identidad } = useIdentidad()
   const salir = useSalir(codigo, identidad?.secreto)
+  const router = useRouter()
+  // Punto y Fama's bot (Phase 115): the seat goes, as on «Salir», and the
+  // phone-only game opens.
+  const alBot = async () => {
+    if (identidad?.secreto) await abandonarPartida(codigo, identidad.secreto).catch(() => null)
+    router.push('/punto-y-fama/bot')
+  }
 
   if (!repartida?.partida.repartida) {
     return (
@@ -84,6 +91,7 @@ export function PartidaCliente({
         codigo={codigo}
         onEmpezar={setRepartida}
         onSalir={() => void salir(false)}
+        onAlBot={() => void alBot()}
       />
     )
   }

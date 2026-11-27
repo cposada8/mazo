@@ -60,6 +60,7 @@ export function ComoSeJuegaPuntoYFama() {
         <p>
           Al revés: piensas un número y el bot lo adivina. Tú le dices cuántos puntos y famas saca cada
           intento; si te equivocas, «Deshacer» lo arregla. Con 4 cifras suele necesitar 5 o 6 intentos.
+          Se elige al entrar a Punto y Fama, en su mesa: «Contra el bot».
         </p>
       </Seccion>
 

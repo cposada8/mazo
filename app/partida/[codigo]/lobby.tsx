@@ -90,12 +90,18 @@ export function Lobby({
   codigo,
   onEmpezar,
   onSalir,
+  onAlBot,
 }: {
   codigo: string
   /** Called when the deal lands, with everything the table needs. */
   onEmpezar: (vista: VistaDeLobby) => void
   /** Leaving before the deal: the seat simply goes, and the others close up. */
   onSalir: () => void
+  /**
+   * Punto y Fama's bot (Phase 115): leave this table for the phone-only game
+   * where the bot guesses your number — no partida, no code.
+   */
+  onAlBot?: () => void
 }) {
   const { identidad } = useIdentidad()
   const clienteDeConsultas = useQueryClient()
@@ -393,6 +399,22 @@ export function Lobby({
           </button>
         )}
       </section>
+
+      {juego === 'puntoyfama' && onAlBot && (
+        <button
+          type="button"
+          onClick={onAlBot}
+          className="border-input hover:bg-accent -mt-3 flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors"
+        >
+          <Bot className="size-4 shrink-0" aria-hidden />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-medium">Contra el bot</span>
+            <span className="text-muted-foreground text-xs">
+              Al revés: piensas un número y el bot lo adivina. Sin código ni nadie más; dejas esta mesa.
+            </span>
+          </span>
+        </button>
+      )}
 
       {juego === 'puntoyfama' ? (
         soyHost ? (
