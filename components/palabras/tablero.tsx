@@ -371,7 +371,7 @@ export function TableroPalabras({
             Mini={MiniGrilla}
             sustantivo={PALABRA}
             pie={
-              <Link href="/estadisticas" className="text-muted-foreground hover:text-foreground w-fit self-center text-sm underline underline-offset-2">
+              <Link href="/estadisticas?juego=palabras" className="text-muted-foreground hover:text-foreground w-fit self-center text-sm underline underline-offset-2">
                 Tus estadísticas
               </Link>
             }

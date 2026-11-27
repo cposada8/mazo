@@ -11,10 +11,96 @@
 import { ArrowDown, ArrowUp, ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import type { Estadisticas, FilaDePalabra } from '@/lib/server/estadisticas'
+import { COLA_DE_INTENTOS } from '@/lib/estadisticas'
+import type { Estadisticas, EstadisticasPF, FilaDePalabra } from '@/lib/server/estadisticas'
 import { cn } from '@/lib/utils'
 
 const ETIQUETA_DEL_REPARTO = ['1', '2', '3', '4', '5', '6', '✗']
+
+type Juego = 'palabras' | 'puntoyfama'
+
+/** The page's head: back, title, whose, the game, and its lengths (Phase 122). */
+function Cabecera({
+  nombre,
+  juego,
+  largo,
+  largos,
+  unidad,
+}: {
+  nombre: string
+  juego: Juego
+  largo: number
+  largos: readonly number[]
+  unidad: string
+}) {
+  const href = (j: Juego, l?: number) =>
+    `/estadisticas?juego=${j}${l === undefined ? '' : `&largo=${l}`}`
+  return (
+    <header className="flex flex-col gap-3">
+      <Link href="/" className="text-muted-foreground hover:text-foreground -ml-1 flex w-fit items-center gap-1 text-sm">
+        <ChevronLeft className="size-4" aria-hidden />
+        Mazo
+      </Link>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Tus estadísticas</h1>
+        <p className="text-muted-foreground text-sm">{nombre}</p>
+      </div>
+      <nav className="flex border-b" aria-label="Juego">
+        {(
+          [
+            ['palabras', 'Palabras'],
+            ['puntoyfama', 'Punto y Fama'],
+          ] as const
+        ).map(([j, rotulo]) => (
+          <Link
+            key={j}
+            href={href(j)}
+            aria-current={j === juego ? 'page' : undefined}
+            className={cn(
+              '-mb-px border-b-2 px-3 py-2 text-sm font-medium',
+              j === juego
+                ? 'border-foreground text-foreground'
+                : 'text-muted-foreground hover:text-foreground border-transparent',
+            )}
+          >
+            {rotulo}
+          </Link>
+        ))}
+      </nav>
+      {largos.length > 1 && (
+        <nav className="flex gap-2" aria-label={unidad}>
+          {largos.map((l) => (
+            <Link
+              key={l}
+              href={href(juego, l)}
+              aria-current={l === largo ? 'page' : undefined}
+              className={cn(
+                'rounded-md border px-3 py-1 text-sm tabular-nums',
+                l === largo ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent',
+              )}
+            >
+              {l} {unidad}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  )
+}
+
+/** The partidas, apart at the end (the owner, 2026-11-27: not the protagonist). */
+function Partidas({ partidas, ganadas }: { partidas: number; ganadas: number }) {
+  if (partidas === 0) return null
+  return (
+    <section className="text-muted-foreground flex flex-col gap-1 border-t pt-4 text-sm">
+      <h2 className="text-xs font-medium tracking-widest uppercase">Partidas</h2>
+      <p>
+        <span className="text-foreground tabular-nums">{partidas}</span> {partidas === 1 ? 'jugada' : 'jugadas'},{' '}
+        <span className="text-foreground tabular-nums">{ganadas}</span> {ganadas === 1 ? 'ganada' : 'ganadas'}.
+      </p>
+    </section>
+  )
+}
 
 export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos: Estadisticas }) {
   const porcentaje = datos.palabras ? Math.round((datos.acertadas / datos.palabras) * 100) : 0
@@ -22,33 +108,7 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
   const promedio = datos.acertadas ? (intentosAcertando / datos.acertadas).toFixed(1) : '–'
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-7 px-4 py-6">
-      <header className="flex flex-col gap-2">
-        <Link href="/" className="text-muted-foreground hover:text-foreground -ml-1 flex w-fit items-center gap-1 text-sm">
-          <ChevronLeft className="size-4" aria-hidden />
-          Mazo
-        </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Tus estadísticas <span className="text-muted-foreground">· Palabras</span>
-        </h1>
-        <p className="text-muted-foreground text-sm">{nombre}</p>
-        {datos.largos.length > 1 && (
-          <nav className="flex gap-2" aria-label="Letras por palabra">
-            {datos.largos.map((l) => (
-              <Link
-                key={l}
-                href={`/estadisticas?largo=${l}`}
-                aria-current={l === datos.largo ? 'page' : undefined}
-                className={cn(
-                  'rounded-md border px-3 py-1 text-sm tabular-nums',
-                  l === datos.largo ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent',
-                )}
-              >
-                {l} letras
-              </Link>
-            ))}
-          </nav>
-        )}
-      </header>
+      <Cabecera nombre={nombre} juego="palabras" largo={datos.largo} largos={datos.largos} unidad="letras" />
 
       {datos.palabras === 0 && datos.partidas === 0 ? (
         <p className="text-muted-foreground text-sm">
@@ -95,17 +155,7 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
               </ul>
             </section>
           )}
-          {datos.partidas > 0 && (
-            <section className="text-muted-foreground flex flex-col gap-1 border-t pt-4 text-sm">
-              <h2 className="text-xs font-medium tracking-widest uppercase">Partidas</h2>
-              <p>
-                <span className="text-foreground tabular-nums">{datos.partidas}</span>{' '}
-                {datos.partidas === 1 ? 'jugada' : 'jugadas'},{' '}
-                <span className="text-foreground tabular-nums">{datos.ganadas}</span>{' '}
-                {datos.ganadas === 1 ? 'ganada' : 'ganadas'}.
-              </p>
-            </section>
-          )}
+          <Partidas partidas={datos.partidas} ganadas={datos.ganadas} />
         </>
       )}
     </main>
@@ -144,7 +194,7 @@ function Reparto({ reparto }: { reparto: readonly number[] }) {
                     'h-full rounded-r-[4px] transition-opacity group-hover:opacity-80',
                     fallo ? 'bg-muted-foreground/45' : 'bg-foreground/75',
                   )}
-                  style={{ width: `max(2px, ${(n / maximo) * 100}%)` }}
+                  style={{ width: `max(2px, ${(n / maximo) * 88}%)` }}
                 />
                 <span className="text-foreground ml-1.5 tabular-nums">{n}</span>
               </span>
@@ -229,6 +279,92 @@ function TablaPorPalabra({ filas }: { filas: readonly FilaDePalabra[] }) {
           </tbody>
         </table>
       </div>
+    </section>
+  )
+}
+
+/**
+ * Punto y Fama (Phase 122): how many numbers guessed and in how many tries —
+ * the numbers themselves matter little (the owner, 2026-11-27), so the
+ * spread of tries is the heart of it, and there is no table of numbers.
+ */
+export function PaginaDePuntoYFama({ nombre, datos }: { nombre: string; datos: EstadisticasPF }) {
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-7 px-4 py-6">
+      <Cabecera nombre={nombre} juego="puntoyfama" largo={datos.largo} largos={datos.largos} unidad="cifras" />
+      {datos.numeros === 0 && datos.partidas === 0 ? (
+        <p className="text-muted-foreground text-sm">
+          Todavía no hay nada: desde tu próxima carrera de Punto y Fama, con la sesión iniciada, empieza a contar.
+        </p>
+      ) : (
+        <>
+          <section className="grid grid-cols-3 gap-2" aria-label="Tus números">
+            <Cifra
+              valor={datos.adivinados}
+              rotulo={datos.adivinados === 1 ? 'número adivinado' : 'números adivinados'}
+            />
+            <Cifra
+              valor={datos.promedio === null ? '–' : datos.promedio.toFixed(1)}
+              rotulo="intentos por número, en promedio"
+            />
+            <Cifra valor={datos.mejor ?? '–'} rotulo="tu mejor: los menos intentos" />
+          </section>
+          <RepartoPF datos={datos} />
+          <Partidas partidas={datos.partidas} ganadas={datos.ganadas} />
+        </>
+      )}
+    </main>
+  )
+}
+
+/** One bar per count of tries, 1 to the most it has taken; your average marked. */
+function RepartoPF({ datos }: { datos: EstadisticasPF }) {
+  const { reparto, sinAdivinar, promedio } = datos
+  if (reparto.length === 0 && sinAdivinar === 0) return null
+  const filas = reparto.map((n, i) => ({
+    n,
+    etiqueta: i + 1 === COLA_DE_INTENTOS ? `${COLA_DE_INTENTOS}+` : String(i + 1),
+    texto: `${n} ${n === 1 ? 'número' : 'números'} en ${i + 1 === COLA_DE_INTENTOS ? `${COLA_DE_INTENTOS} o más` : i + 1} ${i === 0 ? 'intento' : 'intentos'}`,
+    fallo: false,
+    promedio: promedio !== null && Math.min(Math.round(promedio), COLA_DE_INTENTOS) === i + 1,
+  }))
+  if (sinAdivinar > 0) {
+    filas.push({ n: sinAdivinar, etiqueta: '✗', texto: `${sinAdivinar} sin adivinar`, fallo: true, promedio: false })
+  }
+  const maximo = Math.max(1, ...filas.map((f) => f.n))
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">En cuántos intentos</h2>
+      <ul className="flex flex-col gap-1">
+        {filas.map((f) => (
+          <li key={f.etiqueta} className="group flex items-center gap-2 text-xs" title={f.texto}>
+            <span
+              className={cn(
+                'w-6 text-right tabular-nums',
+                f.promedio ? 'text-foreground font-bold' : 'text-muted-foreground',
+              )}
+            >
+              {f.etiqueta}
+            </span>
+            <span className="flex h-5 flex-1 items-center">
+              <span
+                className={cn(
+                  'h-full rounded-r-[4px] transition-opacity group-hover:opacity-80',
+                  f.fallo ? 'bg-muted-foreground/45' : 'bg-foreground/75',
+                )}
+                style={{ width: `max(2px, ${(f.n / maximo) * 88}%)` }}
+              />
+              <span className="text-foreground ml-1.5 tabular-nums">{f.n}</span>
+            </span>
+            <span className="sr-only">{f.texto}{f.promedio ? ', tu promedio' : ''}</span>
+          </li>
+        ))}
+      </ul>
+      {promedio !== null && (
+        <p className="text-muted-foreground text-xs">
+          En negrita, tu promedio: {promedio.toFixed(1)} intentos.
+        </p>
+      )}
     </section>
   )
 }

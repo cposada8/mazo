@@ -11,6 +11,7 @@
  * guess shakes; a number got is said, then the next one opens.
  */
 
+import Link from 'next/link'
 import { CircleHelp, Delete, LogOut, Pencil, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -298,6 +299,14 @@ export function TableroPuntoYFama({
               Mini={MiniNumeros}
               sustantivo={NUMERO}
               anchoDeColumna={Math.max(8, digitos * 1.5 + 3.5)}
+              pie={
+                <Link
+                  href="/estadisticas?juego=puntoyfama"
+                  className="text-muted-foreground hover:text-foreground w-fit self-center text-sm underline underline-offset-2"
+                >
+                  Tus estadísticas
+                </Link>
+              }
             />
           </div>
         ) : (

@@ -47,7 +47,7 @@ import {
   modoPFValido,
   sonDigitos,
 } from '@/lib/engine/puntoyfama'
-import { retirarDeDuelo } from './puntoyfama'
+import { retirarDeCarreraPF, retirarDeDuelo } from './puntoyfama'
 import { codigoAlAzar, limpiarCodigo } from '@/lib/codigo'
 import type {
   ErrorDeLobby,
@@ -811,6 +811,10 @@ export async function abandonar(opciones: {
   // they finished; nobody waits for them (`palabras-rules.md`, «Joining»).
   if (juegoDe(fila.juego) === 'puntoyfama' && fila.modo === 'duelo') {
     await retirarDeDuelo(fila.id, propio.indice)
+    return { ok: true, enLobby: false }
+  }
+  if (juegoDe(fila.juego) === 'puntoyfama') {
+    await retirarDeCarreraPF(fila.id, propio.indice)
     return { ok: true, enLobby: false }
   }
   if (esDeAdivinar(juegoDe(fila.juego))) {

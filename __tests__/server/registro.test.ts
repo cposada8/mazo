@@ -17,6 +17,7 @@ const URL = `file:${ARCHIVO}`
 
 let partidas: typeof import('@/lib/server/partidas')
 let carrera: typeof import('@/lib/server/palabras')
+let pf: typeof import('@/lib/server/puntoyfama')
 let prisma: typeof import('@/lib/server/db').prisma
 
 beforeAll(async () => {
@@ -25,6 +26,7 @@ beforeAll(async () => {
   execSync('npx prisma db push', { env: { ...process.env, DATABASE_URL: URL }, stdio: 'ignore' })
   partidas = await import('@/lib/server/partidas')
   carrera = await import('@/lib/server/palabras')
+  pf = await import('@/lib/server/puntoyfama')
   prisma = (await import('@/lib/server/db')).prisma
 }, 60_000)
 
@@ -107,5 +109,62 @@ describe('a finished race, kept', () => {
     const { fila } = await estadoDe(codigo)
     const [palabra] = await prisma.palabraJugada.findMany({ where: { partidaId: fila.id } })
     expect(palabra).toMatchObject({ usuario: 'user_uno', palabra: 'GATOS', autor: 'Dos', modo: 'puestas' })
+  })
+})
+
+describe('Punto y Fama, kept too (Phase 121)', () => {
+  it('a race of numbers leaves each user’s partida and numbers, under its game', async () => {
+    const { codigo } = await partidas.crearPartida({
+      secreto: 'ana',
+      alias: 'Ana',
+      juego: 'puntoyfama',
+      config: CONFIG_POR_DEFECTO,
+      usuario: 'user_pf',
+    })
+    await partidas.actualizarAjustes({ codigo, secreto: 'ana', palabras: 2 })
+    await partidas.unirse({ codigo, secreto: 'kari', alias: 'Kari' })
+    await partidas.empezar({ codigo, secreto: 'ana', seed: 'pf' })
+    const { fila, estado } = await estadoDe(codigo)
+    const [a, b] = estado.bolsa
+    const t = estado.inicio + 10
+    const otro = [...'0123456789'].filter((d) => !b.includes(d)).slice(0, b.length).join('')
+    for (const [quien, texto, en] of [
+      ['ana', a, t],
+      ['ana', otro, t + 1],
+      ['ana', b, t + 2],
+      ['kari', a, t + 3],
+      ['kari', b, t + 4],
+    ] as const) {
+      const r = await pf.intentarEnCarreraPF(codigo, quien, texto, en)
+      expect(r.ok).toBe(true)
+    }
+    await pf.leerCarreraPF(codigo, 'ana', t + 100)
+
+    const [jugada] = await prisma.partidaJugada.findMany({ where: { partidaId: fila.id } })
+    expect(jugada).toMatchObject({ usuario: 'user_pf', juego: 'puntoyfama', largo: b.length, palabras: 2, acertadas: 2, intentos: 3 })
+    const numeros = await prisma.palabraJugada.findMany({ where: { partidaId: fila.id }, orderBy: { indice: 'asc' } })
+    expect(numeros.map((n) => [n.juego, n.palabra, n.intentos, JSON.parse(n.tries)])).toEqual([
+      ['puntoyfama', a, 1, [a]],
+      ['puntoyfama', b, 2, [otro, b]],
+    ])
+  })
+
+  it('a leave that closes the race keeps what was played', async () => {
+    const { codigo } = await partidas.crearPartida({
+      secreto: 'leo',
+      alias: 'Leo',
+      juego: 'puntoyfama',
+      config: CONFIG_POR_DEFECTO,
+      usuario: 'user_leo_pf',
+    })
+    await partidas.actualizarAjustes({ codigo, secreto: 'leo', palabras: 3 })
+    await partidas.unirse({ codigo, secreto: 'kari', alias: 'Kari' })
+    await partidas.empezar({ codigo, secreto: 'leo', seed: 'pf2' })
+    const { fila, estado } = await estadoDe(codigo)
+    await pf.intentarEnCarreraPF(codigo, 'leo', estado.bolsa[0], estado.inicio + 10)
+    await partidas.abandonar({ codigo, secreto: 'leo' })
+    await partidas.abandonar({ codigo, secreto: 'kari' })
+    expect(await prisma.palabraJugada.count({ where: { partidaId: fila.id, juego: 'puntoyfama' } })).toBe(1)
+    expect(await prisma.partidaJugada.count({ where: { partidaId: fila.id } })).toBe(1)
   })
 })

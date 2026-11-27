@@ -75,3 +75,62 @@ describe('the numbers', () => {
     expect(await estadisticas.estadisticasDe('nadie')).toMatchObject({ partidas: 0, palabras: 0, tabla: [] })
   })
 })
+
+describe('Punto y Fama (Phase 122)', () => {
+  const numero = (partidaId: string, indice: number, intentos: number, extra = {}) => ({
+    usuario: 'pf',
+    juego: 'puntoyfama',
+    partidaId,
+    indice,
+    palabra: String(1000 + indice),
+    largo: 4,
+    modo: 'palabras',
+    acertada: true,
+    intentos,
+    tries: '[]',
+    ...extra,
+  })
+
+  it('counts numbers guessed, the average, the best and the spread, apart from Palabras', async () => {
+    await prisma.partidaJugada.createMany({
+      data: ['n1', 'n2'].map((id, i) => ({
+        usuario: 'pf',
+        juego: 'puntoyfama',
+        partidaId: id,
+        modo: 'palabras',
+        largo: 4,
+        lugar: i + 1,
+        jugadores: 2,
+        gano: i === 0,
+        palabras: 2,
+        acertadas: 2,
+        intentos: 10,
+      })),
+    })
+    await prisma.palabraJugada.createMany({
+      data: [
+        numero('n1', 0, 3),
+        numero('n1', 1, 7),
+        numero('n2', 0, 7),
+        numero('n2', 1, 21),
+        numero('n2', 2, 9, { acertada: false }),
+        numero('n3', 0, 2, { largo: 5 }),
+        // A Palabras word under the same user is not a number.
+        { ...numero('p9', 0, 1), juego: 'palabras', palabra: 'PERRO', largo: 5 },
+      ],
+    })
+    const e = await estadisticas.estadisticasPF('pf')
+    expect(e).toMatchObject({ largo: 4, largos: [4, 5], numeros: 5, adivinados: 4, mejor: 3, sinAdivinar: 1, partidas: 2, ganadas: 1 })
+    expect(e.promedio).toBe((3 + 7 + 7 + 21) / 4)
+    // 1–15, the 21 folded into the last bar.
+    expect(e.reparto).toHaveLength(15)
+    expect(e.reparto[2]).toBe(1)
+    expect(e.reparto[6]).toBe(2)
+    expect(e.reparto[14]).toBe(1)
+
+    expect((await estadisticas.estadisticasPF('pf', 5)).reparto).toEqual([0, 1])
+    expect(await estadisticas.estadisticasPF('nadie')).toMatchObject({ numeros: 0, promedio: null, reparto: [] })
+    // Palabras sees only its word.
+    expect(await estadisticas.estadisticasDe('pf')).toMatchObject({ palabras: 1, partidas: 0 })
+  })
+})

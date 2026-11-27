@@ -1,31 +1,45 @@
 /**
- * What a signed-in player played (Phase 118): when a Palabras race closes,
- * one `PartidaJugada` per seat with a user behind it, and one `PalabraJugada`
- * per word that player ended — guessed or missed, with every try. Guests
- * and bots leave nothing. The word in play when the race closed was never
- * ended, and is not counted.
+ * What a signed-in player played (Phase 118): when a race closes, one
+ * `PartidaJugada` per seat with a user behind it, and one `PalabraJugada`
+ * per secret that player ended — guessed or missed, with every try. Guests
+ * and bots leave nothing. The secret in play when the race closed was never
+ * ended, and is not counted. Palabras since Phase 118; Punto y Fama's races
+ * since Phase 121, on the same rows, told apart by `juego`.
  *
  * Written once: the request that sees the race close calls this, and the
  * unique keys refuse a second copy if two requests see it at once.
  */
 
 import {
-  type EstadoPalabras,
+  type EstadoCarrera,
+  type IntentoBase,
   autoresDe,
   clasificacion,
-} from '@/lib/engine/palabras'
+} from '@/lib/engine/comun/carrera'
 import { prisma } from './db'
 
-export async function registrarPalabras(partidaId: string): Promise<void> {
+type Juego = 'palabras' | 'puntoyfama'
+
+export function registrarPalabras(partidaId: string): Promise<void> {
+  return registrarCarrera(partidaId, 'palabras')
+}
+
+/** Punto y Fama's races (Phase 121); its old duel is not one, and is not kept. */
+export function registrarPuntoYFama(partidaId: string): Promise<void> {
+  return registrarCarrera(partidaId, 'puntoyfama')
+}
+
+async function registrarCarrera(partidaId: string, juego: Juego): Promise<void> {
   const fila = await prisma.partida.findUnique({
     where: { id: partidaId },
     include: { asientos: true },
   })
-  if (!fila || fila.juego !== 'palabras' || !fila.estado) return
+  if (!fila || fila.juego !== juego || !fila.estado) return
+  if (juego === 'puntoyfama' && fila.modo === 'duelo') return
   const conUsuario = fila.asientos.filter((a) => a.usuario)
   if (conUsuario.length === 0) return
 
-  const estado = JSON.parse(fila.estado) as EstadoPalabras
+  const estado = JSON.parse(fila.estado) as EstadoCarrera<IntentoBase>
   const puestos = clasificacion(estado)
   const alias = new Map(fila.asientos.map((a) => [a.indice, a.alias]))
   const jugadores = estado.tableros.length
@@ -44,6 +58,7 @@ export async function registrarPalabras(partidaId: string): Promise<void> {
           data: {
             usuario,
             partidaId,
+            juego,
             modo,
             largo,
             lugar: puesto.lugar,
@@ -60,6 +75,7 @@ export async function registrarPalabras(partidaId: string): Promise<void> {
           data: tablero.terminadas.map((p, indice) => ({
             usuario,
             partidaId,
+            juego,
             indice,
             palabra: p.palabra,
             largo,
