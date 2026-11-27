@@ -2,8 +2,10 @@
 
 /**
  * Your statistics (Phase 119), all on one page (the owner, 2026-11-26: «al
- * final son más estadísticas por jugador»): the summary, the spread of
- * tries, the words used most, the table by word, and the words guessed.
+ * final son más estadísticas por jugador»): the words come first — how many,
+ * how many guessed, the spread of tries, the table by word, the words used
+ * most, the words guessed — and the partidas won sit apart at the end (the
+ * owner, 2026-11-27: «no lo quiero protagonista… mejor centrarse en palabras»).
  */
 
 import { ArrowDown, ArrowUp, ChevronLeft } from 'lucide-react'
@@ -16,6 +18,8 @@ const ETIQUETA_DEL_REPARTO = ['1', '2', '3', '4', '5', '6', '✗']
 
 export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos: Estadisticas }) {
   const porcentaje = datos.palabras ? Math.round((datos.acertadas / datos.palabras) * 100) : 0
+  const intentosAcertando = datos.reparto.slice(0, -1).reduce((suma, n, i) => suma + n * (i + 1), 0)
+  const promedio = datos.acertadas ? (intentosAcertando / datos.acertadas).toFixed(1) : '–'
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-7 px-4 py-6">
       <header className="flex flex-col gap-2">
@@ -52,10 +56,10 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
         </p>
       ) : (
         <>
-          <section className="grid grid-cols-3 gap-2" aria-label="Resumen">
-            <Cifra valor={datos.partidas} rotulo={datos.partidas === 1 ? 'partida' : 'partidas'} />
-            <Cifra valor={datos.ganadas} rotulo={datos.ganadas === 1 ? 'ganada' : 'ganadas'} />
+          <section className="grid grid-cols-3 gap-2" aria-label="Tus palabras">
+            <Cifra valor={datos.palabras} rotulo={datos.palabras === 1 ? 'palabra jugada' : 'palabras jugadas'} />
             <Cifra valor={`${porcentaje}%`} rotulo={`acertadas · ${datos.acertadas} de ${datos.palabras}`} />
+            <Cifra valor={promedio} rotulo="intentos para acertar, en promedio" />
           </section>
 
           <Reparto reparto={datos.reparto} />
@@ -89,6 +93,17 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+          {datos.partidas > 0 && (
+            <section className="text-muted-foreground flex flex-col gap-1 border-t pt-4 text-sm">
+              <h2 className="text-xs font-medium tracking-widest uppercase">Partidas</h2>
+              <p>
+                <span className="text-foreground tabular-nums">{datos.partidas}</span>{' '}
+                {datos.partidas === 1 ? 'jugada' : 'jugadas'},{' '}
+                <span className="text-foreground tabular-nums">{datos.ganadas}</span>{' '}
+                {datos.ganadas === 1 ? 'ganada' : 'ganadas'}.
+              </p>
             </section>
           )}
         </>

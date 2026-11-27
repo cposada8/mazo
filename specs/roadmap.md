@@ -4338,6 +4338,11 @@ and its finish screen. In the browser: the test account against a guest
 against UNICO in two and CARRO missed — 1 partida, 1 ganada, 100 %, the
 bars 1 and 1, the table and the lists as played.
 
+**Changed 2026-11-27** (the owner: «no lo quiero protagonista… mejor
+centrarse en palabras»): the page leads with words — palabras jugadas, %
+acertadas «8 de 10», and average tries to guess — and the partidas
+played and won sit apart, one line at the very end.
+
 ### Phase 120 — La tabla, en plena carrera ✅
 *The owner, 2026-11-26 — and, the same day, «ni me parece tan prioritaria»: after the door and statistics.* in Palabras, the finish table can be opened
 **from a menu while the race is still on** — to go back over earlier words
