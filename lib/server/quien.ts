@@ -28,3 +28,10 @@ export async function quienSoy(): Promise<Quien | null> {
   const invitado = await leerInvitado((await cookies()).get(COOKIE_INVITADO)?.value)
   return invitado ? { tipo: 'invitado', id: invitado.id, nombre: invitado.nombre } : null
 }
+
+/** The signed-in player's id, or null for a guest or nobody (Phase 118). */
+export async function usuarioDeLaPuerta(): Promise<string | null> {
+  if (!hayPuerta()) return null
+  const { userId } = await auth()
+  return userId ?? null
+}

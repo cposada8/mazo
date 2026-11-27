@@ -85,6 +85,9 @@ model Asiento {
   alias     String
   /// The per-browser secret that owns this seat. Null for a bot.
   secreto   String?
+  /// The signed-in player behind it (Phase 118): Clerk's user id, so their
+  /// statistics have someone to belong to. Null for a guest or a bot.
+  usuario   String?
   esBot     Boolean @default(false)
   /// Which bot sits here, by its id in `lib/bots/catalogo.ts` (Phase 39).
   /// Null for a person, and null for a bot seated before there was a choice —
@@ -129,4 +132,53 @@ model Entrada {
 
   @@index([creadaEn])
   @@index([quien])
+}
+
+/// A Palabras partida, as one signed-in player finished it (Phase 118). Written
+/// once, when the race closes, for every seat with a user behind it.
+model PartidaJugada {
+  id         String   @id @default(cuid())
+  usuario    String
+  partidaId  String
+  juego      String   @default("palabras")
+  /// 'palabras' | 'tiempo' | 'puestas' — how it was raced.
+  modo       String
+  largo      Int
+  /// Their place, and how many raced.
+  lugar      Int
+  jugadores  Int
+  gano       Boolean
+  /// Words ended, and of those got.
+  palabras   Int
+  acertadas  Int
+  intentos   Int
+  retirado   Boolean  @default(false)
+  creadaEn   DateTime @default(now())
+
+  @@unique([usuario, partidaId])
+  @@index([usuario, creadaEn])
+}
+
+/// One word one signed-in player ended in a Palabras partida (Phase 118):
+/// guessed or missed, with every try. The word in play when a race closed is
+/// not one — it was never ended.
+model PalabraJugada {
+  id         String   @id @default(cuid())
+  usuario    String
+  partidaId  String
+  /// Its place in this player's list, 0-based.
+  indice     Int
+  palabra    String
+  largo      Int
+  modo       String
+  /// Who set it in «cada uno pone una»: their alias; null for a word drawn.
+  autor      String?
+  acertada   Boolean
+  /// How many tries, and which — JSON string[] in order.
+  intentos   Int
+  tries      String
+  creadaEn   DateTime @default(now())
+
+  @@unique([usuario, partidaId, indice])
+  @@index([usuario, palabra])
 }

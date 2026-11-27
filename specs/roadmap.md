@@ -4280,7 +4280,7 @@ every visit with its date and time in Bogotá's clock — written by hand,
 since Intl's spacing broke hydration. In the browser: Kari entered as a
 guest, three pages opened, one visit in the panel.
 
-### Phase 118 — Cada palabra jugada queda guardada
+### Phase 118 — Cada palabra jugada queda guardada ✅
 When a Palabras partida ends, the server keeps **one row per signed-in
 player and word**: the word, who set it (the bag, or a player), the tries
 typed, how many, guessed or missed, the mode, the length, the date. Guests
@@ -4290,6 +4290,19 @@ then `mazo` before the release. No page yet; the panel counts the rows.
 **Done when:** a finished partida of two users and a guest over five words
 leaves ten rows with their tries, an abandoned seat's unfinished words are
 not counted, and nothing is written twice.
+
+**Done.** `prisma/sql/118-palabras-jugadas.sql` (on `mazo-dev`; `mazo`
+before the release): `Asiento.usuario` — the Clerk user behind a seat, set
+when the partida is created or the seat taken — and two tables,
+`PartidaJugada` (place, players, won, words, got, tries) and
+`PalabraJugada` (the word, who set it in «cada uno pone una», got or not,
+the tries in order). `lib/server/registro.ts` writes them when a Palabras
+race closes — from the write that closes it, the read that notices it, or
+the departure that causes it — and the unique keys refuse a second copy.
+Mazo's call: a race alone counts as played, never as won. Test:
+`__tests__/server/registro.test.ts` — two users and a guest, the guest
+leaving after one word: two partidas, four words with their tries, nothing
+for the guest, nothing written twice.
 
 ### Phase 119 — Tus estadísticas
 One page for the signed-in player, from the identity sheet and from

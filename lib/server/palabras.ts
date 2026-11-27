@@ -12,9 +12,20 @@ import {
   ponerPalabra,
   vistaPalabras,
 } from '@/lib/engine/palabras'
-import { type MesaCarrera, type ResultadoDeCarrera, arbitroDeCarrera } from './carrera'
+import {
+  type MesaCarrera,
+  type ResultadoDeCarrera,
+  arbitroDeCarrera,
+  retirarDeCarrera as retirarDeLaCarrera,
+} from './carrera'
+import { registrarPalabras } from './registro'
 
-export { retirarDeCarrera, type ErrorDeCarrera } from './carrera'
+export { type ErrorDeCarrera } from './carrera'
+
+/** Leaving a Palabras race; if it closes the race, what was played is kept (Phase 118). */
+export function retirarDeCarrera(partidaId: string, indice: number) {
+  return retirarDeLaCarrera(partidaId, indice, registrarPalabras)
+}
 
 export type MesaPalabras = MesaCarrera<VistaPalabras>
 export type ResultadoCarrera = ResultadoDeCarrera<VistaPalabras>
@@ -24,6 +35,7 @@ const arbitro = arbitroDeCarrera<Intento, VistaPalabras>({
   intentar,
   vista: vistaPalabras,
   poner: ponerPalabra,
+  alCerrar: registrarPalabras,
 })
 
 /** Read the race — and, being a request, mark it over if it has closed. */

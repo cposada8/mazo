@@ -151,6 +151,8 @@ export async function crearPartida(opciones: {
   segundosBot?: number
   /** How many bot seats to open with. The table starts with three (one door). */
   bots?: number
+  /** The signed-in player behind the host's seat (Phase 118); none for a guest. */
+  usuario?: string | null
   aliasesDeBots?: readonly string[]
 }): Promise<PartidaGuardada> {
   const {
@@ -188,7 +190,7 @@ export async function crearPartida(opciones: {
           ...(juego === 'puntoyfama' ? { largo: DIGITOS_POR_DEFECTO, palabras: 5 } : {}),
           asientos: {
             create: [
-              { indice: 0, alias, secreto, esHost: true },
+              { indice: 0, alias, secreto, esHost: true, usuario: opciones.usuario ?? null },
               ...Array.from({ length: bots }, (_, i) => ({
                 indice: i + 1,
                 alias: aliasesDeBots[i] ?? `${bot.nombre} ${i + 1}`,
@@ -253,8 +255,11 @@ export async function unirse(opciones: {
   codigo: string
   secreto: string
   alias: string
+  /** The signed-in player behind this browser (Phase 118); none for a guest. */
+  usuario?: string | null
 }): Promise<ResultadoDeUnirse> {
   const { codigo, secreto, alias } = opciones
+  const usuario = opciones.usuario ?? null
   const fila = await prisma.partida.findUnique({
     where: { codigo: limpiarCodigo(codigo) },
     include: INCLUIR_ASIENTOS,
@@ -262,7 +267,16 @@ export async function unirse(opciones: {
   if (!fila) return { ok: false, code: 'NO_EXISTE' }
 
   const propio = fila.asientos.find((asiento) => asiento.secreto === secreto)
-  if (propio) return { ok: true, indice: propio.indice }
+  if (propio) {
+    // Signed in since sitting down: the seat is theirs from here on.
+    if (usuario && propio.usuario !== usuario) {
+      await prisma.asiento.updateMany({
+        where: { partidaId: fila.id, indice: propio.indice },
+        data: { usuario },
+      })
+    }
+    return { ok: true, indice: propio.indice }
+  }
 
   const juego = juegoDe(fila.juego)
   // A Palabras race takes latecomers while it runs (`palabras-rules.md`,
@@ -287,6 +301,7 @@ export async function unirse(opciones: {
       indice,
       alias: aliasLibre(alias, fila.asientos.map((a) => a.alias)),
       secreto,
+      usuario,
     },
   })
   if (tarde) {
