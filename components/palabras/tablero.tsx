@@ -13,12 +13,14 @@
  * player's view, which the server built.
  */
 
-import { CircleHelp, Delete, LogOut, X } from 'lucide-react'
+import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
 import Link from 'next/link'
+import { TablaDeLlegada } from '@/components/carrera/tabla'
 import { ComoSeJuegaPalabras } from './reglas'
 import {
   CuentaAtras,
   Llegada,
+  formatoDeTiempo as formatoDelReloj,
   PALABRA,
   Rivales,
   Vidas,
@@ -139,7 +141,9 @@ export function TableroPalabras({
     vista.cerrada ||
     seAcaboElTiempo
   const [verReglas, setVerReglas] = useState(false)
-  const ocupado = enviando || volteando !== null || cierre !== null || verReglas
+  /** The finish table, opened mid-race (Phase 120). */
+  const [verTabla, setVerTabla] = useState(false)
+  const ocupado = enviando || volteando !== null || cierre !== null || verReglas || verTabla
   const puedeEscribir = poniendo
     ? Boolean(propio) && puestas.mia === null && !enviando && !verReglas
     : Boolean(propio) && empezo && !termine && !vista.cerrada && !ocupado
@@ -290,6 +294,17 @@ export function TableroPalabras({
           >
             <CircleHelp className="size-4" aria-hidden />
           </button>
+          {!poniendo && empezo && !termine && (
+            <button
+              type="button"
+              onClick={() => setVerTabla(true)}
+              aria-label="Ver la tabla"
+              title="La tabla: tus palabras, y cómo les fue a los demás en las que ya terminaste"
+              className="text-muted-foreground hover:text-foreground p-1"
+            >
+              <Table2 className="size-4" aria-hidden />
+            </button>
+          )}
         </span>
         <div className="flex flex-col items-center leading-tight">
           <span className="text-muted-foreground text-xs tracking-widest uppercase">Palabra</span>
@@ -397,6 +412,41 @@ export function TableroPalabras({
           )}
         </div>
       </div>
+
+      {verTabla && (
+        <div className="bg-background fixed inset-0 z-50 overflow-y-auto">
+          <div className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-semibold tracking-tight">La tabla, hasta ahora</h2>
+              <button
+                type="button"
+                onClick={() => setVerTabla(false)}
+                aria-label="Cerrar la tabla"
+                className="hover:bg-accent -mr-2 rounded-md p-2"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
+            <p className="text-muted-foreground text-sm">
+              Tus palabras terminadas, y cómo les fue a los demás en esas mismas. La que juegas sigue
+              igual, y el reloj no se detiene.
+            </p>
+            <TablaDeLlegada
+              vista={vista}
+              nombres={nombres}
+              formatoDeTiempo={formatoDelReloj}
+              Mini={MiniGrilla}
+            />
+            <button
+              type="button"
+              onClick={() => setVerTabla(false)}
+              className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium"
+            >
+              Volver a la carrera
+            </button>
+          </div>
+        </div>
+      )}
 
       {verReglas && (
         <div className="bg-background fixed inset-0 z-50 overflow-y-auto">

@@ -221,3 +221,28 @@ describe('Punto y Fama on it', () => {
     expect(cerrada(r.estado, e.inicio + 24 * 3_600_000)).toBe(false)
   })
 })
+
+describe('the table mid-race (Phase 120)', () => {
+  it('a rival’s tries only on words you have ended, and on your own', () => {
+    let e = todasPuestas()
+    const t = e.inicio + 1
+    const jugar = (asiento: number, palabra: string) => {
+      const r = intentar(e, asiento, palabra, t)
+      if (!r.ok) throw new Error(r.code)
+      e = r.estado
+    }
+    // Seat 1 ends COMER (seat 2's) and PLAYA (seat 3's); seat 0 ends GATOS (seat 1's).
+    jugar(1, 'COMER')
+    jugar(1, 'PLAYA')
+    jugar(0, 'GATOS')
+    const deUno = vistaPalabras(e, 0, t + 1).rivales.find((r) => r.asiento === 1)!
+    // Seat 0 has ended none of seat 1's words but GATOS is seat 1's own: nothing.
+    expect(deUno.palabras).toEqual([])
+    // Seat 1 sees seat 0's go at GATOS — its own word.
+    const deCero = vistaPalabras(e, 1, t + 1).rivales.find((r) => r.asiento === 0)!
+    expect(deCero.palabras!.map((p) => p.palabra)).toEqual(['GATOS'])
+    // Seat 2 has ended nothing, and sees no word but its own anywhere.
+    const texto = JSON.stringify(vistaPalabras(e, 2, t + 1))
+    for (const otra of ['PERRO', 'GATOS', 'PLAYA']) expect(texto).not.toContain(otra)
+  })
+})

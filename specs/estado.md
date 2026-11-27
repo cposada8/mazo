@@ -371,13 +371,16 @@ solver. `roadmap.md` has the phases:
 2. ~~Phase 113 — Palabras: cada uno pone una.~~ ✅ On dev.
 3. ~~Phase 114 — Punto y Fama: cada uno pone uno.~~ ✅ On dev: offered instead of «Duelo»; fewer tries wins.
 4. ~~Phase 115 — El bot, dentro de Punto y Fama.~~ ✅ On dev: «Contra el bot» in its lobby.
-5. Phase 116 — La puerta: iniciar sesión o entrar como invitado (Clerk from the Vercel Marketplace, its own application «mazo»).
-6. Phase 117 — Quién entró y cuándo (the panel).
-7. Phase 118 — Cada palabra jugada queda guardada (SQL; signed-in users only).
-8. Phase 119 — Tus estadísticas (summary and table by word, one page).
-9. Phase 120 — La tabla, en plena carrera (the owner: not a priority; after the rest).
+5. ~~Phase 116 — La puerta.~~ ✅ On dev: guest with a name, or Clerk (fwc_2026's application); `proxy.ts`.
+6. ~~Phase 117 — Quién entró y cuándo.~~ ✅ On dev: `/panel/entradas`.
+7. ~~Phase 118 — Cada palabra jugada queda guardada.~~ ✅ On dev: signed-in players only.
+8. ~~Phase 119 — Tus estadísticas.~~ ✅ On dev: `/estadisticas`.
+9. ~~Phase 120 — La tabla, en plena carrera.~~ ✅ On dev.
 
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
+**Before releasing 116–120**, `mazo` takes `prisma/sql/117-entradas.sql` and
+`118-palabras-jugadas.sql` (both already on `mazo-dev`); the Clerk keys are
+already set for Production.
 
 **Milestone 8, el Mentiroso** (the owner, 2026-11-05), closed. Its rules are
 `specs/mentiroso-rules.md`, settled; `roadmap.md` has the phases:

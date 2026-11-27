@@ -4338,7 +4338,7 @@ and its finish screen. In the browser: the test account against a guest
 against UNICO in two and CARRO missed — 1 partida, 1 ganada, 100 %, the
 bars 1 and 1, the table and the lists as played.
 
-### Phase 120 — La tabla, en plena carrera
+### Phase 120 — La tabla, en plena carrera ✅
 *The owner, 2026-11-26 — and, the same day, «ni me parece tan prioritaria»: after the door and statistics.* in Palabras, the finish table can be opened
 **from a menu while the race is still on** — to go back over earlier words
 of the same partida without finishing the word in play or the whole race.
@@ -4364,6 +4364,17 @@ header with those two rows and the rivals' tries on them; the word in
 play, and any word a rival is on that you are not past, is in no
 response; closing it leaves the typed letters where they were.
 
+
+**Done.** The view (`vista-carrera.ts`) sends a rival's ended words that
+the player looking has ended too — the same place in a shared list, the
+same setter in «cada uno pone una», and their own word — where before it
+sent none until the player was done (Phase 88's rule, tests changed with
+it). A 🗒 (Table2) in Palabras' header, while racing, opens «La tabla,
+hasta ahora» over the board: the finish table with only those rows;
+«Volver a la carrera» closes it, the letters typed and the clock as they
+were. In the browser: Tomás through AGUJA and ARADA, me through AGUJA with
+«AR» typed — one row, AGUJA, his PERRO/AGUJA and my CASAS/AGUJA; ARADA in
+no response; «AR» still there after closing.
 ---
 
 ## After

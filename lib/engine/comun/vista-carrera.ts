@@ -48,7 +48,12 @@ export type VistaDeRivalEn<I extends IntentoBase, M> = {
   /** Their time with penalties, once they finish. */
   readonly tiempo: number | null
   readonly retirado: boolean
-  /** Their ended secrets with every try — only once the player looking has finished. */
+  /**
+   * Their ended secrets with every try. Once the player looking has finished,
+   * all of them; before (Phase 120), only those the player looking has ended
+   * too — and, in «cada uno pone uno», the one they set — so the table can
+   * be opened mid-race without showing a secret not yet reached.
+   */
   readonly palabras: readonly Terminada<I>[] | null
   /** The secret they were on when the race closed, with its tries and answer. */
   readonly enCurso: Terminada<I> | null
@@ -121,6 +126,16 @@ export function vistaCarrera<I extends IntentoBase, M>(
         }
       : null
   const modo = modoDe(estado)
+  // Mid-race (Phase 120): a rival's ended secrets that the player looking
+  // has ended too — the same place in a shared list, or the same setter in
+  // «cada uno pone uno», plus the one they set themselves.
+  const yaVistas = (t: TableroDe<I>): readonly Terminada<I>[] | null => {
+    if (veoTodo) return t.terminadas
+    if (!mio) return null
+    if (!estado.puestas) return t.terminadas.slice(0, mio.terminadas.length)
+    const autores = new Set(mio.terminadas.map((p) => p.autor))
+    return t.terminadas.filter((p) => p.autor === asiento || autores.has(p.autor))
+  }
   return {
     modo,
     fin: finDelTiempo(estado),
@@ -151,7 +166,7 @@ export function vistaCarrera<I extends IntentoBase, M>(
         colores: t.intentos.map(publico),
         tiempo: tiempoDe(t, modo, castigoDe(estado)),
         retirado: t.retirado,
-        palabras: veoTodo ? t.terminadas : null,
+        palabras: yaVistas(t),
         enCurso: veoTodo ? enCursoDe(t) : null,
       })),
     cerrada: cerro,

@@ -59,7 +59,13 @@ export function tablaDeLlegada<I extends IntentoBase, M>(vista: VistaCarrera<I, 
   // whoever set it — and not a place in the bag. Each column's cell is
   // that player's go at it, wherever in their own order it came.
   if (vista.puestas) {
-    const autores = vista.puestas.quien.map((q) => q.asiento).sort((a, b) => a - b)
+    // Mid-race (Phase 120), only the words you have ended, and your own.
+    const enCarrera = !vista.cerrada && vista.propio !== null && vista.propio.terminoEn === null
+    const vistas = new Set(vista.propio?.terminadas.map((p) => p.autor))
+    const autores = vista.puestas.quien
+      .map((q) => q.asiento)
+      .filter((a) => !enCarrera || a === vista.propio!.asiento || vistas.has(a))
+      .sort((a, b) => a - b)
     const filas = autores.map((autor, indice) => {
       const celdas = columnas.map((c) => c.palabras?.find((p) => p.autor === autor) ?? null)
       const palabra =

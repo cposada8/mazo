@@ -46,15 +46,18 @@ describe('the finish table', () => {
     expect(filas[1].celdas[1]!.intentos).toHaveLength(6)
   })
 
-  it('a player still racing gets only their own column filled', () => {
-    let e = empezarPalabras({ seed: 'tabla', palabras: 2, asientos: [0, 1], ahora: AHORA })
+  it('a player still racing sees the rivals only on words they have ended too (Phase 120)', () => {
+    let e = empezarPalabras({ seed: 'tabla', palabras: 3, asientos: [0, 1], ahora: AHORA })
     e = jugar(e, 1, e.bolsa[0], 1000)
+    e = jugar(e, 1, e.bolsa[1], 1500)
     e = jugar(e, 0, e.bolsa[0], 2000)
-    const { columnas, filas } = tablaDeLlegada(vistaPalabras(e, 0, T + 3000))
+    const vista = vistaPalabras(e, 0, T + 3000)
+    const { columnas, filas } = tablaDeLlegada(vista)
     const rival = columnas.find((c) => c.asiento === 1)!
-    expect(rival.palabras).toBeNull()
     expect(filas).toHaveLength(1)
-    expect(filas[0].celdas[columnas.indexOf(rival)]).toBeNull()
+    expect(filas[0].celdas[columnas.indexOf(rival)]).toMatchObject({ palabra: e.bolsa[0], acertada: true })
+    // The rival's second word, which seat 0 has not reached, is nowhere.
+    expect(JSON.stringify(vista)).not.toContain(e.bolsa[1])
   })
 
   it('against the clock: by words solved, as many rows as the furthest got', () => {

@@ -187,7 +187,8 @@ describe('the race (Phase 83)', () => {
     jugar(1, estado.bolsa[0])
     const tanteo = errados(estado.bolsa[1])[0]
     jugar(1, tanteo)
-    expect(vistaPalabras(estado, 0, EN_CARRERA + 2000).rivales[0].palabras).toBeNull()
+    // Seat 0 has ended none: none of seat 1's are shown (Phase 120's rule).
+    expect(vistaPalabras(estado, 0, EN_CARRERA + 2000).rivales[0].palabras).toEqual([])
 
     // Seat 0 finishes: now it sees seat 1's ended word, letters and all.
     jugar(0, estado.bolsa[0])
@@ -200,9 +201,12 @@ describe('the race (Phase 83)', () => {
     expect(JSON.stringify(vista.rivales[0].palabras)).not.toContain(tanteo)
     expect(vista.rivales[0].colores).toHaveLength(1)
 
-    // And seat 1, still racing, sees none of seat 0's letters.
+    // And seat 1, still racing, sees seat 0's tries only on the word it has
+    // ended too — the first — never on the second, which it is still on
+    // (Phase 120).
     const suya = vistaPalabras(estado, 1, EN_CARRERA + 2000)
-    expect(suya.rivales[0].palabras).toBeNull()
+    expect(suya.rivales[0].palabras!.map((p) => p.palabra)).toEqual([estado.bolsa[0]])
+    expect(JSON.stringify(suya)).not.toContain(estado.bolsa[1])
   })
 
   it('a view never holds a word its player has not ended, nor a rival letter', () => {
@@ -460,7 +464,7 @@ describe('the sum of tries (Phase 97)', () => {
     jugar(1, errados(b)[1])
     const desde0 = vistaPalabras(estado, 0, EN_CARRERA + 2000)
     expect(desde0.rivales[0].intentos).toBe(6)
-    expect(desde0.rivales[0].palabras).toBeNull()
+    expect(desde0.rivales[0].palabras).toEqual([])
     expect(clasificacion(estado).find((p) => p.asiento === 1)!.intentos).toBe(6)
   })
 })
