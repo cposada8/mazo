@@ -378,9 +378,9 @@ solver. `roadmap.md` has the phases:
 9. ~~Phase 120 — La tabla, en plena carrera.~~ ✅ On dev.
 
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
-**Before releasing 116–120**, `mazo` takes `prisma/sql/117-entradas.sql` and
-`118-palabras-jugadas.sql` (both already on `mazo-dev`); the Clerk keys are
-already set for Production.
+**Released as v2.6.0 on 2026-11-27**: `prisma/sql/117-entradas.sql` and
+`118-palabras-jugadas.sql` applied to `mazo` first; Production uses the same
+Clerk development instance as dev.
 
 **Milestone 8, el Mentiroso** (the owner, 2026-11-05), closed. Its rules are
 `specs/mentiroso-rules.md`, settled; `roadmap.md` has the phases:
