@@ -17,6 +17,8 @@ import { useIdentidad } from '@/components/identidad'
 import type { Quien } from '@/lib/server/quien'
 
 const CLAVE_DE_CUENTA = 'mazo:cuenta'
+/** Once per page load; the server's session cookie makes it once per visit. */
+let visitaAnunciada = false
 
 function useQuien() {
   // Keyed by Clerk's session, so signing in or out reads who it is again.
@@ -35,6 +37,14 @@ function useQuien() {
 export function Cuenta() {
   const { data: quien } = useQuien()
   const { cambiarAlias } = useIdentidad()
+
+  // The visit, for the owner's panel (Phase 117): the server writes it once
+  // per browser session, whatever page this is.
+  useEffect(() => {
+    if (!quien || visitaAnunciada) return
+    visitaAnunciada = true
+    void fetch('/api/entrada/visita', { method: 'POST' }).catch(() => null)
+  }, [quien])
 
   useEffect(() => {
     if (quien?.tipo !== 'usuario') return

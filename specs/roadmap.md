@@ -4259,7 +4259,7 @@ Clerk's API — Clerk's bot check, rightly, stops a scripted sign-up) signed
 in with a sign-in ticket, its name in the bar and as the alias, and
 «Cerrar sesión» back to the door.
 
-### Phase 117 — Quién entró y cuándo
+### Phase 117 — Quién entró y cuándo ✅
 In the owner's panel, **«Entradas»**: every entry, newest first — the
 name, user or guest, the date and time. One row per visit, not per page
 (`fwc_2026`'s `LoginEvent`, de-duped by a session cookie). And per person,
@@ -4268,6 +4268,17 @@ how many visits and the last one, to see at a glance who comes back.
 **Done when:** a guest and a signed-in user entering on two phones appear
 in the panel with the right names and times, a reload adds no row, and a
 visit the next day does.
+
+**Done.** `Entrada` (`prisma/sql/117-entradas.sql`, on `mazo-dev`; `mazo`
+before the release): tipo, quien, nombre, correo, creadaEn. The site's bar
+posts `/api/entrada/visita` once it knows who came in; the server writes
+one row and sets a session cookie (`mazo_visita`), so a visit is a row and
+a page is not. `/panel/entradas`, linked from the panel's tools as «Quién
+entró», behind the panel's key: «1 persona · 1 visita», each person with
+cuenta or invitado, their email, visits and «la última hace 1 min», then
+every visit with its date and time in Bogotá's clock — written by hand,
+since Intl's spacing broke hydration. In the browser: Kari entered as a
+guest, three pages opened, one visit in the panel.
 
 ### Phase 118 — Cada palabra jugada queda guardada
 When a Palabras partida ends, the server keeps **one row per signed-in

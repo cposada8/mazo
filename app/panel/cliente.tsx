@@ -124,6 +124,10 @@ export function Panel({
         <h2 className="text-muted-foreground font-medium tracking-widest uppercase">
           Herramientas
         </h2>
+        <Link href="/panel/entradas" className="w-fit underline underline-offset-2">
+          Quién entró
+          <span className="text-muted-foreground"> — cada persona que pasó por la puerta, y cuándo</span>
+        </Link>
         <Link href="/panel/comodines" className="w-fit underline underline-offset-2">
           Los comodines
           <span className="text-muted-foreground"> — subir y borrar fotos de la galería</span>

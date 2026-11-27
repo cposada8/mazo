@@ -113,3 +113,20 @@ model Comodin {
   nombre   String
   creadoEn DateTime @default(now())
 }
+
+/// One visit through the door (Phase 117): who came in and when, for the
+/// owner's panel. Written once per browser session, not per page.
+model Entrada {
+  id       String   @id @default(cuid())
+  /// 'usuario' (Clerk) | 'invitado' (a name at the door).
+  tipo     String
+  /// Clerk's user id, or the guest's minted id.
+  quien    String
+  /// The name they came in under — for a guest, a label, not checked.
+  nombre   String
+  correo   String?
+  creadaEn DateTime @default(now())
+
+  @@index([creadaEn])
+  @@index([quien])
+}
