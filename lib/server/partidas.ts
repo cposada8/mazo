@@ -40,6 +40,7 @@ import { ASIENTOS, type Juego, esDeAdivinar, juegoDe } from '@/lib/juegos'
 import {
   DIGITOS_POR_DEFECTO,
   JUGADORES_DE_DUELO,
+  MIN_JUGADORES_PUESTAS,
   empezarDuelo,
   empezarPuntoYFama,
   esNumeroDeNumeros,
@@ -267,9 +268,12 @@ export async function unirse(opciones: {
   // A Palabras race takes latecomers while it runs (`palabras-rules.md`,
   // «Joining»): they race on the same clock and simply start behind.
   // Punto y Fama's races too (Phase 103) — not its duel, which is two.
+  // Nor «cada uno pone uno» (Phase 112): a latecomer's secret would be
+  // missing from every list.
   const tarde =
     esDeAdivinar(juego) &&
     !(juego === 'puntoyfama' && fila.modo === 'duelo') &&
+    fila.modo !== 'puestas' &&
     fila.fase === 'jugando' &&
     fila.estado !== null &&
     !cerrada(JSON.parse(fila.estado) as EstadoPalabras, Date.now())
@@ -554,7 +558,7 @@ export async function actualizarAjustes(opciones: {
     (pf ? sonDigitos(opciones.largo) : (LARGOS as readonly number[]).includes(opciones.largo))
   const modo = pf
     ? opciones.modo !== undefined && modoPFValido(opciones.modo) === opciones.modo
-    : opciones.modo === 'palabras' || opciones.modo === 'tiempo'
+    : opciones.modo === 'palabras' || opciones.modo === 'tiempo' || opciones.modo === 'puestas'
 
   await prisma.partida.update({
     where: { id: acceso.fila.id },
@@ -685,6 +689,9 @@ export async function empezar(opciones: {
   if (duelo && personas.length !== JUGADORES_DE_DUELO) {
     return { ok: false, code: personas.length < JUGADORES_DE_DUELO ? 'MESA_MUY_CHICA' : 'MESA_LLENA' }
   }
+  // «Cada uno pone uno» needs somebody else's secret to guess.
+  const puestas = esDeAdivinar(juego) && fila.modo === 'puestas'
+  if (puestas && personas.length < MIN_JUGADORES_PUESTAS) return { ok: false, code: 'MESA_MUY_CHICA' }
 
   // Each game deals its own state; the row does not care which it holds.
   const estado = duelo
@@ -703,6 +710,7 @@ export async function empezar(opciones: {
           modo: modoValido(fila.modo),
           minutos: fila.minutos,
           espera: fila.espera,
+          puestas,
         })
       : juego === 'palabras'
       ? empezarPalabras({
@@ -717,6 +725,7 @@ export async function empezar(opciones: {
           castigo: fila.castigo,
           espera: fila.espera,
           encadenadas: fila.encadenadas,
+          puestas,
         })
       : juego === 'mentiroso'
       ? empezarMentiroso({ jugadores: fila.asientos.length, seed: opciones.seed, balas: fila.balas })

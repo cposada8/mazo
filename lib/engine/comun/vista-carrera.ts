@@ -14,6 +14,8 @@ import {
   type Puesto,
   type TableroDe,
   type Terminada,
+  autoresDe,
+  bolsaDe,
   castigoDe,
   cerrada,
   clasificacion,
@@ -21,6 +23,7 @@ import {
   intentosTotales,
   largoDe,
   modoDe,
+  porPoner,
   tiempoDe,
   vidasDe,
   yaTermino,
@@ -81,6 +84,18 @@ export type VistaCarrera<I extends IntentoBase, M> = {
   readonly cerrada: boolean
   /** The standings — final once `cerrada`, provisional before. */
   readonly clasificacion: readonly Puesto[]
+  /**
+   * «Cada uno pone uno» (Phase 112); null in a race with one list. Who has
+   * set theirs — a yes or no, never the secret — and your own, which is
+   * yours to see. `abierta` once every secret is in.
+   */
+  readonly puestas: {
+    readonly abierta: boolean
+    readonly quien: readonly { readonly asiento: number; readonly puso: boolean }[]
+    readonly mia: string | null
+    /** The seats whose secrets you guess, in your order. */
+    readonly autores: readonly number[]
+  } | null
 }
 
 export function vistaCarrera<I extends IntentoBase, M>(
@@ -96,10 +111,11 @@ export function vistaCarrera<I extends IntentoBase, M>(
   const enCursoDe = (t: TableroDe<I>): Terminada<I> | null =>
     cerro && t.terminoEn === null && t.intentos.length > 0
       ? {
-          palabra: estado.bolsa[t.terminadas.length],
+          palabra: bolsaDe(estado, t.asiento)[t.terminadas.length],
           acertada: false,
           intentos: t.intentos,
           sinTerminar: true,
+          ...(estado.puestas ? { autor: autoresDe(estado, t.asiento)[t.terminadas.length] } : {}),
         }
       : null
   const modo = modoDe(estado)
@@ -107,7 +123,7 @@ export function vistaCarrera<I extends IntentoBase, M>(
     modo,
     fin: finDelTiempo(estado),
     msCastigo: castigoDe(estado),
-    total: estado.bolsa.length,
+    total: bolsaDe(estado, asiento).length,
     largo: largoDe(estado),
     inicio: estado.inicio,
     propio: mio && {
@@ -138,5 +154,13 @@ export function vistaCarrera<I extends IntentoBase, M>(
       })),
     cerrada: cerro,
     clasificacion: clasificacion(estado),
+    puestas: estado.puestas
+      ? {
+          abierta: !porPoner(estado),
+          quien: estado.puestas.map((p) => ({ asiento: p.asiento, puso: p.secreto !== null })),
+          mia: estado.puestas.find((p) => p.asiento === asiento)?.secreto ?? null,
+          autores: autoresDe(estado, asiento),
+        }
+      : null,
   }
 }

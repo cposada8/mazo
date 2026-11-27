@@ -9,6 +9,7 @@ import {
   type Intento,
   type VistaPalabras,
   intentar,
+  ponerPalabra,
   vistaPalabras,
 } from '@/lib/engine/palabras'
 import { type MesaCarrera, type ResultadoDeCarrera, arbitroDeCarrera } from './carrera'
@@ -22,12 +23,15 @@ const arbitro = arbitroDeCarrera<Intento, VistaPalabras>({
   id: 'palabras',
   intentar,
   vista: vistaPalabras,
+  poner: ponerPalabra,
 })
 
 /** Read the race — and, being a request, mark it over if it has closed. */
 export const leerCarrera = arbitro.leer
 /** One try. Refused tries cost nothing and change nothing. */
 export const intentarEnCarrera = arbitro.intentar
+/** «Cada uno pone una» (Phase 113): your word for the others. */
+export const ponerEnCarrera = arbitro.poner
 /** The host ends the race: everybody's standing is final as it is. */
 export const cerrarCarrera = arbitro.cerrar
 

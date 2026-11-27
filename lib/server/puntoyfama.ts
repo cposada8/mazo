@@ -17,6 +17,7 @@ import {
   type VistaPuntoYFama,
   intentarEnDuelo,
   intentarNumero,
+  ponerNumero,
   ponerSecreto,
   resultadoDelDuelo,
   retirarDelDuelo,
@@ -36,11 +37,14 @@ const arbitro = arbitroDeCarrera<IntentoPF, VistaPuntoYFama>({
   id: 'puntoyfama',
   intentar: intentarNumero,
   vista: vistaPuntoYFama,
+  poner: ponerNumero,
 })
 
 export const leerCarreraPF = arbitro.leer
 export const intentarEnCarreraPF = arbitro.intentar
 export const cerrarCarreraPF = arbitro.cerrar
+/** «Cada uno pone uno» (Phase 114): your number for the others. */
+export const ponerEnCarreraPF = arbitro.poner
 
 // --------------------------------------------------------------- the duel
 

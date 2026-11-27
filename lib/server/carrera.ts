@@ -67,6 +67,13 @@ export function arbitroDeCarrera<I extends IntentoBase, V>(juego: {
     ahora: number,
   ) => { ok: true; estado: EstadoCarrera<I> } | { ok: false; code: string }
   readonly vista: (estado: EstadoCarrera<I>, asiento: number, ahora: number) => V
+  /** «Cada uno pone uno» (Phase 112): set your secret for the others. */
+  readonly poner?: (
+    estado: EstadoCarrera<I>,
+    asiento: number,
+    texto: string,
+    ahora: number,
+  ) => { ok: true; estado: EstadoCarrera<I> } | { ok: false; code: string }
 }) {
   type Resultado = ResultadoDeCarrera<V>
 
@@ -119,11 +126,28 @@ export function arbitroDeCarrera<I extends IntentoBase, V>(juego: {
   }
 
   /** One try. Refused tries cost nothing and change nothing. */
-  async function intentar(
+  function intentar(codigo: string, secreto: string, texto: string, ahora = Date.now()) {
+    return cambiar(codigo, secreto, ahora, (estado, asiento) =>
+      juego.intentar(estado, asiento, texto, ahora),
+    )
+  }
+
+  /** Set your secret for the others; refused, like a try, if it is not one. */
+  function poner(codigo: string, secreto: string, texto: string, ahora = Date.now()) {
+    const ponerla = juego.poner
+    if (!ponerla) return Promise.resolve<Resultado>({ ok: false, code: 'NO_SE_PONE' })
+    return cambiar(codigo, secreto, ahora, (estado, asiento) => ponerla(estado, asiento, texto, ahora))
+  }
+
+  /** A change to the stored race, retried on top of whatever landed first. */
+  async function cambiar(
     codigo: string,
     secreto: string,
-    texto: string,
-    ahora = Date.now(),
+    ahora: number,
+    cambio: (
+      estado: EstadoCarrera<I>,
+      asiento: number,
+    ) => { ok: true; estado: EstadoCarrera<I> } | { ok: false; code: string },
   ): Promise<Resultado> {
     const abierta = await abrir(codigo, secreto)
     if (!abierta.ok) return abierta
@@ -132,7 +156,7 @@ export function arbitroDeCarrera<I extends IntentoBase, V>(juego: {
 
     for (let vez = 0; vez < 6; vez++) {
       const estado = JSON.parse(fila.estado!) as EstadoCarrera<I>
-      const resultado = juego.intentar(estado, asiento.indice, texto, ahora)
+      const resultado = cambio(estado, asiento.indice)
       if (!resultado.ok) return { ok: false, code: resultado.code }
       if (await escribir(fila, resultado.estado, ahora)) {
         return { ok: true, mesa: publicar(fila, resultado.estado, asiento.indice, ahora) }
@@ -158,15 +182,15 @@ export function arbitroDeCarrera<I extends IntentoBase, V>(juego: {
     return { ok: false, code: 'OCUPADA' }
   }
 
-  return { leer, intentar, cerrar: cerrarLa }
+  return { leer, intentar, poner, cerrar: cerrarLa }
 }
 
 /** Leaving on purpose: ranked with what they finished, waited for by nobody. */
 export async function retirarDeCarrera(partidaId: string, indice: number): Promise<void> {
   for (let vez = 0; vez < 6; vez++) {
     const fila = await prisma.partida.findUniqueOrThrow({ where: { id: partidaId } })
-    const estado = retirarJugador(JSON.parse(fila.estado!) as EstadoCarrera<IntentoBase>, indice)
     const ahora = Date.now()
+    const estado = retirarJugador(JSON.parse(fila.estado!) as EstadoCarrera<IntentoBase>, indice, ahora)
     const [escrito] = await prisma.$transaction([
       prisma.partida.updateMany({
         where: { id: partidaId, estado: fila.estado },
