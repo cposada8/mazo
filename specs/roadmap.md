@@ -4101,9 +4101,8 @@ server and keeps them out of every response until the end, so that part
 is moved into the race's shared layer first, and both games stand on it.*
 
 *Statistics start with **recording**, before any page shows them: every
-board finished from then on is kept, with or without a name, so the
-per-word table fills from everyone's play and a name set later can take
-the browser's earlier boards with it. Nothing played before is counted.*
+board finished from then on is kept, with or without a name, so a
+name set later can take the browser's earlier boards with it. Nothing played before is counted.*
 
 ### Phase 112 — Cada uno pone uno: el reparto de secretos
 Move the duel's secret-setting into `lib/engine/comun/carrera.ts`: a race
@@ -4190,17 +4189,19 @@ most** as tries, with how often. By length, five letters by default.
 matches what was played — checked against the rows by hand — and a guest
 is told to set a name to start counting.
 
-### Phase 117 — La tabla por palabra
-Every word that has been played, with **intentada, ganada, perdida y
-promedio de intentos**, sorted by any column; the hardest and easiest
-at a glance. Counts everyone, guests included — it is about the word, not
-the player. Words set by players are in it too, marked as such.
+### Phase 117 — Tu tabla por palabra
+On the name's statistics page, under Phase 116's numbers: **every word
+you have played**, with **intentada, ganada, perdida y promedio de
+intentos** — yours, not everyone's (the owner, 2026-11-26: «debe ir a
+nivel de usuario»). Sorted by any column, so your hardest and easiest
+words are at a glance. A word drawn again in a later partida adds to its
+row; words set by other players are in it too, marked with who set them.
+Guests have no table, as they have no statistics. No spoiler: every word
+in it is one you have already seen revealed.
 
-- **Where (Mazo's call):** in the owner's panel, because the list is the
-  answers themselves; public if the owner prefers.
-
-**Done when:** after a few partidas, a word's row agrees with its rows in
-the database, and sorting by average tries puts the hardest on top.
+**Done when:** after a few partidas under a name, each row agrees with
+that name's rows in the database, a word played twice shows 2 intentada,
+and sorting by average tries puts your hardest on top.
 
 ### Phase 118 — Punto y Fama: cada uno pone uno
 The duel grows to **2–8 players** on Phase 112: each sets a number for

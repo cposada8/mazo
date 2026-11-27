@@ -372,7 +372,7 @@ solver. `roadmap.md` has the phases:
 3. Phase 114 — Cada palabra jugada queda guardada (SQL).
 4. Phase 115 — Tu nombre (no key: the same name is the same user).
 5. Phase 116 — Tus estadísticas.
-6. Phase 117 — La tabla por palabra.
+6. Phase 117 — Tu tabla por palabra (per user, on the statistics page).
 7. Phase 118 — Punto y Fama: cada uno pone uno.
 8. Phase 119 — El bot, dentro de Punto y Fama.
 9. Phase 120 — Cuenta o invitado (designed when started).
