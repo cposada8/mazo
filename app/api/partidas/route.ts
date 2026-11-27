@@ -10,6 +10,7 @@ import type { NextRequest } from 'next/server'
 import { CONFIG_POR_DEFECTO, type PartidaConfig } from '@/lib/engine'
 import type { VistaDeLobby } from '@/lib/lobby'
 import { juegoDe } from '@/lib/juegos'
+import { usuarioDeLaPuerta } from '@/lib/server/quien'
 import { crearPartida } from '@/lib/server/partidas'
 
 type Cuerpo = {
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
     config: cuerpo.config ?? CONFIG_POR_DEFECTO,
     segundosPorTurno: cuerpo.segundosPorTurno,
     segundosBot: cuerpo.segundosBot,
+    usuario: await usuarioDeLaPuerta(),
   })
 
   return Response.json({ partida, asiento: 0 } satisfies VistaDeLobby)

@@ -34,7 +34,9 @@ import {
   JUGADORES_DE_DUELO,
   MAX_NUMEROS,
   MIN_NUMEROS,
+  MIN_JUGADORES_PUESTAS,
   MODOS_PF,
+  MODOS_PF_EN_LOBBY,
   NOMBRE_DE_MODO_PF,
   OPCIONES_DE_NUMEROS,
   type ModoPF,
@@ -45,7 +47,7 @@ import {
   MAX_PALABRAS,
   MIN_MINUTOS,
   MIN_PALABRAS,
-  MODOS,
+  MODOS_PALABRAS,
   OPCIONES_DE_MINUTOS,
   OPCIONES_DE_PALABRAS,
   OPCIONES_DE_VIDAS,
@@ -88,12 +90,18 @@ export function Lobby({
   codigo,
   onEmpezar,
   onSalir,
+  onAlBot,
 }: {
   codigo: string
   /** Called when the deal lands, with everything the table needs. */
   onEmpezar: (vista: VistaDeLobby) => void
   /** Leaving before the deal: the seat simply goes, and the others close up. */
   onSalir: () => void
+  /**
+   * Punto y Fama's bot (Phase 115): leave this table for the phone-only game
+   * where the bot guesses your number — no partida, no code.
+   */
+  onAlBot?: () => void
 }) {
   const { identidad } = useIdentidad()
   const clienteDeConsultas = useQueryClient()
@@ -199,8 +207,10 @@ export function Lobby({
   useEffect(() => {
     if (pedido.current || !identidad || !partida) return
     if (vista?.asiento !== null) return
-    // A guessing race also takes latecomers while it runs — not a duel.
-    const carrera = esDeAdivinar(partida.juego) && partida.modo !== 'duelo'
+    // A guessing race also takes latecomers while it runs — not a duel, nor
+    // «cada uno pone uno», whose secrets are set by those already in.
+    const carrera =
+      esDeAdivinar(partida.juego) && partida.modo !== 'duelo' && partida.modo !== 'puestas'
     const abierta = partida.fase === 'lobby' || (carrera && partida.fase === 'jugando')
     if (!abierta) return
     pedido.current = true
@@ -231,10 +241,14 @@ export function Lobby({
   const juego = partida.juego
   const asientosDelJuego = ASIENTOS[juego]
   const esDuelo = juego === 'puntoyfama' && partida.modo === 'duelo'
+  // «Cada uno pone uno» (Phases 113–114): two people at least.
+  const esPuestas = esDeAdivinar(juego) && partida.modo === 'puestas'
   // A duel is exactly two people (Phase 104).
   const puedeEmpezar = esDuelo
     ? humanos.length === JUGADORES_DE_DUELO
-    : partida.asientos.length >= asientosDelJuego.min
+    : esPuestas
+      ? humanos.length >= MIN_JUGADORES_PUESTAS
+      : partida.asientos.length >= asientosDelJuego.min
 
   const ajustar = (cambio: Partial<Omit<Accion & { tipo: 'ajustes' }, 'tipo'>>) =>
     mutacion.mutate({ tipo: 'ajustes', ...cambio })
@@ -281,12 +295,20 @@ export function Lobby({
           </Link>
         )}
         {juego === 'palabras' && (
-          <Link
-            href="/como-se-juega/palabras"
-            className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
-          >
-            Cómo se juega Palabras
-          </Link>
+          <span className="flex gap-4">
+            <Link
+              href="/como-se-juega/palabras"
+              className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+            >
+              Cómo se juega Palabras
+            </Link>
+            <Link
+              href="/estadisticas"
+              className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+            >
+              Tus estadísticas
+            </Link>
+          </span>
         )}
         {juego === 'mentiroso' && (
           <Link
@@ -386,6 +408,22 @@ export function Lobby({
         )}
       </section>
 
+      {juego === 'puntoyfama' && onAlBot && (
+        <button
+          type="button"
+          onClick={onAlBot}
+          className="border-input hover:bg-accent -mt-3 flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors"
+        >
+          <Bot className="size-4 shrink-0" aria-hidden />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-medium">Contra el bot</span>
+            <span className="text-muted-foreground text-xs">
+              Al revés: piensas un número y el bot lo adivina. Sin código ni nadie más; dejas esta mesa.
+            </span>
+          </span>
+        </button>
+      )}
+
       {juego === 'puntoyfama' ? (
         soyHost ? (
           <AjustesPuntoYFama
@@ -403,7 +441,7 @@ export function Lobby({
               {NOMBRE_DE_MODO_PF[partida.modo as ModoPF]} · números de {partida.largo} cifras
               {partida.modo === 'tiempo'
                 ? ` · ${partida.minutos} min`
-                : partida.modo === 'duelo'
+                : partida.modo === 'duelo' || partida.modo === 'puestas'
                   ? ''
                   : ` · ${partida.palabras} ${partida.palabras === 1 ? 'número' : 'números'}`}
             </p>
@@ -428,7 +466,9 @@ export function Lobby({
             <p>
               {partida.modo === 'tiempo'
                 ? `Tiempo límite: ${partida.minutos} min, ${partida.vidas ? `${partida.vidas} ${partida.vidas === 1 ? 'vida' : 'vidas'}` : 'sin vidas'}, palabras de ${partida.largo} letras`
-                : `${partida.palabras} palabras de ${partida.largo} letras, ${partida.castigo ? `+${partida.castigo} min por palabra fallada` : 'sin castigo'}, ${partida.espera ? `se espera ${partida.espera} min al resto` : 'se espera a todos'}`}
+                : partida.modo === 'puestas'
+                  ? `Cada uno pone una palabra de ${partida.largo} letras para los demás, ${partida.castigo ? `+${partida.castigo} min por palabra fallada` : 'sin castigo'}, ${partida.espera ? `se espera ${partida.espera} min al resto` : 'se espera a todos'}`
+                  : `${partida.palabras} palabras de ${partida.largo} letras, ${partida.castigo ? `+${partida.castigo} min por palabra fallada` : 'sin castigo'}, ${partida.espera ? `se espera ${partida.espera} min al resto` : 'se espera a todos'}`}
               {partida.encadenadas && ' · encadenadas'}
             </p>
           </section>
@@ -485,6 +525,12 @@ export function Lobby({
               {humanos.length === JUGADORES_DE_DUELO
                 ? 'Al empezar, cada uno escribe en secreto el número que el otro tiene que adivinar.'
                 : `El duelo es de exactamente dos personas: ${humanos.length < JUGADORES_DE_DUELO ? 'invita a alguien con el código' : 'sobra gente en la mesa'}.`}
+            </p>
+          ) : esPuestas ? (
+            <p className="text-muted-foreground text-xs">
+              {humanos.length >= MIN_JUGADORES_PUESTAS
+                ? `Al empezar, cada uno escribe en secreto ${juego === 'palabras' ? 'una palabra' : 'un número'} para los demás, y adivina ${humanos.length === 2 ? `${juego === 'palabras' ? 'la' : 'el'} del otro` : `${juego === 'palabras' ? 'las' : 'los'} ${humanos.length - 1} de los otros`}. Una vez empezada no entra nadie más.`
+                : 'Hacen falta al menos dos personas: invita a alguien con el código.'}
             </p>
           ) : esDeAdivinar(juego) ? (
             <p className="text-muted-foreground text-xs">
@@ -824,15 +870,19 @@ function AjustesPuntoYFama({
       <Escogencia
         titulo="Modalidad"
         detalle={
-          modo === 'duelo'
+          modo === 'puestas'
+            ? 'Cada uno le pone un número a los demás y adivina el de todos los otros. Gana quien usa menos intentos en total. Con dos, es el duelo.'
+            : modo === 'duelo'
             ? 'Dos personas: cada una le pone un número a la otra. Gana quien lo adivina en menos intentos.'
             : modo === 'tiempo'
               ? 'Gana quien adivina más números antes de que se acabe el tiempo.'
               : 'Los mismos números, en el mismo orden, para todos. Gana quien los adivina todos primero.'
         }
-        opciones={MODOS_PF}
+        opciones={modo === 'duelo' ? MODOS_PF : MODOS_PF_EN_LOBBY}
         valor={modo}
-        etiqueta={(m) => (m === 'palabras' ? 'Números' : m === 'tiempo' ? 'Tiempo' : 'Duelo')}
+        etiqueta={(m) =>
+          m === 'palabras' ? 'Números' : m === 'tiempo' ? 'Tiempo' : m === 'puestas' ? 'Cada uno pone uno' : 'Duelo'
+        }
         onCambiar={onModo}
       />
       <Escogencia
@@ -904,7 +954,7 @@ function AjustesPalabras({
   partida: NonNullable<VistaDeLobby['partida']>
   onPalabras: (palabras: number) => void
   onLargo: (largo: number) => void
-  onModo: (modo: 'palabras' | 'tiempo') => void
+  onModo: (modo: 'palabras' | 'tiempo' | 'puestas') => void
   onMinutos: (minutos: number) => void
   onVidas: (vidas: number) => void
   onCastigo: (minutos: number) => void
@@ -918,11 +968,15 @@ function AjustesPalabras({
         detalle={
           partida.modo === 'tiempo'
             ? 'Gana quien resuelve más palabras antes de que se acabe el tiempo.'
-            : 'Gana quien termina primero todas las palabras.'
+            : partida.modo === 'puestas'
+              ? 'Cada uno escribe una palabra para los demás y adivina las de todos los otros. Gana quien termina primero.'
+              : 'Gana quien termina primero todas las palabras.'
         }
-        opciones={MODOS}
-        valor={partida.modo === 'tiempo' ? 'tiempo' : 'palabras'}
-        etiqueta={(modo) => (modo === 'tiempo' ? 'Tiempo límite' : 'Palabras límite')}
+        opciones={MODOS_PALABRAS}
+        valor={partida.modo === 'tiempo' || partida.modo === 'puestas' ? partida.modo : 'palabras'}
+        etiqueta={(modo) =>
+          modo === 'tiempo' ? 'Tiempo límite' : modo === 'puestas' ? 'Cada uno pone una' : 'Palabras límite'
+        }
         onCambiar={onModo}
       />
       {partida.modo === 'tiempo' ? (
@@ -951,7 +1005,7 @@ function AjustesPalabras({
           onCambiar={onVidas}
         />
       )}
-      {partida.modo === 'tiempo' ? null : (
+      {partida.modo === 'tiempo' || partida.modo === 'puestas' ? null : (
         <NumeroConAtajos
           titulo="Cuántas palabras"
           detalle="Las mismas palabras, en el mismo orden, para todos."

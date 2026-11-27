@@ -1,6 +1,6 @@
 # Project status — pick up here
 
-Last updated after Phase 111 — Punto y Fama's note beside the guesses and the pad always in view, with Phases 107–110, on dev. v2.4.0 in production: Punto y Fama (two races, the duel, the bot), and Palabras' Phases 94–97 and Carioca's Phase 98.
+Last updated after v2.5.0 — Punto y Fama's Phases 107–111 in production: marks without «F · P», puntos before famas, digits typed freely, apuntes (marks on the pad, a note beside the guesses). v2.4.0 in production: Punto y Fama (two races, the duel, the bot), and Palabras' Phases 94–97 and Carioca's Phase 98.
 
 Read this first, then `mission.md` for the why, `carioca-rules.md` for the game,
 `tech-stack.md` for the stack, and `roadmap.md` for what comes next. This file is
@@ -357,13 +357,30 @@ solver. `roadmap.md` has the phases:
 7. ~~Phase 105 — El bot que adivina tu número.~~ ✅ `/punto-y-fama/bot`, offline.
 8. ~~Phase 106 — Cómo se juega, y a producción.~~ ✅ Released as v2.4.0. **Milestone 10 is closed.**
 
-**Asked for after v2.4.0** (the owner, 2026-11-16, after playing it):
+**Asked for after v2.4.0** (the owner, 2026-11-16, after playing it) — **released as v2.5.0** the same day («pásalo a producción. Está muy bueno así»); no SQL:
 
-1. ~~Phase 107 — Las marcas bastan.~~ ✅ On dev: no «F · P» column; the ⓘ (now on the duel too) opens a legend of the colours.
-2. ~~Phase 108 — Escribir como uno piensa.~~ ✅ On dev: a digit may be typed twice; ENVIAR refuses it, the repeats in red.
-3. ~~Phase 109 — Primero el punto, luego la fama.~~ ✅ On dev: puntos drawn before famas everywhere; the bot's count under its guess.
-4. ~~Phase 110 — Apuntes.~~ ✅ On dev: the pencil marks digits está / no está; one free note per number, private.
-5. ~~Phase 111 — La nota al lado.~~ ✅ On dev: the note beside the guesses, no sheet; the board never taller than the screen.
+1. ~~Phase 107 — Las marcas bastan.~~ ✅ In v2.5.0: no «F · P» column; the ⓘ (now on the duel too) opens a legend of the colours.
+2. ~~Phase 108 — Escribir como uno piensa.~~ ✅ In v2.5.0: a digit may be typed twice; ENVIAR refuses it, the repeats in red.
+3. ~~Phase 109 — Primero el punto, luego la fama.~~ ✅ In v2.5.0: puntos drawn before famas everywhere; the bot's count under its guess.
+4. ~~Phase 110 — Apuntes.~~ ✅ In v2.5.0: the pencil marks digits está / no está; one free note per number, private.
+5. ~~Phase 111 — La nota al lado.~~ ✅ In v2.5.0: the note beside the guesses, no sheet; the board never taller than the screen.
+
+**Next — asked for after v2.5.0** (the owner, 2026-11-26): a word set by each player for the others, a door (sign in or enter as a guest with a name) with the entries in the panel, Palabras' statistics for signed-in users, then the same «each one sets one» for Punto y Fama and the bot inside it. `roadmap.md` has the phases:
+
+1. ~~Phase 112 — Cada uno pone uno: el reparto de secretos.~~ ✅ On dev: `puestas` in the shared race; the old duel left as it was.
+2. ~~Phase 113 — Palabras: cada uno pone una.~~ ✅ On dev.
+3. ~~Phase 114 — Punto y Fama: cada uno pone uno.~~ ✅ On dev: offered instead of «Duelo»; fewer tries wins.
+4. ~~Phase 115 — El bot, dentro de Punto y Fama.~~ ✅ On dev: «Contra el bot» in its lobby.
+5. ~~Phase 116 — La puerta.~~ ✅ On dev: guest with a name, or Clerk (its own «Mazo» application since 2026-11-27, one development instance for dev and production); `proxy.ts`.
+6. ~~Phase 117 — Quién entró y cuándo.~~ ✅ On dev: `/panel/entradas`.
+7. ~~Phase 118 — Cada palabra jugada queda guardada.~~ ✅ On dev: signed-in players only.
+8. ~~Phase 119 — Tus estadísticas.~~ ✅ On dev: `/estadisticas`.
+9. ~~Phase 120 — La tabla, en plena carrera.~~ ✅ On dev.
+
+No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
+**Before releasing 116–120**, `mazo` takes `prisma/sql/117-entradas.sql` and
+`118-palabras-jugadas.sql` (both already on `mazo-dev`); the Clerk keys are
+already set for Production.
 
 **Milestone 8, el Mentiroso** (the owner, 2026-11-05), closed. Its rules are
 `specs/mentiroso-rules.md`, settled; `roadmap.md` has the phases:

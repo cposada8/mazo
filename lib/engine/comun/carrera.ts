@@ -48,6 +48,14 @@ export type Terminada<I extends IntentoBase> = {
   readonly en?: number
   /** Built by the view only: the secret a player was on when the race closed. */
   readonly sinTerminar?: boolean
+  /** «Cada uno pone uno» (Phase 112): the seat that set this secret. */
+  readonly autor?: number
+}
+
+/** One player's secret for the others in «cada uno pone uno»; null until set. */
+export type Puesta = {
+  readonly asiento: number
+  readonly secreto: string | null
 }
 
 export type TableroDe<I extends IntentoBase> = {
@@ -82,6 +90,17 @@ export type EstadoCarrera<I extends IntentoBase> = {
   readonly msEspera?: number | null
   /** Each secret opens with the one before as its first try. */
   readonly encadenadas?: boolean
+  /**
+   * «Cada uno pone uno» (Phase 112): every player sets one secret, and each
+   * one's list is everyone else's — never their own. Absent: the list is
+   * `bolsa`, the same for all. While any is null the race has not opened
+   * and `inicio` means nothing.
+   */
+  readonly puestas?: readonly Puesta[]
+  /** Characters per secret, for races whose `bolsa` is empty (the sets). */
+  readonly largo?: number
+  /** How finishers are ranked: by time (absent), or by fewer tries first. */
+  readonly orden?: 'intentos'
 }
 
 /** What a game brings to a race. */
@@ -97,7 +116,13 @@ export type Regla<I extends IntentoBase> = {
   readonly maxIntentos: number | null
 }
 
-export type ErrorDeCarrera = 'NO_JUEGAS' | 'NO_EMPEZO' | 'YA_TERMINASTE' | 'CERRADA'
+export type ErrorDeCarrera =
+  | 'NO_JUEGAS'
+  | 'NO_EMPEZO'
+  | 'YA_TERMINASTE'
+  | 'CERRADA'
+  | 'YA_PUSISTE'
+  | 'NO_SE_PONE'
 
 export type ResultadoDeIntentoEn<I extends IntentoBase> =
   | {
@@ -132,15 +157,30 @@ export function empezarCarrera<I extends IntentoBase>(opciones: {
   /** Minutes the n-secrets race waits after the first finish; 0 or absent: no limit. */
   espera?: number
   encadenadas?: boolean
+  /**
+   * «Cada uno pone uno»: the players set the secrets, `bolsa` is ignored,
+   * and the race opens once all are in. Always n secrets, never the clock.
+   */
+  puestas?: boolean
+  /** Characters per secret; needed when the players set them. */
+  largo?: number
+  orden?: 'intentos'
 }): EstadoCarrera<I> {
-  const conTiempo = opciones.modo === 'tiempo'
+  const puestas = opciones.puestas === true
+  const conTiempo = opciones.modo === 'tiempo' && !puestas
   return {
     seed: opciones.seed,
-    bolsa: opciones.bolsa,
-    inicio: opciones.ahora + MS_CUENTA_ATRAS,
+    bolsa: puestas ? [] : opciones.bolsa,
+    // The sets open their 3-2-1 when the last secret is in (`ponerEn`).
+    inicio: puestas ? 0 : opciones.ahora + MS_CUENTA_ATRAS,
     tableros: opciones.asientos.map((asiento) => tableroNuevo<I>(asiento)),
     cerradaEn: null,
     ...(opciones.encadenadas ? { encadenadas: true } : {}),
+    ...(puestas
+      ? { puestas: opciones.asientos.map((asiento) => ({ asiento, secreto: null })) }
+      : {}),
+    ...(opciones.largo !== undefined ? { largo: opciones.largo } : {}),
+    ...(opciones.orden ? { orden: opciones.orden } : {}),
     ...(conTiempo
       ? {
           modo: 'tiempo' as const,
@@ -160,6 +200,8 @@ export function sumarJugador<I extends IntentoBase>(
   asiento: number,
 ): EstadoCarrera<I> {
   if (estado.tableros.some((t) => t.asiento === asiento)) return estado
+  // Nobody joins the sets late: their secret would be missing from every list.
+  if (estado.puestas) return estado
   return { ...estado, tableros: [...estado.tableros, tableroNuevo<I>(asiento)] }
 }
 
@@ -176,7 +218,34 @@ export function finDelTiempo(estado: EstadoCarrera<IntentoBase>): number | null 
 
 /** How long this race's secrets are, in characters. */
 export function largoDe(estado: EstadoCarrera<IntentoBase>): number {
-  return [...estado.bolsa[0]].length
+  return estado.largo ?? [...estado.bolsa[0]].length
+}
+
+/** True while some player of «cada uno pone uno» has still to set theirs. */
+export function porPoner(estado: EstadoCarrera<IntentoBase>): boolean {
+  return estado.puestas !== undefined && estado.puestas.some((p) => p.secreto === null)
+}
+
+/**
+ * The seats whose secrets this player guesses, in order: in «cada uno pone
+ * uno», the seat after theirs and round the table (Mazo's call — nobody
+ * chases the same secret as their neighbour at the same moment), never
+ * their own. Empty in a race with one list.
+ */
+export function autoresDe(estado: EstadoCarrera<IntentoBase>, asiento: number): number[] {
+  if (!estado.puestas) return []
+  const orden = [...estado.puestas].map((p) => p.asiento).sort((a, b) => a - b)
+  const despues = orden.filter((a) => a > asiento)
+  const antes = orden.filter((a) => a < asiento)
+  return [...despues, ...antes]
+}
+
+/** This player's list of secrets: the race's, or everyone else's. */
+export function bolsaDe(estado: EstadoCarrera<IntentoBase>, asiento: number): readonly string[] {
+  if (!estado.puestas) return estado.bolsa
+  return autoresDe(estado, asiento).map(
+    (autor) => estado.puestas!.find((p) => p.asiento === autor)!.secreto ?? '',
+  )
 }
 
 export function tableroDe<I extends IntentoBase>(
@@ -258,6 +327,8 @@ export function esperaDe(estado: EstadoCarrera<IntentoBase>): number | null {
  */
 export function cerrada(estado: EstadoCarrera<IntentoBase>, ahora: number): boolean {
   if (estado.cerradaEn !== null) return true
+  // The sets have not opened: nothing to close but by leaving (`retirarJugador`).
+  if (porPoner(estado)) return false
   const fin = finDelTiempo(estado)
   if (fin !== null && ahora >= fin) return true
   const enCarrera = estado.tableros.filter((t) => !t.retirado)
@@ -284,11 +355,54 @@ export function cerrar<I extends IntentoBase>(estado: EstadoCarrera<I>, ahora: n
 export function retirarJugador<I extends IntentoBase>(
   estado: EstadoCarrera<I>,
   asiento: number,
+  ahora: number = Date.now(),
 ): EstadoCarrera<I> {
-  return {
+  let nuevo: EstadoCarrera<I> = {
     ...estado,
     tableros: estado.tableros.map((t) => (t.asiento === asiento ? { ...t, retirado: true } : t)),
   }
+  if (!nuevo.puestas) return nuevo
+  // «Cada uno pone uno»: leaving before it opens takes your secret with you,
+  // and may be what the others were waiting for.
+  if (porPoner(estado)) {
+    nuevo = { ...nuevo, puestas: nuevo.puestas!.filter((p) => p.asiento !== asiento) }
+    if (!porPoner(nuevo) && nuevo.puestas!.length >= 2) {
+      nuevo = { ...nuevo, inicio: ahora + MS_CUENTA_ATRAS }
+    }
+  }
+  // Once it is open your secret stays in the others' lists. With one player
+  // left there is nobody to guess against: it closes, and they win (the
+  // duel's rule).
+  const quedan = nuevo.tableros.filter((t) => !t.retirado && nuevo.puestas!.some((p) => p.asiento === t.asiento))
+  if (quedan.length < 2) nuevo = cerrar(nuevo, ahora)
+  return nuevo
+}
+
+/**
+ * Set your secret for the others, checked by the game's rule like a try.
+ * Once every player has set theirs, the 3-2-1 starts.
+ */
+export function ponerEn<I extends IntentoBase>(
+  regla: Regla<I>,
+  estado: EstadoCarrera<I>,
+  asiento: number,
+  texto: string,
+  ahora: number,
+): { readonly ok: true; readonly estado: EstadoCarrera<I> } | { readonly ok: false; readonly code: string } {
+  if (!estado.puestas) return { ok: false, code: 'NO_SE_PONE' }
+  const tablero = tableroDe(estado, asiento)
+  const puesta = estado.puestas.find((p) => p.asiento === asiento)
+  if (!tablero || tablero.retirado || !puesta) return { ok: false, code: 'NO_JUEGAS' }
+  if (estado.cerradaEn !== null) return { ok: false, code: 'CERRADA' }
+  if (puesta.secreto !== null) return { ok: false, code: 'YA_PUSISTE' }
+  const leido = regla.validar(texto, estado)
+  if (!leido.ok) return leido
+  let nuevo: EstadoCarrera<I> = {
+    ...estado,
+    puestas: estado.puestas.map((p) => (p.asiento === asiento ? { ...p, secreto: leido.palabra } : p)),
+  }
+  if (!porPoner(nuevo)) nuevo = { ...nuevo, inicio: ahora + MS_CUENTA_ATRAS }
+  return { ok: true, estado: nuevo }
 }
 
 /** One try by one player, under a game's rule. Refused tries cost nothing. */
@@ -301,7 +415,7 @@ export function intentarEn<I extends IntentoBase>(
 ): ResultadoDeIntentoEn<I> {
   const tablero = tableroDe(estado, asiento)
   if (!tablero || tablero.retirado) return { ok: false, code: 'NO_JUEGAS' }
-  if (ahora < estado.inicio) return { ok: false, code: 'NO_EMPEZO' }
+  if (porPoner(estado) || ahora < estado.inicio) return { ok: false, code: 'NO_EMPEZO' }
   if (termino(tablero)) return { ok: false, code: 'YA_TERMINASTE' }
   if (cerrada(estado, ahora)) return { ok: false, code: 'CERRADA' }
 
@@ -309,7 +423,9 @@ export function intentarEn<I extends IntentoBase>(
   if (!leido.ok) return leido
   const { palabra } = leido
 
-  const secreto = estado.bolsa[tablero.terminadas.length]
+  const bolsa = bolsaDe(estado, asiento)
+  const autores = autoresDe(estado, asiento)
+  const secreto = bolsa[tablero.terminadas.length]
   const intento = regla.intento(palabra, secreto)
   const intentos = [...tablero.intentos, intento]
   const acerto = palabra === secreto
@@ -318,20 +434,27 @@ export function intentarEn<I extends IntentoBase>(
   let nuevo: TableroDe<I> = { ...tablero, intentos }
   let terminada: Terminada<I> | null = null
   if (fin) {
-    terminada = { palabra: secreto, acertada: acerto, intentos, en: ahora - estado.inicio }
+    const autor = autores[tablero.terminadas.length]
+    terminada = {
+      palabra: secreto,
+      acertada: acerto,
+      intentos,
+      en: ahora - estado.inicio,
+      ...(autor !== undefined ? { autor } : {}),
+    }
     const terminadas = [...tablero.terminadas, terminada]
     nuevo = {
       ...tablero,
       terminadas,
       intentos: [],
-      terminoEn: terminadas.length === estado.bolsa.length ? ahora - estado.inicio : null,
+      terminoEn: terminadas.length === bolsa.length ? ahora - estado.inicio : null,
     }
     // The last life gone: this player's race is over, with what they got.
     if (vidasDe(estado, nuevo) === 0) nuevo = { ...nuevo, terminoEn: ahora - estado.inicio }
     // Chained: the next secret opens with this one already played — solved
     // or missed — scored against the new one. Never the answer, since a list
     // never repeats.
-    const siguiente = estado.bolsa[terminadas.length]
+    const siguiente = bolsa[terminadas.length]
     if (estado.encadenadas && nuevo.terminoEn === null && siguiente) {
       nuevo = { ...nuevo, intentos: [{ ...regla.intento(secreto, siguiente), encadenado: true }] }
     }
@@ -372,6 +495,10 @@ export type Puesto = {
  */
 export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
   const modo = modoDe(estado)
+  const porIntentos = estado.orden === 'intentos'
+  // In «cada uno pone uno» leaving loses: whoever left is behind everyone
+  // who stayed (the duel's rule, for any number).
+  const retiroPierde = estado.puestas !== undefined
   const filas = estado.tableros.map((t) => ({
     asiento: t.asiento,
     termino: termino(t),
@@ -383,6 +510,7 @@ export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
     retirado: t.retirado,
   }))
   filas.sort((a, b) => {
+    if (retiroPierde && a.retirado !== b.retirado) return a.retirado ? 1 : -1
     if (modo === 'tiempo') {
       return (
         b.acertadas - a.acertadas ||
@@ -391,6 +519,7 @@ export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
       )
     }
     if (a.termino !== b.termino) return a.termino ? -1 : 1
+    if (a.termino && porIntentos) return a.intentos - b.intentos || a.tiempo! - b.tiempo!
     if (a.termino) return a.tiempo! - b.tiempo! || a.intentos - b.intentos
     return b.acertadas - a.acertadas || b.terminadas - a.terminadas || a.intentos - b.intentos
   })

@@ -16,6 +16,7 @@ import {
   intentarEnDueloServidor,
   leerCarreraPF,
   leerDuelo,
+  ponerEnCarreraPF,
   ponerSecretoEnDuelo,
 } from '@/lib/server/puntoyfama'
 
@@ -55,6 +56,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<'/api/partida
       : await intentarEnDueloServidor(codigo, cuerpo.secreto, numero)
     : cuerpo.cerrar
       ? await cerrarCarreraPF(codigo, cuerpo.secreto)
-      : await intentarEnCarreraPF(codigo, cuerpo.secreto, numero)
+      : cuerpo.poner
+        ? await ponerEnCarreraPF(codigo, cuerpo.secreto, numero)
+        : await intentarEnCarreraPF(codigo, cuerpo.secreto, numero)
   return Response.json({ ...resultado, duelo }, { status: resultado.ok ? 200 : 409 })
 }

@@ -1,6 +1,6 @@
 {
   "name": "mazo",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "scripts": {
     "dev": "npm run bots:worker && next dev",
@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@clerk/localizations": "^4.28.0",
+    "@clerk/nextjs": "^7.10.10",
     "@libsql/client": "^0.17.4",
     "@prisma/adapter-libsql": "^7.9.1",
     "@prisma/client": "^7.9.1",

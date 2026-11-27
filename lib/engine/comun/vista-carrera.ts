@@ -14,6 +14,8 @@ import {
   type Puesto,
   type TableroDe,
   type Terminada,
+  autoresDe,
+  bolsaDe,
   castigoDe,
   cerrada,
   clasificacion,
@@ -21,6 +23,7 @@ import {
   intentosTotales,
   largoDe,
   modoDe,
+  porPoner,
   tiempoDe,
   vidasDe,
   yaTermino,
@@ -45,7 +48,12 @@ export type VistaDeRivalEn<I extends IntentoBase, M> = {
   /** Their time with penalties, once they finish. */
   readonly tiempo: number | null
   readonly retirado: boolean
-  /** Their ended secrets with every try — only once the player looking has finished. */
+  /**
+   * Their ended secrets with every try. Once the player looking has finished,
+   * all of them; before (Phase 120), only those the player looking has ended
+   * too — and, in «cada uno pone uno», the one they set — so the table can
+   * be opened mid-race without showing a secret not yet reached.
+   */
   readonly palabras: readonly Terminada<I>[] | null
   /** The secret they were on when the race closed, with its tries and answer. */
   readonly enCurso: Terminada<I> | null
@@ -81,6 +89,20 @@ export type VistaCarrera<I extends IntentoBase, M> = {
   readonly cerrada: boolean
   /** The standings — final once `cerrada`, provisional before. */
   readonly clasificacion: readonly Puesto[]
+  /** How finishers are ranked: by time, or by fewer tries (Punto y Fama's sets). */
+  readonly orden: 'tiempo' | 'intentos'
+  /**
+   * «Cada uno pone uno» (Phase 112); null in a race with one list. Who has
+   * set theirs — a yes or no, never the secret — and your own, which is
+   * yours to see. `abierta` once every secret is in.
+   */
+  readonly puestas: {
+    readonly abierta: boolean
+    readonly quien: readonly { readonly asiento: number; readonly puso: boolean }[]
+    readonly mia: string | null
+    /** The seats whose secrets you guess, in your order. */
+    readonly autores: readonly number[]
+  } | null
 }
 
 export function vistaCarrera<I extends IntentoBase, M>(
@@ -96,18 +118,29 @@ export function vistaCarrera<I extends IntentoBase, M>(
   const enCursoDe = (t: TableroDe<I>): Terminada<I> | null =>
     cerro && t.terminoEn === null && t.intentos.length > 0
       ? {
-          palabra: estado.bolsa[t.terminadas.length],
+          palabra: bolsaDe(estado, t.asiento)[t.terminadas.length],
           acertada: false,
           intentos: t.intentos,
           sinTerminar: true,
+          ...(estado.puestas ? { autor: autoresDe(estado, t.asiento)[t.terminadas.length] } : {}),
         }
       : null
   const modo = modoDe(estado)
+  // Mid-race (Phase 120): a rival's ended secrets that the player looking
+  // has ended too — the same place in a shared list, or the same setter in
+  // «cada uno pone uno», plus the one they set themselves.
+  const yaVistas = (t: TableroDe<I>): readonly Terminada<I>[] | null => {
+    if (veoTodo) return t.terminadas
+    if (!mio) return null
+    if (!estado.puestas) return t.terminadas.slice(0, mio.terminadas.length)
+    const autores = new Set(mio.terminadas.map((p) => p.autor))
+    return t.terminadas.filter((p) => p.autor === asiento || autores.has(p.autor))
+  }
   return {
     modo,
     fin: finDelTiempo(estado),
     msCastigo: castigoDe(estado),
-    total: estado.bolsa.length,
+    total: bolsaDe(estado, asiento).length,
     largo: largoDe(estado),
     inicio: estado.inicio,
     propio: mio && {
@@ -133,10 +166,19 @@ export function vistaCarrera<I extends IntentoBase, M>(
         colores: t.intentos.map(publico),
         tiempo: tiempoDe(t, modo, castigoDe(estado)),
         retirado: t.retirado,
-        palabras: veoTodo ? t.terminadas : null,
+        palabras: yaVistas(t),
         enCurso: veoTodo ? enCursoDe(t) : null,
       })),
     cerrada: cerro,
     clasificacion: clasificacion(estado),
+    orden: estado.orden ?? 'tiempo',
+    puestas: estado.puestas
+      ? {
+          abierta: !porPoner(estado),
+          quien: estado.puestas.map((p) => ({ asiento: p.asiento, puso: p.secreto !== null })),
+          mia: estado.puestas.find((p) => p.asiento === asiento)?.secreto ?? null,
+          autores: autoresDe(estado, asiento),
+        }
+      : null,
   }
 }

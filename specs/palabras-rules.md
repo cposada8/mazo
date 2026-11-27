@@ -91,7 +91,7 @@ current word*, and is cleared when the word changes.
   finished (Mazo's call), whichever comes first. A player who has not
   finished is ranked after everyone who did, by words solved.
 
-## Two ways to race (the owner, 2026-11-15)
+## Ways to race (the owner, 2026-11-15)
 
 The host picks one in the lobby.
 
@@ -116,6 +116,32 @@ The host picks one in the lobby.
     early. A latecomer races on the same clock, so has less time.
   - **The ranking** (Mazo's call): most words solved; ties go to whoever
     solved their last word first, then to fewer tries.
+
+## Cada uno pone una (Phase 113, the owner, 2026-11-26)
+
+A third way, for **2 to 8 players**: instead of a bag drawn for everyone,
+**each player writes one word for the others**.
+
+- **Setting.** Once the host starts, each player types a word of the
+  race's length, out of sight. It must be an accepted guess — a real word —
+  but need not be one of the answers. A word that is not one is refused
+  («No está en el diccionario») and costs nothing. The race opens, with the
+  3-2-1, when the last word is in.
+- **Each guesses the others'**: with four at the table, three words each.
+  The order (Mazo's call) is round the table from the seat after yours, so
+  nobody chases the same word as their neighbour at the same moment.
+  Nobody plays their own.
+- **Ranking, penalty, wait and «Encadenadas»** are «Palabras límite»'s
+  (Mazo's call).
+- **Joining** closes when the host starts: no latecomers, their word would
+  be missing from every list.
+- **Leaving** before the race opens takes your word with you; once it is
+  open, your word stays in the others' lists, and you rank behind everyone
+  who stayed. With one player left there is nobody to race: it closes, and
+  they win.
+- **Nobody sees a word before the end** but the one who wrote it. The
+  finish table lists each word with who set it, how everyone did on it,
+  and names the one that cost most.
 
 ## What you see of the others
 

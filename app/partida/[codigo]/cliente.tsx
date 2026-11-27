@@ -77,6 +77,13 @@ export function PartidaCliente({
   const [repartida, setRepartida] = useState<VistaDeLobby | null>(null)
   const { identidad } = useIdentidad()
   const salir = useSalir(codigo, identidad?.secreto)
+  const router = useRouter()
+  // Punto y Fama's bot (Phase 115): the seat goes, as on «Salir», and the
+  // phone-only game opens.
+  const alBot = async () => {
+    if (identidad?.secreto) await abandonarPartida(codigo, identidad.secreto).catch(() => null)
+    router.push('/punto-y-fama/bot')
+  }
 
   if (!repartida?.partida.repartida) {
     return (
@@ -84,6 +91,7 @@ export function PartidaCliente({
         codigo={codigo}
         onEmpezar={setRepartida}
         onSalir={() => void salir(false)}
+        onAlBot={() => void alBot()}
       />
     )
   }
@@ -306,6 +314,7 @@ function CarreraDelServidor({ codigo, onSalir }: { codigo: string; onSalir: () =
       error={remota.error}
       ahora={remota.ahora}
       onEnviar={remota.enviar}
+      onPoner={remota.poner}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
     />
@@ -353,6 +362,7 @@ function MesaPuntoYFama({ codigo, onSalir }: { codigo: string; onSalir: () => vo
       error={remota.error}
       ahora={remota.ahora}
       onEnviar={remota.enviar}
+      onPoner={remota.poner}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
       reglas={<ComoSeJuegaPuntoYFama />}

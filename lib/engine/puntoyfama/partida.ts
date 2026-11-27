@@ -14,6 +14,8 @@ import {
   type Terminada,
   empezarCarrera,
   intentarEn,
+  largoDe,
+  ponerEn,
 } from '../comun/carrera'
 import { esNumeroValido, puntuarNumero, sacarNumeros } from './numeros'
 
@@ -42,7 +44,7 @@ export function leerIntento(texto: string, digitos: number): { ok: true; numero:
 
 export const REGLA_PUNTO_Y_FAMA: Regla<IntentoPF> = {
   validar: (texto, estado) => {
-    const leido = leerIntento(texto, estado.bolsa[0].length)
+    const leido = leerIntento(texto, largoDe(estado))
     return leido.ok ? { ok: true, palabra: leido.numero } : leido
   },
   intento: (palabra, secreto) => ({ palabra, ...puntuarNumero(palabra, secreto) }),
@@ -60,7 +62,25 @@ export function empezarPuntoYFama(opciones: {
   modo?: Modo
   minutos?: number
   espera?: number
+  /**
+   * «Cada uno pone uno» (Phase 114): each player sets a number for the
+   * others; fewer tries in all wins, then time — the duel's rule, for any
+   * number. Everyone gets to finish: no wait after the first.
+   */
+  puestas?: boolean
 }): EstadoPuntoYFama {
+  if (opciones.puestas) {
+    return empezarCarrera<IntentoPF>({
+      ...opciones,
+      modo: 'palabras',
+      bolsa: [],
+      largo: opciones.digitos,
+      puestas: true,
+      orden: 'intentos',
+      castigo: 0,
+      espera: 0,
+    })
+  }
   const conTiempo = opciones.modo === 'tiempo'
   return empezarCarrera<IntentoPF>({
     ...opciones,
@@ -81,4 +101,9 @@ export function intentarNumero(
   ahora: number,
 ) {
   return intentarEn(REGLA_PUNTO_Y_FAMA, estado, asiento, texto, ahora)
+}
+
+/** «Cada uno pone uno» (Phase 114): your number for the others, checked for shape. */
+export function ponerNumero(estado: EstadoPuntoYFama, asiento: number, texto: string, ahora: number) {
+  return ponerEn(REGLA_PUNTO_Y_FAMA, estado, asiento, texto, ahora)
 }

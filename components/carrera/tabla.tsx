@@ -14,7 +14,7 @@ import { type ComponentType, Fragment, useState } from 'react'
 import type { IntentoBase } from '@/lib/engine/comun/carrera'
 import type { VistaCarrera } from '@/lib/engine/comun/vista-carrera'
 import { cn } from '@/lib/utils'
-import { tablaDeLlegada } from './tabla-datos'
+import { laMasDificil, tablaDeLlegada } from './tabla-datos'
 
 /** How one game draws a secret's tries, small (Phase 102): tiles, or numbers and marks. */
 export type MiniIntentos<I extends IntentoBase> = ComponentType<{ intentos: readonly I[] }>
@@ -44,6 +44,13 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
   ancho?: number
 }) {
   const { columnas, filas } = tablaDeLlegada(vista)
+  const dificil = vista.puestas ? laMasDificil(filas) : null
+  const deQuien = (autor: number) =>
+    autor === vista.propio?.asiento
+      ? articulo === 'la'
+        ? 'la tuya'
+        : 'el tuyo'
+      : `de ${nombres.get(autor) ?? '—'}`
   const [abierta, setAbierta] = useState<number | null>(null)
   const yo = vista.propio?.asiento
   const conTiempo = vista.modo === 'tiempo'
@@ -109,10 +116,19 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
                   >
                     <td className={cn(fija, 'border-t py-2 pr-3 pl-4')}>
                       <span className="flex items-center gap-1.5 font-mono text-xs tracking-wider whitespace-nowrap">
-                        <span className="text-muted-foreground w-5 text-right tabular-nums">
-                          {fila.indice + 1}
+                        {fila.autor === undefined && (
+                          <span className="text-muted-foreground w-5 text-right tabular-nums">
+                            {fila.indice + 1}
+                          </span>
+                        )}
+                        <span className="flex flex-col leading-tight">
+                          {fila.palabra || '?'}
+                          {fila.autor !== undefined && (
+                            <span className="text-muted-foreground font-sans text-[10px] tracking-normal">
+                              {deQuien(fila.autor)}
+                            </span>
+                          )}
                         </span>
-                        {fila.palabra}
                         <ChevronDown
                           className={cn(
                             'text-muted-foreground size-3.5 transition-transform',
@@ -130,7 +146,11 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
                           mia(columnas[i].asiento),
                         )}
                       >
-                        {celda === null ? (
+                        {fila.autor === columnas[i].asiento ? (
+                          <span className="text-muted-foreground text-[11px]">
+                            {articulo === 'la' ? 'la puso' : 'lo puso'}
+                          </span>
+                        ) : celda === null ? (
                           <span className="text-muted-foreground/50">—</span>
                         ) : celda.sinTerminar ? (
                           <span
@@ -166,7 +186,7 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
                                 </p>
                               )}
                             </>
-                          ) : (
+                          ) : fila.autor === columnas[i].asiento ? null : (
                             <p className="text-muted-foreground pt-1 text-center text-[11px]">
                               No llegó
                             </p>
@@ -181,6 +201,17 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
           </tbody>
         </table>
       </div>
+      {dificil && (
+        <p className="text-sm">
+          {articulo === 'la' ? 'La que más costó' : 'El que más costó'}:{' '}
+          <span className="font-mono font-semibold tracking-wider">{dificil.fila.palabra}</span>,{' '}
+          {deQuien(dificil.fila.autor!)} —{' '}
+          {dificil.acertaron === 0
+            ? `nadie ${articulo} adivinó`
+            : `${articulo} ${dificil.acertaron === 1 ? 'adivinó' : 'adivinaron'} ${dificil.acertaron} de ${dificil.jugaron}`}
+          .
+        </p>
+      )}
       {filas.length === 0 ? (
         <p className="text-muted-foreground text-xs">Nadie terminó ninguna palabra.</p>
       ) : (

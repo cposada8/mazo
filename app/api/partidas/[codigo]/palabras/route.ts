@@ -1,12 +1,13 @@
 /**
  * The Palabras race, on the server (Phase 86).
  *
- * GET reads this seat's board and the rivals' colours. POST sends one try, or
- * — for the host — closes the race. The seat is never read from the body.
+ * GET reads this seat's board and the rivals' colours. POST sends one try,
+ * sets your word for the others (`poner`, Phase 113), or — for the host —
+ * closes the race. The seat is never read from the body.
  */
 
 import type { NextRequest } from 'next/server'
-import { cerrarCarrera, intentarEnCarrera, leerCarrera } from '@/lib/server/palabras'
+import { cerrarCarrera, intentarEnCarrera, leerCarrera, ponerEnCarrera } from '@/lib/server/palabras'
 
 export async function GET(
   request: NextRequest,
@@ -26,6 +27,7 @@ export async function POST(
   const cuerpo = (await request.json()) as {
     secreto?: string
     palabra?: string
+    poner?: boolean
     cerrar?: boolean
   }
   if (!cuerpo.secreto || (!cuerpo.cerrar && typeof cuerpo.palabra !== 'string')) {
@@ -33,6 +35,8 @@ export async function POST(
   }
   const resultado = cuerpo.cerrar
     ? await cerrarCarrera(codigo, cuerpo.secreto)
-    : await intentarEnCarrera(codigo, cuerpo.secreto, cuerpo.palabra!.slice(0, 16))
+    : cuerpo.poner
+      ? await ponerEnCarrera(codigo, cuerpo.secreto, cuerpo.palabra!.slice(0, 16))
+      : await intentarEnCarrera(codigo, cuerpo.secreto, cuerpo.palabra!.slice(0, 16))
   return Response.json(resultado, { status: resultado.ok ? 200 : 409 })
 }

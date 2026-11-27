@@ -104,6 +104,20 @@ export function ComoSeJuegaPalabras() {
         </p>
       </Seccion>
 
+      <Seccion titulo="Cada uno pone una">
+        <p>
+          De 2 a 8 personas. Al empezar, <b>cada uno escribe en secreto una
+          palabra para los demás</b> — que exista, del largo elegido — y
+          adivina las de todos los otros: con cuatro en la mesa, tres palabras
+          cada uno. La tuya no la juegas. Gana quien termina primero, con el
+          castigo y la espera de «Palabras límite».
+        </p>
+        <p>
+          Una vez empezada no entra nadie más. Al final se ve quién puso cada
+          palabra y cuál costó más.
+        </p>
+      </Seccion>
+
       <Seccion titulo="Encadenadas">
         <p>
           Una opción para las dos modalidades: <b>cada palabra empieza con la

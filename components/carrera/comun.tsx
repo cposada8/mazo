@@ -121,6 +121,7 @@ export function Llegada<I extends IntentoBase, M>({
   Mini,
   sustantivo,
   anchoDeColumna,
+  pie,
 }: {
   vista: VistaCarrera<I, M>
   nombres: ReadonlyMap<number, string>
@@ -131,6 +132,8 @@ export function Llegada<I extends IntentoBase, M>({
   Mini: MiniIntentos<I>
   sustantivo: Sustantivo
   anchoDeColumna?: number
+  /** Under the table: Palabras' link to your statistics (Phase 119). */
+  pie?: ReactNode
 }) {
   const propio = vista.propio!
   const conTiempo = vista.modo === 'tiempo'
@@ -163,6 +166,14 @@ export function Llegada<I extends IntentoBase, M>({
               {resueltas} {resueltas === 1 ? sustantivo.uno : sustantivo.varios}
             </span>
             {fallos > 0 && ` · ${fallos} sin adivinar`}
+          </p>
+        ) : vista.orden === 'intentos' ? (
+          <p className="text-muted-foreground text-sm">
+            Usaste{' '}
+            <span className="text-foreground font-semibold">
+              {vista.clasificacion.find((p) => p.asiento === propio.asiento)?.intentos ?? 0} intentos
+            </span>{' '}
+            en total · gana quien usa menos
           </p>
         ) : (
           <p className="text-muted-foreground text-sm">
@@ -202,6 +213,7 @@ export function Llegada<I extends IntentoBase, M>({
           Cerrar la carrera ahora
         </button>
       )}
+      {pie}
     </div>
   )
 }

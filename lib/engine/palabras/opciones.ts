@@ -53,6 +53,12 @@ export {
   modoValido,
 } from '../comun/carrera'
 
+/**
+ * The lobby's ways to race (Phase 113): the race's two, and «cada uno pone
+ * una» — stored as 'puestas', each player setting a word for the others.
+ */
+export const MODOS_PALABRAS = ['palabras', 'tiempo', 'puestas'] as const
+
 /** The time mode's minutes: shortcuts, the default, and what may be typed. */
 export const OPCIONES_DE_MINUTOS = [3, 5, 10, 15] as const
 export const MINUTOS_POR_DEFECTO = 5

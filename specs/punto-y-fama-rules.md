@@ -44,7 +44,7 @@ either, every digit is at most one of the two.
 There is **no limit of tries** for a number (the game's own form): you keep
 guessing until you get it.
 
-## Three ways to play
+## Ways to play
 
 ### 1. Números límite — a race
 
@@ -74,6 +74,22 @@ number in fewer tries wins.** Whoever finishes first waits — the other
 - **A tie in tries** (Mazo's call): whoever got it first, in time. Played
   out properly it is rare; a true tie is called a draw.
 - At the end, **both numbers are shown**, with both lists of guesses.
+
+### 4. Cada uno pone uno — the duel for any number (Phase 114)
+
+**2 to 8 players** (the owner, 2026-11-26): each **sets a number for the
+others** and guesses everyone else's, one after another — round the table
+from the seat after theirs (Mazo's call). With two it is the duel above,
+and the lobby offers this in its place; a duel opened before still plays
+to its end.
+
+- **Whoever uses fewer tries in all wins**, then whoever finished first.
+  No try limit, so everyone gets to finish; the first to finish waits.
+- **No latecomers**; **leaving** before it opens takes your number with
+  you, after it your number stays and you rank last. With one left it
+  closes, and they win.
+- **Nobody sees a number before the end** but the one who set it; at the
+  end every number is shown with who set it and everyone's guesses.
 
 ## Contra el bot — the bot guesses yours
 

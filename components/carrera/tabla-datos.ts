@@ -23,6 +23,11 @@ export type FilaDeLlegada<I extends IntentoBase = IntentoBase> = {
   readonly palabra: string
   /** One cell per column, in column order; null where that player never ended it. */
   readonly celdas: readonly (Terminada<I> | null)[]
+  /**
+   * «Cada uno pone uno» (Phase 113): the seat that set this row's secret —
+   * its own column has nothing to guess. Absent in a race with one list.
+   */
+  readonly autor?: number
 }
 
 export function tablaDeLlegada<I extends IntentoBase, M>(vista: VistaCarrera<I, M>): {
@@ -50,6 +55,27 @@ export function tablaDeLlegada<I extends IntentoBase, M>(vista: VistaCarrera<I, 
     palabras: palabrasDe(puesto.asiento),
   }))
 
+  // «Cada uno pone uno»: every list is different, so a row is a secret —
+  // whoever set it — and not a place in the bag. Each column's cell is
+  // that player's go at it, wherever in their own order it came.
+  if (vista.puestas) {
+    // Mid-race (Phase 120), only the words you have ended, and your own.
+    const enCarrera = !vista.cerrada && vista.propio !== null && vista.propio.terminoEn === null
+    const vistas = new Set(vista.propio?.terminadas.map((p) => p.autor))
+    const autores = vista.puestas.quien
+      .map((q) => q.asiento)
+      .filter((a) => !enCarrera || a === vista.propio!.asiento || vistas.has(a))
+      .sort((a, b) => a - b)
+    const filas = autores.map((autor, indice) => {
+      const celdas = columnas.map((c) => c.palabras?.find((p) => p.autor === autor) ?? null)
+      const palabra =
+        celdas.find((c) => c !== null)?.palabra ??
+        (autor === vista.propio?.asiento ? (vista.puestas!.mia ?? '') : '')
+      return { indice, palabra, celdas, autor }
+    })
+    return { columnas, filas }
+  }
+
   // As many rows as the furthest player got.
   const largo = Math.max(0, ...columnas.map((c) => c.palabras?.length ?? 0))
   const filas = Array.from({ length: largo }, (_, indice) => {
@@ -59,4 +85,31 @@ export function tablaDeLlegada<I extends IntentoBase, M>(vista: VistaCarrera<I, 
   })
 
   return { columnas, filas }
+}
+
+/**
+ * The secret that resisted most (Phase 113): got by the fewest, then the most
+ * tries on average among those who ended it. Null with fewer than two rows,
+ * or before anyone ended any.
+ */
+export function laMasDificil<I extends IntentoBase>(filas: readonly FilaDeLlegada<I>[]): {
+  fila: FilaDeLlegada<I>
+  acertaron: number
+  jugaron: number
+} | null {
+  const medidas = filas
+    .map((fila) => {
+      const jugadas = fila.celdas.filter((c): c is Terminada<I> => c !== null && !c.sinTerminar)
+      const acertaron = jugadas.filter((c) => c.acertada).length
+      const promedio =
+        jugadas.reduce((suma, c) => suma + c.intentos.length, 0) / Math.max(1, jugadas.length)
+      return { fila, acertaron, jugaron: jugadas.length, promedio }
+    })
+    .filter((m) => m.jugaron > 0)
+  if (filas.length < 2 || medidas.length === 0) return null
+  medidas.sort(
+    (a, b) => a.acertaron / a.jugaron - b.acertaron / b.jugaron || b.promedio - a.promedio,
+  )
+  const { fila, acertaron, jugaron } = medidas[0]
+  return { fila, acertaron, jugaron }
 }

@@ -47,11 +47,12 @@ export function ComoSeJuegaPuntoYFama() {
         </p>
       </Seccion>
 
-      <Seccion titulo="Duelo">
+      <Seccion titulo="Cada uno pone uno">
         <p>
-          <b>Dos personas.</b> Cada una escribe en secreto el número que la otra tiene que adivinar, y
-          adivinan a la vez. <b>Gana quien lo adivina en menos intentos</b>; si empatan, quien lo adivinó
-          primero. El que termina antes espera a que el otro termine, y al final se ven los dos números.
+          De 2 a 8 personas. <b>Cada uno escribe en secreto un número para los demás</b> y adivina el de
+          todos los otros, uno tras otro. <b>Gana quien usa menos intentos en total</b>; si empatan, quien
+          terminó primero. El que termina antes espera a los demás, y al final se ven todos los números.
+          Con dos, es el duelo.
         </p>
       </Seccion>
 
@@ -59,6 +60,7 @@ export function ComoSeJuegaPuntoYFama() {
         <p>
           Al revés: piensas un número y el bot lo adivina. Tú le dices cuántos puntos y famas saca cada
           intento; si te equivocas, «Deshacer» lo arregla. Con 4 cifras suele necesitar 5 o 6 intentos.
+          Se elige al entrar a Punto y Fama, en su mesa: «Contra el bot».
         </p>
       </Seccion>
 

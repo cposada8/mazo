@@ -18,7 +18,9 @@ const MS_ENTRE_CONSULTAS = 1000
 export function mensajeDeCarrera(code: string): string {
   switch (code) {
     case 'NO_ES_PALABRA':
-      return 'No está en la lista de palabras.'
+      return 'No está en el diccionario.'
+    case 'YA_PUSISTE':
+      return 'Ya pusiste la tuya.'
     case 'REPETIDO':
       return 'Las cifras no se pueden repetir.'
     case 'LARGO':
@@ -103,6 +105,11 @@ export function useCarreraRemota<V>(opciones: {
     (texto: string) => mutacion.mutateAsync({ [campo]: texto }),
     [mutacion, campo],
   )
+  /** «Cada uno pone uno» (Phase 112): your secret for the others. */
+  const poner = useCallback(
+    (texto: string) => mutacion.mutateAsync({ [campo]: texto, poner: true }),
+    [mutacion, campo],
+  )
   const cerrar = useCallback(() => mutacion.mutate({ cerrar: true }), [mutacion])
   const ahora = useCallback(() => Date.now() + desfase.current, [])
 
@@ -112,6 +119,7 @@ export function useCarreraRemota<V>(opciones: {
     enviando: mutacion.isPending,
     error,
     enviar,
+    poner,
     cerrar,
     /** The server's clock, as best this phone can tell. */
     ahora,

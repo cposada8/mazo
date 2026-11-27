@@ -7,6 +7,7 @@
  * live in `lib/server/partidas.ts`, not here — this file is transport.
  */
 
+import { usuarioDeLaPuerta } from '@/lib/server/quien'
 import type { NextRequest } from 'next/server'
 import type { Accion, ErrorDeLobby, RespuestaDeLobby } from '@/lib/lobby'
 import {
@@ -68,7 +69,7 @@ async function ejecutar(
 
   switch (accion.tipo) {
     case 'unirse':
-      return normalizar(await unirse({ codigo, secreto, alias: accion.alias }))
+      return normalizar(await unirse({ codigo, secreto, alias: accion.alias, usuario: await usuarioDeLaPuerta() }))
     case 'bot':
       return normalizar(await agregarBot({ codigo, secreto, bot: accion.bot }))
     case 'cambiarBot':

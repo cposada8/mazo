@@ -18,6 +18,8 @@ import {
   type Terminada,
   empezarCarrera,
   intentarEn,
+  largoDe,
+  ponerEn,
 } from '../comun/carrera'
 import { createRng, shuffle } from '../comun/random'
 import { aceptadasDe, respuestasDe } from './listas'
@@ -35,8 +37,11 @@ export {
   esperaDe,
   fallosDe,
   finDelTiempo,
+  autoresDe,
+  bolsaDe,
   largoDe,
   modoDe,
+  porPoner,
   retirarJugador,
   sumarJugador,
   tableroDe,
@@ -143,7 +148,7 @@ export function puntuar(intento: string, respuesta: string): Color[] {
 export const REGLA_PALABRAS: Regla<Intento> = {
   validar: (texto, estado) => {
     const palabra = normalizar(texto)
-    if ([...palabra].length !== [...estado.bolsa[0]].length || !/^[A-ZÑ]+$/.test(palabra)) {
+    if ([...palabra].length !== largoDe(estado) || !/^[A-ZÑ]+$/.test(palabra)) {
       return { ok: false, code: 'LARGO' }
     }
     if (!esAceptada(palabra)) return { ok: false, code: 'NO_ES_PALABRA' }
@@ -175,8 +180,13 @@ export function empezarPalabras(opciones: {
   espera?: number
   /** Each word opens with the one before already played (Phase 96). */
   encadenadas?: boolean
+  /** «Cada uno pone una» (Phase 113): each player sets a word for the others. */
+  puestas?: boolean
 }): EstadoPalabras {
   const largo = opciones.largo ?? LARGO_POR_DEFECTO
+  if (opciones.puestas) {
+    return empezarCarrera<Intento>({ ...opciones, modo: 'palabras', bolsa: [], largo, puestas: true })
+  }
   const conTiempo = opciones.modo === 'tiempo'
   return empezarCarrera<Intento>({
     ...opciones,
@@ -197,4 +207,12 @@ export function intentar(
   ahora: number,
 ): ResultadoDeIntento {
   return intentarEn(REGLA_PALABRAS, estado, asiento, texto, ahora) as ResultadoDeIntento
+}
+
+/**
+ * «Cada uno pone una» (Phase 113): your word for the others — a real word of
+ * the race's length, checked as a try is, not necessarily one of the answers.
+ */
+export function ponerPalabra(estado: EstadoPalabras, asiento: number, texto: string, ahora: number) {
+  return ponerEn(REGLA_PALABRAS, estado, asiento, texto, ahora)
 }
