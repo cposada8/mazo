@@ -19,7 +19,10 @@ function destino(volver: string | string[] | undefined): string {
 
 export default async function PaginaDeEntrada({ searchParams }: PageProps<'/entrar/[[...entrar]]'>) {
   const volver = destino((await searchParams).volver)
-  if (await quienSoy()) redirect(volver)
+  // A guest may still come here to sign in (for their statistics, Phase
+  // 119); only someone already signed in has nothing to do here.
+  const quien = await quienSoy()
+  if (quien?.tipo === 'usuario') redirect(volver)
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-8 px-6 py-10">
@@ -30,11 +33,19 @@ export default async function PaginaDeEntrada({ searchParams }: PageProps<'/entr
         </p>
       </header>
 
-      <EntradaDeInvitado volver={volver} />
-
-      <div className="text-muted-foreground flex w-full items-center gap-3 text-xs">
-        <span className="bg-border h-px flex-1" />o, con tu cuenta<span className="bg-border h-px flex-1" />
-      </div>
+      {quien ? (
+        <p className="text-muted-foreground text-center text-sm">
+          Entraste como invitado, <span className="text-foreground font-medium">{quien.nombre}</span>. Con una
+          cuenta se guardan tus estadísticas.
+        </p>
+      ) : (
+        <>
+          <EntradaDeInvitado volver={volver} />
+          <div className="text-muted-foreground flex w-full items-center gap-3 text-xs">
+            <span className="bg-border h-px flex-1" />o, con tu cuenta<span className="bg-border h-px flex-1" />
+          </div>
+        </>
+      )}
 
       <SignIn
         routing="path"

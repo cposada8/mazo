@@ -12,6 +12,7 @@
 import { useAuth, useClerk } from '@clerk/nextjs'
 import { useQuery } from '@tanstack/react-query'
 import { LogOut, UserRound } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect } from 'react'
 import { useIdentidad } from '@/components/identidad'
 import type { Quien } from '@/lib/server/quien'
@@ -61,12 +62,13 @@ export function Cuenta() {
   return (
     <span className="text-muted-foreground mr-auto flex min-w-0 items-center gap-2 text-xs">
       <UserRound className="size-3.5 shrink-0" aria-hidden />
-      <span
-        className="text-foreground max-w-28 truncate font-medium"
-        title={quien.tipo === 'invitado' ? `${quien.nombre} · invitado` : quien.nombre}
+      <Link
+        href="/estadisticas"
+        className="text-foreground max-w-28 truncate font-medium hover:underline"
+        title={quien.tipo === 'invitado' ? `${quien.nombre} · invitado` : `${quien.nombre} · tus estadísticas`}
       >
         {quien.nombre}
-      </span>
+      </Link>
       {quien.tipo === 'usuario' ? <SalirDeLaCuenta /> : <SalirComoInvitado />}
     </span>
   )

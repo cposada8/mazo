@@ -121,6 +121,7 @@ export function Llegada<I extends IntentoBase, M>({
   Mini,
   sustantivo,
   anchoDeColumna,
+  pie,
 }: {
   vista: VistaCarrera<I, M>
   nombres: ReadonlyMap<number, string>
@@ -131,6 +132,8 @@ export function Llegada<I extends IntentoBase, M>({
   Mini: MiniIntentos<I>
   sustantivo: Sustantivo
   anchoDeColumna?: number
+  /** Under the table: Palabras' link to your statistics (Phase 119). */
+  pie?: ReactNode
 }) {
   const propio = vista.propio!
   const conTiempo = vista.modo === 'tiempo'
@@ -210,6 +213,7 @@ export function Llegada<I extends IntentoBase, M>({
           Cerrar la carrera ahora
         </button>
       )}
+      {pie}
     </div>
   )
 }

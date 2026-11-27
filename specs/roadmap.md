@@ -4304,7 +4304,7 @@ Mazo's call: a race alone counts as played, never as won. Test:
 leaving after one word: two partidas, four words with their tries, nothing
 for the guest, nothing written twice.
 
-### Phase 119 — Tus estadísticas
+### Phase 119 — Tus estadísticas ✅
 One page for the signed-in player, from the identity sheet and from
 Palabras' lobby and finish table — all their numbers together (the owner,
 2026-11-26: they are all statistics of the player):
@@ -4324,6 +4324,19 @@ counting.
 **Done when:** after three partidas under a user, every number on the page
 — summary and table — matches the rows by hand, a word played twice shows
 2 intentada, and sorting by average tries puts the hardest on top.
+
+**Done.** `/estadisticas` (`lib/server/estadisticas.ts`): three figures —
+partidas, ganadas, % acertadas «2 de 2» — then «En cuántos intentos», one
+bar per count 1–6 and ✗; «Tu tabla por palabra», sorted by any column,
+average tries by default, words set by others «puesta por Kari»; «Las
+palabras que más usas»; and «Las que adivinaste», newest first. Tabs by
+word length when there is more than one. A guest is told to sign in and
+gets a link to `/entrar`, which now lets a guest sign in instead of
+sending them away. Entrances: the name in the site's bar, Palabras' lobby
+and its finish screen. In the browser: the test account against a guest
+(through the API with its own cookie), UNICO in one and CARRO in two
+against UNICO in two and CARRO missed — 1 partida, 1 ganada, 100 %, the
+bars 1 and 1, the table and the lists as played.
 
 ### Phase 120 — La tabla, en plena carrera
 *The owner, 2026-11-26 — and, the same day, «ni me parece tan prioritaria»: after the door and statistics.* in Palabras, the finish table can be opened

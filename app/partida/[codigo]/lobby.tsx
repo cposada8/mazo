@@ -295,12 +295,20 @@ export function Lobby({
           </Link>
         )}
         {juego === 'palabras' && (
-          <Link
-            href="/como-se-juega/palabras"
-            className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
-          >
-            Cómo se juega Palabras
-          </Link>
+          <span className="flex gap-4">
+            <Link
+              href="/como-se-juega/palabras"
+              className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+            >
+              Cómo se juega Palabras
+            </Link>
+            <Link
+              href="/estadisticas"
+              className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+            >
+              Tus estadísticas
+            </Link>
+          </span>
         )}
         {juego === 'mentiroso' && (
           <Link
