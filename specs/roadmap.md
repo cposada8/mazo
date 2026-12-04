@@ -4467,14 +4467,18 @@ for them.
 link, starring it again from the statistics removes it, a word not yet
 revealed has no star anywhere, and a guest never sees one.
 
-## Milestone 11 — Escalera
+## Milestone 11 — Camino de palabras
 
-*The owner's path between words is a known game: Lewis Carroll's
+*The owner's path between words is a known game — Lewis Carroll's
 **Doublets** (1877), better known as the **word ladder** — «escalera de
-palabras». Carroll's rules are the ones the owner described: the same
+palabras» in Spanish. Carroll's rules are the ones the owner described: the same
 number of letters, one letter changed in place at each step, every step a
 real word. So the rules start from the standard ones; the owner corrects.
-The name «Escalera» is a placeholder until the owner names it.*
+The name is the owner's (2026-12-04): **«Camino de palabras»**, and
+just **«Camino»** wherever the full name does not fit — the home card, the
+lobby, the game's bar — and in speech («¿jugamos un camino?»). Carroll's
+«Word-links» and «Grafo» were weighed; a view of the graph itself may come
+later under that name, as a button, not as the game's.*
 
 *Measured on Mazo's own lists (2026-12-04): with **every** real word as a
 step, five letters hold together — 98 % of the 10 836 words in one
@@ -4494,7 +4498,7 @@ answer at the end**: one shortest path is shown beside each player's own,
 preferring common words when several are equally short, so it reads well.*
 
 ### Phase 124 — Las reglas y el camino más corto
-The game's pure engine and its rules file (`specs/escalera-rules.md`),
+The game's pure engine and its rules file (`specs/camino-rules.md`),
 drafted from Carroll's and corrected by the owner:
 
 - **A ladder** is a start word and a goal word, both common, both the same
@@ -4515,7 +4519,7 @@ the par asked for; the shortest path found is never longer than any path a
 test walks by hand; every step rule (one letter, in place, real word, not
 repeated) has its test.
 
-### Phase 125 — Una escalera, solo
+### Phase 125 — Un camino, solo
 The screen, played alone: the start at the top, the goal at the bottom,
 your path between them growing downward. Type the next word on the
 keyboard Palabras uses; the letter that changed is marked. Tap a word on
@@ -4552,5 +4556,5 @@ Not scheduled, and not to be started before Milestone 3 — online play:
 - Private leaderboards among friends.
 - A Palabras bot with a level — slower, more tries — to race alone against.
 - A daily Palabras bag, the same for everyone that day.
-- Escalera: a hint — the next word of a shortest path from where you are,
+- Camino de palabras: a hint — the next word of a shortest path from where you are,
   at a cost of steps; a daily ladder; its statistics.
