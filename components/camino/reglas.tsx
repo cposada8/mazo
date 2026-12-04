@@ -1,0 +1,104 @@
+/**
+ * Cómo se juega, Camino de palabras (Phase 125): one screen, from the board
+ * and at `/como-se-juega/camino`. A summary: `specs/camino-rules.md` is the
+ * authority.
+ */
+
+import { PAR_DE } from '@/lib/engine/camino/opciones'
+
+export function ComoSeJuegaCamino() {
+  return (
+    <div className="flex flex-col gap-7 text-sm leading-relaxed">
+      <Seccion titulo="De qué se trata">
+        <p>
+          Ir de una palabra a otra <b>cambiando una letra a la vez</b>. Cada paso tiene que ser una palabra
+          de verdad. Lo inventó Lewis Carroll en 1877; en inglés se llama <i>word ladder</i>.
+        </p>
+        <Ejemplo pasos={['PERRO', 'CERRO', 'CERCO', 'CIRCO']} />
+      </Seccion>
+
+      <Seccion titulo="Un paso">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            Cambias <b>una sola letra, en su lugar</b>: no se agregan, quitan ni mueven letras.
+          </li>
+          <li>
+            Toca la letra que quieres cambiar y escribe la nueva. Las letras que ya están donde las tiene
+            la meta se ven en <b>verde</b>.
+          </li>
+          <li>Cualquier palabra real vale como paso, plurales y verbos conjugados incluidos.</li>
+        </ul>
+      </Seccion>
+
+      <Seccion titulo="Devolverse">
+        <p>
+          ¿Te metiste en un callejón sin salida? <b>Toca cualquier palabra de tu camino</b> para volver a
+          ella; lo que venía después se borra. Solo cuenta el camino con el que llegas: devolverse cuesta
+          tiempo, no pasos.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="El par">
+        <p>
+          Cada camino tiene un <b>par</b>: los pasos del camino más corto, con palabras conocidas. Se
+          cuenta como en el golf: <b>par</b> es hacerlo en esos pasos, <b>+2</b> son dos de más, y si
+          encuentras un atajo por una palabra rara quedas <b>bajo par</b>.
+        </p>
+        <p>
+          Dificultad: fácil, de {PAR_DE.facil[0]} a {PAR_DE.facil[1]} pasos; media, de {PAR_DE.media[0]} a{' '}
+          {PAR_DE.media[1]}; difícil, de {PAR_DE.dificil[0]} a {PAR_DE.dificil[1]}.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="La carrera">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <b>Caminos</b>: todos hacen los mismos caminos, en el mismo orden. Gana quien suma menos pasos
+            sobre el par; si empatan, quien llegó antes.
+          </li>
+          <li>
+            <b>Tiempo</b>: gana quien completa más caminos antes de que se acabe el tiempo.
+          </li>
+          <li>
+            De los demás solo ves en qué camino van y cuántos pasos llevan, nunca sus palabras. Al final ves
+            el camino de cada uno y el más corto.
+          </li>
+        </ul>
+      </Seccion>
+    </div>
+  )
+}
+
+function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">{titulo}</h2>
+      {children}
+    </section>
+  )
+}
+
+function Ejemplo({ pasos }: { pasos: readonly string[] }) {
+  return (
+    <ol className="flex flex-col items-center gap-1 py-2" aria-label={pasos.join(', ')}>
+      {pasos.map((palabra, n) => (
+        <li key={palabra} className="flex gap-1">
+          {[...palabra].map((letra, i) => {
+            const cambio = n > 0 && pasos[n - 1][i] !== letra
+            return (
+              <span
+                key={i}
+                className={
+                  'flex size-8 items-center justify-center rounded-md border font-mono text-sm font-bold ' +
+                  (cambio ? 'ring-2 ring-amber-500 ring-offset-1 ring-offset-background' : '')
+                }
+              >
+                {letra}
+              </span>
+            )
+          })}
+        </li>
+      ))}
+    </ol>
+  )
+}

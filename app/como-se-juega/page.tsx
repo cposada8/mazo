@@ -39,10 +39,14 @@ export default function Reglas() {
           de{' '}
           <Link href="/como-se-juega/palabras" className="text-foreground underline underline-offset-2">
             Palabras
-          </Link>{' '}
-          y de{' '}
+          </Link>,{' '}
+          de{' '}
           <Link href="/como-se-juega/punto-y-fama" className="text-foreground underline underline-offset-2">
             Punto y Fama
+          </Link>{' '}
+          y de{' '}
+          <Link href="/como-se-juega/camino" className="text-foreground underline underline-offset-2">
+            Camino de palabras
           </Link>
           .
         </p>

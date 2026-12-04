@@ -103,6 +103,7 @@ async function ejecutar(
           castigo: accion.castigo,
           espera: accion.espera,
           encadenadas: accion.encadenadas,
+          dificultad: accion.dificultad,
           verDescarte: accion.verDescarte,
           verHistorial: accion.verHistorial,
         }),

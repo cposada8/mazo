@@ -68,6 +68,8 @@ export type PartidaGuardada = {
   readonly espera: number
   /** Each word opens with the one before already played (Phase 96). */
   readonly encadenadas: boolean
+  /** Camino de palabras' difficulty (Phase 125): 'facil' | 'media' | 'dificil'. */
+  readonly dificultad: string
   /** Memory aids (Phase 24): browse the descarte, reread the ronda's story. */
   readonly verDescarte: boolean
   readonly verHistorial: boolean
@@ -117,6 +119,7 @@ export type Accion =
       readonly castigo?: number
       readonly espera?: number
       readonly encadenadas?: boolean
+      readonly dificultad?: string
       readonly verDescarte?: boolean
       readonly verHistorial?: boolean
     }

@@ -4547,7 +4547,7 @@ real word is still a step: a rare shortcut ends under par. **Five letters
 only for now**: four needs its list built from `an-array-of-spanish-words`,
 a download the owner has to allow.
 
-### Phase 125 — Un camino, solo
+### Phase 125 — Un camino, solo ✅
 The screen, played alone: the start at the top, the goal at the bottom,
 your path between them growing downward. Type the next word on the
 keyboard Palabras uses; the letter that changed is marked. Tap a word on
@@ -4559,7 +4559,22 @@ with one seat.
 end is walked into and back out of, and the end screen shows par 2 and
 both paths.
 
-### Phase 126 — La carrera en la mesa
+**Done.** Camino is a game on the door («Camino de palabras»; «Camino» in
+the lobby's title), on the shared race: `lib/server/camino.ts`, `/api/partidas/[codigo]/camino`,
+`components/camino/` (board, rules), `/como-se-juega/camino`. The lobby
+offers Caminos or Tiempo, Fácil · Media · Difícil (a new `dificultad`
+column, `125-dificultad.sql`, on `mazo-dev`), how many ladders, the wait.
+**The row you write in starts as the word you are on**: touch a letter,
+type the new one; writing elsewhere puts the first change back, so a step
+is never refused for changing two. Letters already where the goal has
+them are tinted green; the changed one is ringed. **The dictionary moved
+to the engine's shared half** (`lib/engine/comun/diccionario/`), since one
+game may not import another; Palabras re-exports it. Casa → cota is four
+letters, which is not dealt yet; in the browser instead PLATO → LLAGA,
+par 3: PLANO walked into, PLATO touched to go back, then PLATA, PLAGA,
+LLAGA — par — and the end screen with both paths.
+
+### Phase 126 — La carrera en la mesa ✅
 Everyone at the table gets **the same ladders**, in the same order — as
 many as the host chooses, at the length and difficulty chosen. While
 playing, a rival shows only how many steps they are on and which ladder —
@@ -4571,6 +4586,15 @@ options work as in Palabras.
 **Done when:** three phones race two ladders: the ranking follows steps
 over par, then time; no response mid-race holds a rival's word; the finish
 table shows every path.
+
+**Done**, with 125: the race is the shared one, ranked by `orden:
+'puntos'`. Mid-race a rival is «2/3 · 2 pasos». The end screen lists the
+standings (score, time), then each ladder with every visible path, its
+score, and the par path. In the browser: the host and a guest through the
+API on three easy ladders — the host's reads held no word of the guest's
+and no later ladder; RAMOS from RAMAL (two letters) refused; both at par,
+the host first on time. Tested on the server: lobby settings (six letters
+and the sets ignored), a race walked, the view, a leave closing it.
 
 ## After
 

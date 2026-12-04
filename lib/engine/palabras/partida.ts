@@ -22,7 +22,7 @@ import {
   ponerEn,
 } from '../comun/carrera'
 import { createRng, shuffle } from '../comun/random'
-import { aceptadasDe, respuestasDe } from './listas'
+import { aceptadasDe, normalizar, respuestasDe } from '../comun/diccionario/listas'
 import { INTENTOS_POR_PALABRA, LARGO_POR_DEFECTO } from './opciones'
 
 export * from './listas'
@@ -88,17 +88,10 @@ export type ResultadoDeIntento =
 
 /**
  * A word as play reads it: uppercase, tildes and diaeresis removed, Ñ kept.
- * «árbol» is ARBOL; «niño» is NIÑO; «pingüino» is PINGUINO.
+ * «árbol» is ARBOL; «niño» is NIÑO; «pingüino» is PINGUINO. Shared with
+ * Camino de palabras since Phase 125.
  */
-export function normalizar(texto: string): string {
-  return texto
-    .trim()
-    .toUpperCase()
-    .normalize('NFD')
-    .replace(/Ñ/g, 'Ñ')
-    .replace(/[̀-ͯ]/g, '')
-    .normalize('NFC')
-}
+export { normalizar }
 
 /** Is this a word a try may be? Answers are always accepted. */
 export function esAceptada(palabra: string): boolean {

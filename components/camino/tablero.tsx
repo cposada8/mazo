@@ -1,0 +1,582 @@
+'use client'
+
+/**
+ * The Camino de palabras board (Phase 125): the start at the top, the goal
+ * at the bottom, your path growing between them. The row you write in
+ * starts as the word you are on: touch a letter, type the new one — only
+ * one letter ever differs, so a step is never refused for changing two.
+ * Touch a word on your path to go back to it.
+ *
+ * It holds no ladder but the one in play and could not: everything it draws
+ * is this player's view, built by the server.
+ */
+
+import { CircleHelp, CornerUpLeft, Delete, LogOut, X } from 'lucide-react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
+import type { CaminoTerminado, VistaCamino } from '@/lib/engine/camino'
+import { cn } from '@/lib/utils'
+
+const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
+/** How long an ended ladder stays on screen before the next comes in. */
+const MS_FIN_DE_CAMINO = 1_800
+
+/** A ladder's three parts, from its stored form `INICIO>META>PAR`. */
+export function leerEscalera(secreto: string) {
+  const [inicio = '', meta = '', par = '0'] = secreto.split('>')
+  return { inicio, meta, par: Number(par) }
+}
+
+/** The path a list of steps walked: a word already on it takes the path back. */
+function caminoDe(inicio: string, intentos: readonly { palabra: string }[]): string[] {
+  const camino = [inicio]
+  for (const { palabra } of intentos) {
+    const ya = camino.indexOf(palabra)
+    if (ya >= 0) camino.length = ya + 1
+    else camino.push(palabra)
+  }
+  return camino
+}
+
+/** A score as golf says it: «par», «+2», «−1». */
+export function textoDePuntos(puntos: number): string {
+  return puntos === 0 ? 'par' : puntos > 0 ? `+${puntos}` : `−${-puntos}`
+}
+
+export function mensajeDeCamino(code: string): string {
+  switch (code) {
+    case 'UNA_LETRA':
+      return 'Cambia una sola letra.'
+    case 'YA_ESTAS':
+      return 'Ya estás en esa palabra.'
+    case 'NO_ES_PALABRA':
+      return 'No está en el diccionario.'
+    case 'LARGO':
+      return 'Faltan letras.'
+    default:
+      return ''
+  }
+}
+
+type Props = {
+  vista: VistaCamino
+  nombres: ReadonlyMap<number, string>
+  soyHost: boolean
+  enviando: boolean
+  error: { texto: string; code: string; vez: number } | null
+  ahora: () => number
+  onEnviar: (palabra: string) => Promise<unknown>
+  onCerrar: () => void
+  onSalir: () => void
+  reglas: ReactNode
+}
+
+export function TableroCamino({
+  vista,
+  nombres,
+  soyHost,
+  enviando,
+  error,
+  ahora,
+  onEnviar,
+  onCerrar,
+  onSalir,
+  reglas,
+}: Props) {
+  const propio = vista.propio
+  const actual = vista.actual
+  const [tic, setTic] = useState(() => ({ reloj: ahora(), local: Date.now() }))
+  const reloj = tic.reloj
+  useEffect(() => {
+    const id = setInterval(() => setTic({ reloj: ahora(), local: Date.now() }), 250)
+    return () => clearInterval(id)
+  }, [ahora])
+
+  const [verReglas, setVerReglas] = useState(false)
+  /** A ladder just ended, held on screen for a moment. */
+  const [cierre, setCierre] = useState<CaminoTerminado | null>(null)
+  const empezo = reloj >= vista.inicio
+  const seAcaboElTiempo = vista.fin !== null && reloj >= vista.fin
+  const termine =
+    (propio?.terminoEn !== null && propio?.terminoEn !== undefined) || vista.cerrada || seAcaboElTiempo
+  const conTiempo = vista.modo === 'tiempo'
+
+  // The row being written: the word you are on, with at most one letter changed.
+  const aqui = actual ? actual.camino[actual.camino.length - 1] : ''
+  const [fila, setFila] = useState<{ base: string; letras: string[]; cursor: number }>(() => ({
+    base: aqui,
+    letras: [...aqui],
+    cursor: 0,
+  }))
+  // A new word to stand on starts the row again from it.
+  if (fila.base !== aqui) setFila({ base: aqui, letras: [...aqui], cursor: Math.min(fila.cursor, Math.max(0, [...aqui].length - 1)) })
+
+  const puedeEscribir = Boolean(propio && actual) && empezo && !termine && !enviando && !cierre && !verReglas
+  const avisoDelServidor = error && tic.local - error.vez < 1800 ? mensajeDeCamino(error.code) || error.texto : null
+
+  const enviarPalabra = useCallback(
+    async (palabra: string) => {
+      if (!propio) return
+      const antes = propio.terminadas.length
+      const r = (await onEnviar(palabra).catch(() => null)) as
+        | { ok: true; mesa: { vista: VistaCamino } }
+        | { ok: false }
+        | null
+      if (!r?.ok) return
+      const despues = r.mesa.vista.propio
+      if (despues && despues.terminadas.length > antes) {
+        setCierre(despues.terminadas[antes])
+        setTimeout(() => setCierre(null), MS_FIN_DE_CAMINO)
+      }
+    },
+    [propio, onEnviar],
+  )
+
+  const tecla = useCallback(
+    (valor: string) => {
+      if (!puedeEscribir) return
+      const base = [...fila.base]
+      if (valor === 'ENVIAR') {
+        const palabra = fila.letras.join('')
+        if (palabra === fila.base) return
+        return void enviarPalabra(palabra)
+      }
+      if (valor === 'BORRAR') return setFila((f) => ({ ...f, letras: base }))
+      if (valor === 'IZQUIERDA') return setFila((f) => ({ ...f, cursor: Math.max(0, f.cursor - 1) }))
+      if (valor === 'DERECHA') return setFila((f) => ({ ...f, cursor: Math.min(base.length - 1, f.cursor + 1) }))
+      // One letter changed at most: writing here puts every other one back.
+      setFila((f) => ({ ...f, letras: base.map((l, i) => (i === f.cursor ? valor : l)) }))
+    },
+    [puedeEscribir, fila, enviarPalabra],
+  )
+
+  const teclaRef = useRef(tecla)
+  useEffect(() => {
+    teclaRef.current = tecla
+  }, [tecla])
+  useEffect(() => {
+    const alPresionar = (evento: KeyboardEvent) => {
+      if (evento.metaKey || evento.ctrlKey || evento.altKey) return
+      if (evento.key === 'Enter') teclaRef.current('ENVIAR')
+      else if (evento.key === 'Backspace' || evento.key === 'Escape') teclaRef.current('BORRAR')
+      else if (evento.key === 'ArrowLeft') teclaRef.current('IZQUIERDA')
+      else if (evento.key === 'ArrowRight') teclaRef.current('DERECHA')
+      else {
+        const mayuscula = evento.key.toUpperCase()
+        // Ñ is its own letter; any other accent just goes.
+        const letra = mayuscula === 'Ñ' ? 'Ñ' : mayuscula.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        if (/^[A-ZÑ]$/.test(letra)) teclaRef.current(letra)
+        else return
+      }
+      evento.preventDefault()
+    }
+    window.addEventListener('keydown', alPresionar)
+    return () => window.removeEventListener('keydown', alPresionar)
+  }, [])
+
+  const numero = Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
+  const tiempo = conTiempo
+    ? Math.max(0, (vista.fin ?? reloj) - Math.max(reloj, vista.inicio))
+    : propio?.terminoEn != null
+      ? (propio.tiempo ?? 0)
+      : Math.max(0, reloj - vista.inicio)
+  const puntosHastaAhora = (propio?.terminadas ?? []).reduce((s, t) => s + (t.puntos ?? 0), 0)
+
+  if (termine && !cierre) {
+    return (
+      <Final
+        vista={vista}
+        nombres={nombres}
+        soyHost={soyHost}
+        terminada={vista.cerrada || seAcaboElTiempo}
+        onCerrar={onCerrar}
+        onSalir={onSalir}
+      />
+    )
+  }
+
+  return (
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-3 px-4 pt-1 pb-3">
+      <header className="flex items-center justify-between gap-3">
+        <span className="-ml-1 flex items-center gap-1">
+          <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="text-muted-foreground hover:text-foreground p-1">
+            <LogOut className="size-4" aria-hidden />
+          </button>
+          <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
+            <CircleHelp className="size-4" aria-hidden />
+          </button>
+        </span>
+        <span className="flex flex-col items-center leading-tight">
+          <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino</span>
+          <span className="text-lg font-semibold tabular-nums">
+            {conTiempo ? `${propio?.terminadas.length ?? 0} ✓` : `${numero}/${vista.total}`}
+          </span>
+        </span>
+        <span className="flex flex-col items-end leading-tight">
+          <span className={cn('font-mono text-lg tabular-nums', conTiempo && tiempo <= 30_000 && 'text-red-600 dark:text-red-400')}>
+            {formatoDeTiempo(tiempo)}
+          </span>
+          <span className="text-muted-foreground text-xs tabular-nums">
+            {propio && propio.terminadas.length > 0 ? `vas ${textoDePuntos(puntosHastaAhora)}` : ' '}
+          </span>
+        </span>
+      </header>
+
+      <RivalesDeCamino vista={vista} nombres={nombres} />
+
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {!empezo && <CuentaAtras restan={vista.inicio - reloj} />}
+        {cierre ? (
+          <FinDeCamino terminado={cierre} />
+        ) : actual ? (
+          <Escalera
+            inicio={actual.inicio}
+            meta={actual.meta}
+            par={actual.par}
+            camino={actual.camino}
+            fila={fila}
+            activo={puedeEscribir}
+            aviso={avisoDelServidor}
+            vez={error?.vez ?? 0}
+            onVolver={(palabra) => puedeEscribir && void enviarPalabra(palabra)}
+            onCursor={(cursor) => setFila((f) => ({ ...f, cursor }))}
+          />
+        ) : null}
+      </div>
+
+      <Teclado activo={puedeEscribir} onTecla={tecla} />
+
+      {verReglas && (
+        <div className="bg-background/95 fixed inset-0 z-30 overflow-y-auto">
+          <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">Cómo se juega</h2>
+              <button type="button" onClick={() => setVerReglas(false)} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
+            {reglas}
+          </div>
+        </div>
+      )}
+    </main>
+  )
+}
+
+/** A word as tiles: the changed letter marked, the letters already where the goal has them tinted. */
+function Fichas({
+  palabra,
+  anterior,
+  meta,
+  tam = 'md',
+  cursor,
+  onFicha,
+}: {
+  palabra: string
+  anterior?: string
+  meta?: string
+  tam?: 'sm' | 'md'
+  cursor?: number
+  onFicha?: (i: number) => void
+}) {
+  const letras = [...palabra]
+  const antes = anterior ? [...anterior] : null
+  const destino = meta ? [...meta] : null
+  return (
+    <span className="flex gap-1">
+      {letras.map((letra, i) => {
+        const cambio = antes !== null && antes[i] !== letra
+        const enSuSitio = destino !== null && destino[i] === letra
+        const clase = cn(
+          'flex items-center justify-center rounded-md border font-bold uppercase',
+          tam === 'md' ? 'size-11 text-xl' : 'size-7 text-sm',
+          enSuSitio ? 'border-[oklch(0.6_0.12_148)] bg-[oklch(0.6_0.12_148)]/15' : 'border-border',
+          cambio && 'ring-2 ring-amber-500 ring-offset-1 ring-offset-background',
+          cursor === i && 'border-foreground border-2',
+        )
+        return onFicha ? (
+          <button key={i} type="button" onClick={() => onFicha(i)} className={clase} aria-label={`Letra ${i + 1}: ${letra}`}>
+            {letra}
+          </button>
+        ) : (
+          <span key={i} className={clase}>
+            {letra}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
+function Escalera({
+  inicio,
+  meta,
+  par,
+  camino,
+  fila,
+  activo,
+  aviso,
+  vez,
+  onVolver,
+  onCursor,
+}: {
+  inicio: string
+  meta: string
+  par: number
+  camino: readonly string[]
+  fila: { base: string; letras: string[]; cursor: number }
+  activo: boolean
+  aviso: string | null
+  vez: number
+  onVolver: (palabra: string) => void
+  onCursor: (i: number) => void
+}) {
+  const pasos = camino.length - 1
+  const final = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    final.current?.scrollIntoView({ block: 'nearest' })
+  }, [camino.length])
+  return (
+    <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
+      <p className="text-muted-foreground text-xs">
+        De <span className="text-foreground font-mono font-semibold">{inicio}</span> a{' '}
+        <span className="text-foreground font-mono font-semibold">{meta}</span> · par {par} ·{' '}
+        <span className="text-foreground tabular-nums">{pasos}</span> {pasos === 1 ? 'paso' : 'pasos'}
+      </p>
+      {/* The ladder reads downward: the path, then the row you write in right under it. */}
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto py-1">
+      <ol className="flex w-full flex-col items-center gap-1.5">
+        {camino.map((palabra, i) => {
+          const ultima = i === camino.length - 1
+          return (
+            <li key={`${i}-${palabra}`} className="flex items-center gap-2">
+              <span className="text-muted-foreground w-4 text-right text-[11px] tabular-nums">{i === 0 ? '' : i}</span>
+              {ultima ? (
+                <Fichas palabra={palabra} anterior={camino[i - 1]} meta={meta} tam="sm" />
+              ) : (
+                <button
+                  type="button"
+                  disabled={!activo}
+                  onClick={() => onVolver(palabra)}
+                  className="group flex items-center gap-2 opacity-80 hover:opacity-100 disabled:hover:opacity-80"
+                  aria-label={`Volver a ${palabra}`}
+                >
+                  <Fichas palabra={palabra} anterior={camino[i - 1]} meta={meta} tam="sm" />
+                </button>
+              )}
+              <span className="w-4">
+                {!ultima && activo && <CornerUpLeft className="text-muted-foreground size-3.5" aria-hidden />}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div key={aviso ? vez : 'fila'} className={cn('flex flex-col items-center gap-1 pt-1', aviso && 'palabras-sacude')}>
+        <Fichas palabra={fila.letras.join('')} anterior={fila.base} meta={meta} cursor={activo ? fila.cursor : undefined} onFicha={activo ? onCursor : undefined} />
+        <p className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
+          {aviso ?? (activo ? 'Toca una letra y escribe la nueva.' : '')}
+        </p>
+        <div ref={final} />
+      </div>
+      </div>
+
+      <div className="flex w-full flex-col items-center gap-1 border-t pt-2">
+        <span className="text-muted-foreground text-[10px] tracking-widest uppercase">Meta</span>
+        <Fichas palabra={meta} tam="sm" />
+      </div>
+    </div>
+  )
+}
+
+function FinDeCamino({ terminado }: { terminado: CaminoTerminado }) {
+  const { inicio, meta, par } = leerEscalera(terminado.palabra)
+  const camino = caminoDe(inicio, terminado.intentos)
+  const puntos = terminado.puntos ?? camino.length - 1 - par
+  return (
+    <div className="animate-in fade-in flex flex-1 flex-col items-center justify-center gap-3 text-center">
+      <p className="text-2xl font-semibold">¡Llegaste!</p>
+      <p className="text-muted-foreground text-sm">
+        {inicio} → {meta} en {camino.length - 1} {camino.length - 1 === 1 ? 'paso' : 'pasos'} · par {par}
+      </p>
+      <p className="text-3xl font-bold tabular-nums">{textoDePuntos(puntos)}</p>
+    </div>
+  )
+}
+
+function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: ReadonlyMap<number, string> }) {
+  if (vista.rivales.length === 0) return null
+  const conTiempo = vista.modo === 'tiempo'
+  return (
+    <ul className="flex gap-2 overflow-x-auto pb-1">
+      {vista.rivales.map((rival) => {
+        const llego = conTiempo ? rival.termino : rival.tiempo !== null
+        return (
+          <li key={rival.asiento} className={cn('bg-card flex shrink-0 flex-col rounded-lg border px-2.5 py-1.5 leading-tight', rival.retirado && 'opacity-40')}>
+            <span className="max-w-24 truncate text-xs font-medium">{nombres.get(rival.asiento) ?? '—'}</span>
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {llego
+                ? conTiempo
+                  ? `${rival.acertadas} ✓ · fuera`
+                  : `llegó · ${formatoDeTiempo(rival.tiempo!)}`
+                : conTiempo
+                  ? `${rival.acertadas} ✓ · ${vista.pasos[rival.asiento] ?? 0} pasos`
+                  : `${Math.min(rival.terminadas + 1, vista.total)}/${vista.total} · ${vista.pasos[rival.asiento] ?? 0} ${vista.pasos[rival.asiento] === 1 ? 'paso' : 'pasos'}`}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Teclado({ activo, onTecla }: { activo: boolean; onTecla: (valor: string) => void }) {
+  const base = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
+  return (
+    <div className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+      {FILAS_DE_TECLADO.map((fila, n) => (
+        <div key={fila} className="flex gap-1">
+          {n === 2 && (
+            <button type="button" onClick={() => onTecla('ENVIAR')} className={cn(base, 'h-12 flex-[1.6] rounded-md text-xs font-bold')}>
+              ENVIAR
+            </button>
+          )}
+          {[...fila].map((letra) => (
+            <button key={letra} type="button" onClick={() => onTecla(letra)} className={cn(base, 'h-12 min-w-0 flex-1 rounded-md text-sm font-bold')}>
+              {letra}
+            </button>
+          ))}
+          {n === 2 && (
+            <button type="button" onClick={() => onTecla('BORRAR')} aria-label="Deshacer el cambio" className={cn(base, 'flex h-12 flex-[1.6] items-center justify-center rounded-md')}>
+              <Delete className="size-5" aria-hidden />
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Your race is over: the standings, then every ladder with the paths and the par path. */
+function Final({
+  vista,
+  nombres,
+  soyHost,
+  terminada,
+  onCerrar,
+  onSalir,
+}: {
+  vista: VistaCamino
+  nombres: ReadonlyMap<number, string>
+  soyHost: boolean
+  terminada: boolean
+  onCerrar: () => void
+  onSalir: () => void
+}) {
+  const yo = vista.propio?.asiento
+  const nombre = (asiento: number) => (asiento === yo ? 'Tú' : (nombres.get(asiento) ?? '—'))
+  const mio = vista.clasificacion.find((p) => p.asiento === yo)
+  const faltan = vista.clasificacion.filter((p) => !p.termino && !p.retirado).length
+  const conTiempo = vista.modo === 'tiempo'
+  // Every ladder in view, in order, with each player's path on it.
+  const escaleras = (vista.propio?.terminadas ?? []).map((t, i) => ({
+    secreto: t.palabra,
+    caminos: [
+      { asiento: yo!, terminado: t },
+      ...vista.rivales.flatMap((r) => {
+        const suyo = r.palabras?.[i]
+        return suyo && suyo.palabra === t.palabra ? [{ asiento: r.asiento, terminado: suyo }] : []
+      }),
+    ],
+  }))
+  return (
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-5 px-4 py-4">
+      <header className="flex items-center justify-between">
+        <button type="button" onClick={onSalir} className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm">
+          <LogOut className="size-4" aria-hidden /> Salir
+        </button>
+        <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino de palabras</span>
+      </header>
+
+      <section className="flex flex-col items-center gap-1 text-center">
+        <p className="text-2xl font-semibold">
+          {vista.clasificacion.length === 1
+            ? '¡Llegaste!'
+            : !terminada
+              ? 'Llegaste'
+              : mio?.lugar === 1
+                ? '¡Ganaste!'
+                : 'Se acabó'}
+        </p>
+        {mio && (
+          <p className="text-muted-foreground text-sm">
+            {conTiempo
+              ? `${mio.acertadas} ${mio.acertadas === 1 ? 'camino' : 'caminos'}`
+              : `${textoDePuntos(mio.puntos)} en total`}
+            {mio.tiempo !== null && ` · ${formatoDeTiempo(mio.tiempo)}`}
+          </p>
+        )}
+        {!terminada && faltan > 0 && (
+          <p className="text-muted-foreground text-sm">{faltan === 1 ? 'Falta uno por llegar.' : `Faltan ${faltan} por llegar.`}</p>
+        )}
+      </section>
+
+      {vista.clasificacion.length > 1 && (
+        <ol className="flex flex-col">
+          {vista.clasificacion.map((p) => (
+            <li key={p.asiento} className={cn('flex items-center gap-3 border-t py-2 text-sm first:border-t-0', p.asiento === yo && 'font-semibold')}>
+              <span className="text-muted-foreground w-5 tabular-nums">{p.lugar}°</span>
+              <span className="flex-1 truncate">{nombre(p.asiento)}</span>
+              <span className="tabular-nums">
+                {p.retirado ? 'salió' : conTiempo ? `${p.acertadas} ✓` : p.termino ? textoDePuntos(p.puntos) : `${p.acertadas}/${vista.total}`}
+              </span>
+              <span className="text-muted-foreground w-14 text-right font-mono text-xs tabular-nums">
+                {p.tiempo !== null ? formatoDeTiempo(p.tiempo) : '—'}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <section className="flex flex-col gap-4">
+        {escaleras.map(({ secreto, caminos }, i) => {
+          const { inicio, meta, par } = leerEscalera(secreto)
+          const corto = vista.soluciones[secreto]
+          return (
+            <article key={secreto} className="flex flex-col gap-2 rounded-lg border p-3">
+              <h3 className="flex items-baseline justify-between gap-2 text-sm">
+                <span>
+                  <span className="text-muted-foreground tabular-nums">{i + 1}.</span>{' '}
+                  <span className="font-mono font-semibold">{inicio}</span> → <span className="font-mono font-semibold">{meta}</span>
+                </span>
+                <span className="text-muted-foreground text-xs">par {par}</span>
+              </h3>
+              {caminos.map(({ asiento, terminado }) => {
+                const camino = caminoDe(inicio, terminado.intentos)
+                return (
+                  <p key={asiento} className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
+                    <span className={cn('w-14 shrink-0 truncate', asiento === yo && 'font-semibold')}>{nombre(asiento)}</span>
+                    <span className="font-mono tracking-wide">{camino.join(' · ')}</span>
+                    <span className="text-muted-foreground tabular-nums">({textoDePuntos(terminado.puntos ?? camino.length - 1 - par)})</span>
+                  </p>
+                )
+              })}
+              {corto && (
+                <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-1.5 border-t pt-2 text-xs">
+                  <span className="w-14 shrink-0">El corto</span>
+                  <span className="font-mono tracking-wide">{corto.join(' · ')}</span>
+                </p>
+              )}
+            </article>
+          )
+        })}
+      </section>
+
+      {soyHost && !terminada && faltan > 0 && (
+        <button type="button" onClick={onCerrar} className="border-input hover:bg-accent rounded-md border px-4 py-2.5 text-sm">
+          Cerrar la carrera ahora
+        </button>
+      )}
+    </main>
+  )
+}

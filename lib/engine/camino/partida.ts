@@ -22,7 +22,7 @@ import {
   largoDe,
 } from '../comun/carrera'
 import { createRng } from '../comun/random'
-import { normalizar } from '../palabras/partida'
+import { normalizar } from '../comun/diccionario/listas'
 import { type Dificultad, PAR_DE } from './opciones'
 import { distanciasDesde, esPaso, grafoDe } from './grafo'
 

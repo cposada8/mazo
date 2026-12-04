@@ -11,7 +11,7 @@
  * Server only: it holds the word lists.
  */
 
-import { aceptadasDe, respuestasDe } from '../palabras/listas'
+import { aceptadasDe, respuestasDe } from '../comun/diccionario/listas'
 
 export type Grafo = {
   readonly largo: number
