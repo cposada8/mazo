@@ -16,6 +16,7 @@
 import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
 import Link from 'next/link'
 import { TablaDeLlegada } from '@/components/carrera/tabla'
+import { Estrella } from '@/components/palabras/interes'
 import { ComoSeJuegaPalabras } from './reglas'
 import {
   CuentaAtras,
@@ -370,6 +371,7 @@ export function TableroPalabras({
             onCerrar={onCerrar}
             Mini={MiniGrilla}
             sustantivo={PALABRA}
+            Marca={Estrella}
             pie={
               <Link href="/estadisticas?juego=palabras" className="text-muted-foreground hover:text-foreground w-fit self-center text-sm underline underline-offset-2">
                 Tus estadísticas
@@ -436,6 +438,7 @@ export function TableroPalabras({
               nombres={nombres}
               formatoDeTiempo={formatoDelReloj}
               Mini={MiniGrilla}
+              Marca={Estrella}
             />
             <button
               type="button"

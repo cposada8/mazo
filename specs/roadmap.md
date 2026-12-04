@@ -4450,7 +4450,7 @@ between two words, changing one letter at a time — «de casa a cota: casa,
 cosa, cota» — with a shortest-path search somewhere in it («no la tengo tan
 clara… ayúdame a diseñar esto»).*
 
-### Phase 123 — Palabras de interés
+### Phase 123 — Palabras de interés ✅
 A signed-in player can mark any Palabras word they have **already seen
 revealed** with a star — an answer or any try, theirs or a rival's — from
 the finish table, the table mid-race (Phase 120) and their table by word
@@ -4466,6 +4466,20 @@ for them.
 **Done when:** a word starred in a race's table shows in the list with its
 link, starring it again from the statistics removes it, a word not yet
 revealed has no star anywhere, and a guest never sees one.
+
+**Done.** `PalabraDeInteres` (`123-palabras-de-interes.sql`, on
+`mazo-dev`), `lib/server/interes.ts` and `/api/interes` — GET the list,
+null for a guest; POST toggles, real words of 5–8 letters only. The star
+(`components/palabras/interes.tsx`) answers at once and is drawn by the
+finish table through a `Marca` it is given (Palabras gives it; Punto y
+Fama does not): beside each row's word and, in an open row, on every try
+in it. In the statistics: «Tus palabras de interés» under the spread —
+shown even before any statistics — with the date, «en una partida» when
+starred there, and «Qué significa» to dle.rae.es; stars too in the table
+by word and on the words used most. In the browser: a race of three
+alone, PERRO (a try) and AGUAR starred from the table mid-race, both in
+the list after; PERRO unstarred from the list stays gone after a reload;
+a guest gets no list and a 401.
 
 ## Milestone 11 — Camino de palabras
 

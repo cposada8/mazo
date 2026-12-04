@@ -19,6 +19,9 @@ import { laMasDificil, tablaDeLlegada } from './tabla-datos'
 /** How one game draws a secret's tries, small (Phase 102): tiles, or numbers and marks. */
 export type MiniIntentos<I extends IntentoBase> = ComponentType<{ intentos: readonly I[] }>
 
+/** A mark beside a revealed word (Phase 123: Palabras' star of interest). */
+export type MarcaDePalabra = ComponentType<{ palabra: string }>
+
 export function TablaDeLlegada<I extends IntentoBase, M>({
   vista,
   nombres,
@@ -28,6 +31,7 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
   articulo = 'la',
   plural,
   ancho,
+  Marca,
 }: {
   vista: VistaCarrera<I, M>
   nombres: ReadonlyMap<number, string>
@@ -42,6 +46,11 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
   plural?: string
   /** Column width, rem; by default wide enough for a row of small tiles. */
   ancho?: number
+  /**
+   * Drawn beside every word shown — each row's, and every try in an open
+   * row (Phase 123). Everything in this table is already revealed.
+   */
+  Marca?: MarcaDePalabra
 }) {
   const { columnas, filas } = tablaDeLlegada(vista)
   const dificil = vista.puestas ? laMasDificil(filas) : null
@@ -121,6 +130,7 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
                             {fila.indice + 1}
                           </span>
                         )}
+                        {Marca && fila.palabra && <Marca palabra={fila.palabra} />}
                         <span className="flex flex-col leading-tight">
                           {fila.palabra || '?'}
                           {fila.autor !== undefined && (
@@ -195,6 +205,9 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
                       ))}
                     </tr>
                   )}
+                  {abiertaAqui && Marca && (
+                    <IntentosParaMarcar fila={fila} Marca={Marca} columnas={columnas.length} />
+                  )}
                 </Fragment>
               )
             })}
@@ -227,3 +240,35 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
   )
 }
 
+/** Every distinct try in an open row, each with its mark (Phase 123). */
+function IntentosParaMarcar<I extends IntentoBase>({
+  fila,
+  Marca,
+  columnas,
+}: {
+  fila: { palabra: string; celdas: readonly ({ intentos: readonly I[] } | null)[] }
+  Marca: MarcaDePalabra
+  columnas: number
+}) {
+  const intentos = [
+    ...new Set(fila.celdas.flatMap((c) => c?.intentos.map((i) => i.palabra) ?? [])),
+  ].filter((p) => p && p !== fila.palabra)
+  if (intentos.length === 0) return null
+  return (
+    <tr>
+      <td colSpan={columnas + 1} className="pb-3 pl-4">
+        <ul className="flex flex-wrap gap-1.5" aria-label="Los intentos de esta fila">
+          {intentos.map((p) => (
+            <li
+              key={p}
+              className="bg-card flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] tracking-wider"
+            >
+              <Marca palabra={p} />
+              {p}
+            </li>
+          ))}
+        </ul>
+      </td>
+    </tr>
+  )
+}

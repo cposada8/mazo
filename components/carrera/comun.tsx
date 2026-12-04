@@ -13,7 +13,7 @@ import type { ReactNode } from 'react'
 import type { IntentoBase } from '@/lib/engine/comun/carrera'
 import type { VistaCarrera, VistaDeRivalEn } from '@/lib/engine/comun/vista-carrera'
 import { cn } from '@/lib/utils'
-import { type MiniIntentos, TablaDeLlegada } from './tabla'
+import { type MarcaDePalabra, type MiniIntentos, TablaDeLlegada } from './tabla'
 
 /** What a secret is called, for the sentences around it. */
 export type Sustantivo = {
@@ -122,6 +122,7 @@ export function Llegada<I extends IntentoBase, M>({
   sustantivo,
   anchoDeColumna,
   pie,
+  Marca,
 }: {
   vista: VistaCarrera<I, M>
   nombres: ReadonlyMap<number, string>
@@ -134,6 +135,8 @@ export function Llegada<I extends IntentoBase, M>({
   anchoDeColumna?: number
   /** Under the table: Palabras' link to your statistics (Phase 119). */
   pie?: ReactNode
+  /** Palabras' star of interest beside each word in the table (Phase 123). */
+  Marca?: MarcaDePalabra
 }) {
   const propio = vista.propio!
   const conTiempo = vista.modo === 'tiempo'
@@ -202,6 +205,7 @@ export function Llegada<I extends IntentoBase, M>({
         articulo={sustantivo.articulo}
         plural={sustantivo.varios}
         ancho={anchoDeColumna}
+        Marca={Marca}
       />
 
       {soyHost && !terminada && faltan > 0 && (

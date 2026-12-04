@@ -186,3 +186,19 @@ model PalabraJugada {
   @@index([usuario, palabra])
   @@index([usuario, juego, largo])
 }
+
+/// A word a signed-in player starred to come back to and learn (Phase 123).
+/// One row per user and word; starring it again removes it.
+model PalabraDeInteres {
+  id        String   @id @default(cuid())
+  usuario   String
+  /// Play form: uppercase, no tildes, Ñ kept.
+  palabra   String
+  largo     Int
+  /// Where it was starred: 'partida' | 'estadisticas'.
+  origen    String
+  creadaEn  DateTime @default(now())
+
+  @@unique([usuario, palabra])
+  @@index([usuario, creadaEn])
+}
