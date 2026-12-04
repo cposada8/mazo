@@ -50,6 +50,8 @@ export type Terminada<I extends IntentoBase> = {
   readonly sinTerminar?: boolean
   /** «Cada uno pone uno» (Phase 112): the seat that set this secret. */
   readonly autor?: number
+  /** A game's score for it, lower better (Camino de palabras: steps over par). */
+  readonly puntos?: number
 }
 
 /** One player's secret for the others in «cada uno pone uno»; null until set. */
@@ -99,21 +101,37 @@ export type EstadoCarrera<I extends IntentoBase> = {
   readonly puestas?: readonly Puesta[]
   /** Characters per secret, for races whose `bolsa` is empty (the sets). */
   readonly largo?: number
-  /** How finishers are ranked: by time (absent), or by fewer tries first. */
-  readonly orden?: 'intentos'
+  /**
+   * How finishers are ranked: by time (absent), by fewer tries first, or by
+   * the lowest score in all, then time (`'puntos'`, Camino de palabras).
+   */
+  readonly orden?: Orden
 }
+
+export type Orden = 'intentos' | 'puntos'
 
 /** What a game brings to a race. */
 export type Regla<I extends IntentoBase> = {
-  /** Read what was typed: the try in play form, or why it is refused. */
+  /**
+   * Read what was typed: the try in play form, or why it is refused. A try
+   * is given the board and its secret; a secret being set, neither.
+   */
   readonly validar: (
     texto: string,
     estado: EstadoCarrera<I>,
+    enJuego?: { readonly tablero: TableroDe<I>; readonly secreto: string },
   ) => { readonly ok: true; readonly palabra: string } | { readonly ok: false; readonly code: string }
   /** A try scored against its secret. */
   readonly intento: (palabra: string, secreto: string) => I
   /** Tries a secret allows before it counts as missed; null for no limit. */
   readonly maxIntentos: number | null
+  /**
+   * The try that ends a secret as got; the secret itself when absent. In
+   * Camino de palabras the secret is a ladder and this is its goal.
+   */
+  readonly meta?: (secreto: string) => string
+  /** A secret's score once ended, lower better; stored as `puntos`. */
+  readonly puntos?: (intentos: readonly I[], secreto: string) => number
 }
 
 export type ErrorDeCarrera =
@@ -164,7 +182,7 @@ export function empezarCarrera<I extends IntentoBase>(opciones: {
   puestas?: boolean
   /** Characters per secret; needed when the players set them. */
   largo?: number
-  orden?: 'intentos'
+  orden?: Orden
 }): EstadoCarrera<I> {
   const puestas = opciones.puestas === true
   const conTiempo = opciones.modo === 'tiempo' && !puestas
@@ -419,16 +437,16 @@ export function intentarEn<I extends IntentoBase>(
   if (termino(tablero)) return { ok: false, code: 'YA_TERMINASTE' }
   if (cerrada(estado, ahora)) return { ok: false, code: 'CERRADA' }
 
-  const leido = regla.validar(texto, estado)
-  if (!leido.ok) return leido
-  const { palabra } = leido
-
   const bolsa = bolsaDe(estado, asiento)
   const autores = autoresDe(estado, asiento)
   const secreto = bolsa[tablero.terminadas.length]
+  const leido = regla.validar(texto, estado, { tablero, secreto })
+  if (!leido.ok) return leido
+  const { palabra } = leido
+
   const intento = regla.intento(palabra, secreto)
   const intentos = [...tablero.intentos, intento]
-  const acerto = palabra === secreto
+  const acerto = palabra === (regla.meta ? regla.meta(secreto) : secreto)
   const fin = acerto || (regla.maxIntentos !== null && intentos.length >= regla.maxIntentos)
 
   let nuevo: TableroDe<I> = { ...tablero, intentos }
@@ -441,6 +459,7 @@ export function intentarEn<I extends IntentoBase>(
       intentos,
       en: ahora - estado.inicio,
       ...(autor !== undefined ? { autor } : {}),
+      ...(regla.puntos ? { puntos: regla.puntos(intentos, secreto) } : {}),
     }
     const terminadas = [...tablero.terminadas, terminada]
     nuevo = {
@@ -486,6 +505,8 @@ export type Puesto = {
   readonly fallos: number
   readonly intentos: number
   readonly retirado: boolean
+  /** The score of the secrets ended, added up; 0 in a race without one. */
+  readonly puntos: number
 }
 
 /**
@@ -496,6 +517,7 @@ export type Puesto = {
 export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
   const modo = modoDe(estado)
   const porIntentos = estado.orden === 'intentos'
+  const porPuntos = estado.orden === 'puntos'
   // In «cada uno pone uno» leaving loses: whoever left is behind everyone
   // who stayed (the duel's rule, for any number).
   const retiroPierde = estado.puestas !== undefined
@@ -508,6 +530,7 @@ export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
     intentos: intentosTotales(t),
     terminadas: t.terminadas.length,
     retirado: t.retirado,
+    puntos: t.terminadas.reduce((suma, p) => suma + (p.puntos ?? 0), 0),
   }))
   filas.sort((a, b) => {
     if (retiroPierde && a.retirado !== b.retirado) return a.retirado ? 1 : -1
@@ -520,6 +543,7 @@ export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
     }
     if (a.termino !== b.termino) return a.termino ? -1 : 1
     if (a.termino && porIntentos) return a.intentos - b.intentos || a.tiempo! - b.tiempo!
+    if (a.termino && porPuntos) return a.puntos - b.puntos || a.tiempo! - b.tiempo!
     if (a.termino) return a.tiempo! - b.tiempo! || a.intentos - b.intentos
     return b.acertadas - a.acertadas || b.terminadas - a.terminadas || a.intentos - b.intentos
   })
@@ -532,5 +556,6 @@ export function clasificacion(estado: EstadoCarrera<IntentoBase>): Puesto[] {
     fallos: fila.fallos,
     intentos: fila.intentos,
     retirado: fila.retirado,
+    puntos: fila.puntos,
   }))
 }

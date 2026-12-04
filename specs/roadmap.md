@@ -4511,7 +4511,7 @@ medium, 7+ hard; (3) **the score**: steps over par, as in golf; (4) **the
 answer at the end**: one shortest path is shown beside each player's own,
 preferring common words when several are equally short, so it reads well.*
 
-### Phase 124 — Las reglas y el camino más corto
+### Phase 124 — Las reglas y el camino más corto ✅
 The game's pure engine and its rules file (`specs/camino-rules.md`),
 drafted from Carroll's and corrected by the owner:
 
@@ -4532,6 +4532,20 @@ drafted from Carroll's and corrected by the owner:
 the par asked for; the shortest path found is never longer than any path a
 test walks by hand; every step rule (one letter, in place, real word, not
 repeated) has its test.
+
+**Done.** `specs/camino-rules.md`; `lib/engine/camino/` — the graph
+(`grafo.ts`: neighbours by a blanked letter, breadth-first distances, the
+shortest path with ties to common words), the rules and the dealer
+(`partida.ts`, a ladder stored as `INICIO>META>PAR`), the view (`vista.ts`).
+It stands on the shared race, which gained three things: `validar` is
+given the board and secret, a `meta` (the try that ends a secret), and a
+`puntos` score with an `orden: 'puntos'` ranking. **Changed on the way:**
+the first shortest paths ran through words nobody knows («deñar»,
+«aupes»), so **par walks only known words** — common, plurals in vowel+S,
+infinitives, a common word's other gender (4 302 of 10 836) — while any
+real word is still a step: a rare shortcut ends under par. **Five letters
+only for now**: four needs its list built from `an-array-of-spanish-words`,
+a download the owner has to allow.
 
 ### Phase 125 — Un camino, solo
 The screen, played alone: the start at the top, the goal at the bottom,

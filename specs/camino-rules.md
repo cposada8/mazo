@@ -1,0 +1,92 @@
+# Camino de palabras — rules
+
+The fifth game on Mazo: going from one word to another, one letter at a
+time. «Camino» wherever the full name does not fit. This is the authority
+on how Mazo plays it.
+
+Written 2026-12-04 from the owner's brief — «de casa a cota: casa, cosa,
+cota», players walking paths towards the word on the screen, going back out
+of dead ends, every step checked against a list of words, and a
+shortest-path search somewhere in it. The game is Lewis Carroll's
+**Doublets** (1877), better known as the **word ladder**; its rules are
+Carroll's, and the rest is written down for the owner to correct. Rules
+marked **(Mazo's call)** are not the game's but ours.
+
+## The game in one paragraph
+
+A **ladder** is a start word and a goal word of the same length. You walk
+from the start to the goal changing **one letter at a time, in place**,
+and every word you step on must be a real word. Took a wrong turn? Go back
+to any word on your path and try another way. The fewer steps, the better:
+each ladder has a **par**, the fewest steps it can be done in, and you are
+scored like golf — steps over par.
+
+## The words
+
+- **Five letters** to start (Mazo's call). Four is planned: it needs a
+  word list of its own. Six and more are long and patchy — two common
+  words are often not joined at all — and are left out.
+- **Start and goal** are always common words: Palabras' answers of that
+  length.
+- **A step** may be any real word: Palabras' accepted words of that
+  length, plurals and conjugations included. Tildes are dropped as in
+  Palabras; Ñ is its own letter.
+
+## A step
+
+- It changes **exactly one letter, in its place**. No adding, removing or
+  reordering letters: PERRO → CERRO is a step; PERRO → ROMPE is not.
+- It must be a real word. Anything else is refused at no cost, saying why:
+  not the right length, not a word, more than one letter changed.
+
+## Going back
+
+- Typing — or tapping — **a word already on your path** takes you back to
+  it; the words after it are dropped. Going back to the start word is
+  allowed. Typing the word you are on is refused.
+- **Only the path you finish with counts** (Mazo's call, the owner agreed
+  2026-12-04). Dead ends cost time, never steps.
+
+## Par, and the score
+
+- **Par** is the number of steps of the shortest path from start to goal,
+  found by breadth-first search **through known words only** (Mazo's
+  call): the common words, plurals (ending in a vowel and S), infinitives
+  (-AR, -ER, -IR), and the other gender of a common word. Measured on
+  Mazo's lists, a shortest path through every real word often needs words
+  nobody knows («deñar», «aupes»); par must be a path a person could find.
+- **A ladder's score** is your steps minus par: 0 is par, +2 is two over.
+  A player who finds a shortcut through a rare word finishes **under
+  par** — a negative score, and a good one.
+- **Difficulty is par** (Mazo's call): fácil 3–4 steps, media 5–6, difícil
+  7–9. Only pairs with a path at that par are dealt — never a dead pair.
+
+## The race
+
+Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
+
+- **Caminos límite**: everyone gets the same n ladders, in the same order,
+  each at their own pace. The 3-2-1 opens the first for everybody.
+- **Tiempo límite**: the most ladders in x minutes.
+- **The ranking**: those who finished, by **score in all** (steps over par,
+  every ladder added up), then by time. In Tiempo límite: the most ladders,
+  then who got there first.
+- Joining late, leaving, the host closing the race and the wait after the
+  first finish work as in Palabras.
+- **Nothing is missed**: a ladder is walked until its goal. There is no
+  limit of steps and no penalty.
+
+## What each player sees
+
+- Your own ladder: the start, the goal, par, and your path between them.
+- Of a rival, mid-race: which ladder they are on and **how many steps
+  their path has** — never their words, which would give the way away.
+- Once a ladder is ended: every path on it you are allowed to see, and
+  **one shortest path** (the par path), preferring common words when
+  several tie, so it reads well.
+
+## Later
+
+A hint — the next word of a shortest path from where you are, at a cost of
+steps; a daily ladder; statistics; four letters; a view of the graph itself
+(«Ver el grafo»).

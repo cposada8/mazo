@@ -11,6 +11,7 @@ import {
   type EstadoCarrera,
   type IntentoBase,
   type Modo,
+  type Orden,
   type Puesto,
   type TableroDe,
   type Terminada,
@@ -89,8 +90,8 @@ export type VistaCarrera<I extends IntentoBase, M> = {
   readonly cerrada: boolean
   /** The standings — final once `cerrada`, provisional before. */
   readonly clasificacion: readonly Puesto[]
-  /** How finishers are ranked: by time, or by fewer tries (Punto y Fama's sets). */
-  readonly orden: 'tiempo' | 'intentos'
+  /** How finishers are ranked: by time, by fewer tries (Punto y Fama's sets), or by score (Camino). */
+  readonly orden: 'tiempo' | Orden
   /**
    * «Cada uno pone uno» (Phase 112); null in a race with one list. Who has
    * set theirs — a yes or no, never the secret — and your own, which is
