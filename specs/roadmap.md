@@ -4611,6 +4611,18 @@ media, odd words at difícil. The «other gender» rule for known words now
 needs -O against -A (it had let MISS in beside MISA). In the browser: the
 lobby's «Letras», and MORA → MORO → MOZO → GOZO at par.
 
+### Phase 128 — El teclado no se mueve ✅
+*The owner, 2026-12-04, with a screenshot: a long path pushed Camino's
+keyboard off the bottom of the phone.* The board is exactly the screen
+under the site's bar, as Punto y Fama's has been since Phase 111: the path
+scrolls inside it, and the keyboard, the goal and the header never move.
+
+**Done.** `ALTO_DE_TABLERO` moved to the shared race widgets
+(`components/carrera/comun.tsx`) and Camino's board uses it; the fixed
+parts don't shrink. In the browser at 390×780: twelve steps on a difícil
+ladder, the page exactly the screen's height, the latest step and the row
+to write in in view above the keyboard.
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:

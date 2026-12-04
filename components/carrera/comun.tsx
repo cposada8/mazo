@@ -25,6 +25,13 @@ export type Sustantivo = {
 export const PALABRA: Sustantivo = { uno: 'palabra', varios: 'palabras', articulo: 'la' }
 export const NUMERO: Sustantivo = { uno: 'número', varios: 'números', articulo: 'lo' }
 
+/**
+ * A board is exactly the screen under the site's bar (42px), never taller:
+ * what grows scrolls inside it, so the keyboard stays in view however many
+ * guesses or steps there are (Phase 111; Camino de palabras, Phase 128).
+ */
+export const ALTO_DE_TABLERO = 'h-[calc(100dvh-42px)] min-h-0'
+
 export function formatoDeTiempo(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000))
   const h = Math.floor(s / 3600)

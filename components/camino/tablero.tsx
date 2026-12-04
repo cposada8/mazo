@@ -13,7 +13,7 @@
 
 import { CircleHelp, CornerUpLeft, Delete, LogOut, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
+import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, VistaCamino } from '@/lib/engine/camino'
 import { cn } from '@/lib/utils'
 
@@ -196,8 +196,9 @@ export function TableroCamino({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-3 px-4 pt-1 pb-3">
-      <header className="flex items-center justify-between gap-3">
+    // Exactly the screen: the path scrolls, the keyboard never moves (Phase 128).
+    <main className={cn('mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pt-1 pb-3', ALTO_DE_TABLERO)}>
+      <header className="flex shrink-0 items-center justify-between gap-3">
         <span className="-ml-1 flex items-center gap-1">
           <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="text-muted-foreground hover:text-foreground p-1">
             <LogOut className="size-4" aria-hidden />
@@ -338,7 +339,7 @@ function Escalera({
   }, [camino.length])
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
-      <p className="text-muted-foreground text-xs">
+      <p className="text-muted-foreground shrink-0 text-xs">
         De <span className="text-foreground font-mono font-semibold">{inicio}</span> a{' '}
         <span className="text-foreground font-mono font-semibold">{meta}</span> · par {par} ·{' '}
         <span className="text-foreground tabular-nums">{pasos}</span> {pasos === 1 ? 'paso' : 'pasos'}
@@ -381,7 +382,7 @@ function Escalera({
       </div>
       </div>
 
-      <div className="flex w-full flex-col items-center gap-1 border-t pt-2">
+      <div className="flex w-full shrink-0 flex-col items-center gap-1 border-t pt-2">
         <span className="text-muted-foreground text-[10px] tracking-widest uppercase">Meta</span>
         <Fichas palabra={meta} tam="sm" />
       </div>
@@ -408,7 +409,7 @@ function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: Read
   if (vista.rivales.length === 0) return null
   const conTiempo = vista.modo === 'tiempo'
   return (
-    <ul className="flex gap-2 overflow-x-auto pb-1">
+    <ul className="flex shrink-0 gap-2 overflow-x-auto pb-1">
       {vista.rivales.map((rival) => {
         const llego = conTiempo ? rival.termino : rival.tiempo !== null
         return (
@@ -433,7 +434,7 @@ function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: Read
 function Teclado({ activo, onTecla }: { activo: boolean; onTecla: (valor: string) => void }) {
   const base = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
   return (
-    <div className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div className={cn('flex shrink-0 flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
       {FILAS_DE_TECLADO.map((fila, n) => (
         <div key={fila} className="flex gap-1">
           {n === 2 && (
