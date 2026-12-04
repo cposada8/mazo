@@ -379,9 +379,9 @@ solver. `roadmap.md` has the phases:
 
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
 Phase 123 (palabras de interés) and Milestone 11, Camino de palabras
-(124–127), are on dev. **Before releasing them**, `mazo` takes
-`prisma/sql/123-palabras-de-interes.sql` and `125-dificultad.sql` (both
-already on `mazo-dev`).
+(124–128), **released as v2.8.0 on 2026-12-04**, with
+`prisma/sql/123-palabras-de-interes.sql` and `125-dificultad.sql` applied
+to `mazo` first.
 
 Phases 121–122 (Punto y Fama's statistics) **released as v2.7.0 on
 2026-11-27**, `prisma/sql/121-numeros-jugados.sql` applied to `mazo` first.
