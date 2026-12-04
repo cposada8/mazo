@@ -36,8 +36,9 @@ export function grafoDe(largo: number): Grafo {
         comunes.has(p) ||
         /[AEIOU]S$/.test(p) ||
         /(AR|ER|IR)$/.test(p) ||
-        comunes.has(`${p.slice(0, -1)}O`) ||
-        comunes.has(`${p.slice(0, -1)}A`),
+        // The other gender of a common word: GATA beside GATO, never MISS beside MISA.
+        (p.endsWith('A') && comunes.has(`${p.slice(0, -1)}O`)) ||
+        (p.endsWith('O') && comunes.has(`${p.slice(0, -1)}A`)),
     ),
   )
   // A word with one letter blanked is the key its neighbours share.

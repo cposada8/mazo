@@ -84,6 +84,33 @@ describe('the dealer', () => {
     }
   })
 
+  it('deals at four and six letters too (Phase 127)', () => {
+    for (const largo of [4, 6]) {
+      const g = grafoDe(largo)
+      for (const dificultad of DIFICULTADES) {
+        const [min, max] = PAR_DE[dificultad]
+        const escaleras = repartirEscaleras({ seed: 'largo', cuantas: 4, dificultad, largo })
+        expect(escaleras).toHaveLength(4)
+        for (const e of escaleras) {
+          expect([...e.inicio]).toHaveLength(largo)
+          expect(e.par).toBeGreaterThanOrEqual(min)
+          expect(e.par).toBeLessThanOrEqual(max)
+          expect(caminoMasCorto(g, e.inicio, e.meta, true)!.length - 1).toBe(e.par)
+        }
+      }
+    }
+  })
+
+  it('walks the owner’s example: CASA, COSA, COTA', () => {
+    expect(caminoMasCorto(grafoDe(4), 'CASA', 'COTA', true)).toEqual(['CASA', 'COSA', 'COTA'])
+  })
+
+  it('knows a common word’s other gender, not any word one letter off', () => {
+    const g = grafoDe(4)
+    expect(g.conocidas.has('GATA')).toBe(true)
+    expect(g.conocidas.has('MISS')).toBe(false)
+  })
+
   it('deals the same from the same seed', () => {
     const una = repartirEscaleras({ seed: 's', cuantas: 3, dificultad: 'media', largo: 5 })
     expect(repartirEscaleras({ seed: 's', cuantas: 3, dificultad: 'media', largo: 5 })).toEqual(una)
@@ -163,7 +190,8 @@ describe('the rules', () => {
     for (const palabra of largo.slice(1)) estado = paso(estado, 1, palabra, T).estado
     for (const palabra of camino.slice(1)) estado = paso(estado, 0, palabra, T + 5000).estado
     const puestos = clasificacion(estado)
-    const extra = largo.length - camino.length
+    // A detour that passes the start again is walked back: the game's own rule says what it costs.
+    const extra = caminoDe(estado.bolsa[0], largo.slice(1).map((palabra) => ({ palabra }))).length - camino.length
     expect(puestos.map((p) => [p.asiento, p.puntos])).toEqual(
       extra > 0 ? [[0, 0], [1, extra]] : [[1, 0], [0, 0]],
     )

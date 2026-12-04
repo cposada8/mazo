@@ -5,10 +5,12 @@
  */
 
 /**
- * Letters per word. Five to start: with every real word as a step, 98 % of
- * them hold together (measured 2026-12-04). Four needs a list of its own.
+ * Letters per word, the host's choice (the owner, 2026-12-04). Five holds
+ * together best (98 % of its words in one piece); four is Carroll's own
+ * length — CASA, COSA, COTA — with a list of its own since Phase 127; six
+ * deals well at fácil and media and reaches odd words at difícil.
  */
-export const LARGOS_CAMINO = [5] as const
+export const LARGOS_CAMINO = [4, 5, 6] as const
 export type LargoCamino = (typeof LARGOS_CAMINO)[number]
 export const LARGO_CAMINO_POR_DEFECTO: LargoCamino = 5
 export function esLargoCamino(valor: unknown): valor is LargoCamino {

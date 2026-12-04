@@ -4543,9 +4543,8 @@ given the board and secret, a `meta` (the try that ends a secret), and a
 the first shortest paths ran through words nobody knows («deñar»,
 «aupes»), so **par walks only known words** — common, plurals in vowel+S,
 infinitives, a common word's other gender (4 302 of 10 836) — while any
-real word is still a step: a rare shortcut ends under par. **Five letters
-only for now**: four needs its list built from `an-array-of-spanish-words`,
-a download the owner has to allow.
+real word is still a step: a rare shortcut ends under par. Five letters
+only at first; four and six came with Phase 127.
 
 ### Phase 125 — Un camino, solo ✅
 The screen, played alone: the start at the top, the goal at the bottom,
@@ -4595,6 +4594,22 @@ API on three easy ladders — the host's reads held no word of the guest's
 and no later ladder; RAMOS from RAMAL (two letters) refused; both at par,
 the host first on time. Tested on the server: lobby settings (six letters
 and the sets ignored), a race walked, the view, a leave closing it.
+
+### Phase 127 — Cuatro letras, y escoger el largo ✅
+*The owner, 2026-12-04: «sería ideal si escojo la longitud de las
+palabras».* The lobby's «Letras»: **4, 5 or 6**. Four is Carroll's length
+and the owner's example — CASA, COSA, COTA is dealt and walked exactly so.
+
+**Done.** `an-array-of-spanish-words` 2.0.0 downloaded with the owner's
+leave; the same process that built the five-letter list rebuilds it word
+for word, and gives 2 927 four-letter words (`aceptadas-4.ts`). The common
+four-letter words — 391, where ladders start and end — written by hand as
+the five-letter answers were, and checked against them
+(`respuestas-4.ts`); both in the shared dictionary, which Palabras does
+not offer at four. Six letters uses Palabras' lists: fine at fácil and
+media, odd words at difícil. The «other gender» rule for known words now
+needs -O against -A (it had let MISS in beside MISA). In the browser: the
+lobby's «Letras», and MORA → MORO → MOZO → GOZO at par.
 
 ## After
 

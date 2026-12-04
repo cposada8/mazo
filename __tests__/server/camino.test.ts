@@ -28,10 +28,10 @@ beforeAll(async () => {
 describe('a race of ladders', () => {
   it('is set up in the lobby, dealt, walked, and ranked by score; a rival sees no word', async () => {
     const { codigo } = await partidas.crearPartida({ secreto: 'ana', alias: 'Ana', juego: 'camino', config: CONFIG_POR_DEFECTO })
-    await partidas.actualizarAjustes({ codigo, secreto: 'ana', palabras: 2, dificultad: 'facil', largo: 6 })
+    await partidas.actualizarAjustes({ codigo, secreto: 'ana', palabras: 2, dificultad: 'facil', largo: 7 })
     await partidas.actualizarAjustes({ codigo, secreto: 'ana', modo: 'puestas' })
     const lobby = await prisma.partida.findUnique({ where: { codigo } })
-    // Six letters and the sets are not on offer: ignored.
+    // Seven letters and the sets are not on offer: ignored.
     expect(lobby).toMatchObject({ palabras: 2, dificultad: 'facil', largo: 5, modo: 'palabras' })
 
     await partidas.unirse({ codigo, secreto: 'leo', alias: 'Leo' })

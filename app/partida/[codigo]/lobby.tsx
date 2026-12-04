@@ -32,6 +32,7 @@ import { ASIENTOS, type Juego, NOMBRE_CORTO_DE_JUEGO, esDeAdivinar, tieneBots } 
 import {
   DIFICULTADES,
   type Dificultad,
+  LARGOS_CAMINO,
   MAX_CAMINOS,
   MIN_CAMINOS,
   NOMBRE_DE_DIFICULTAD,
@@ -455,6 +456,7 @@ export function Lobby({
             partida={partida}
             onModo={(modo) => ajustar({ modo })}
             onCaminos={(palabras) => ajustar({ palabras })}
+            onLargo={(largo) => ajustar({ largo })}
             onDificultad={(dificultad) => ajustar({ dificultad })}
             onMinutos={(minutos) => ajustar({ minutos })}
             onEspera={(espera) => ajustar({ espera })}
@@ -991,6 +993,7 @@ function AjustesCamino({
   partida,
   onModo,
   onCaminos,
+  onLargo,
   onDificultad,
   onMinutos,
   onEspera,
@@ -998,6 +1001,7 @@ function AjustesCamino({
   partida: NonNullable<VistaDeLobby['partida']>
   onModo: (modo: 'palabras' | 'tiempo') => void
   onCaminos: (caminos: number) => void
+  onLargo: (largo: number) => void
   onDificultad: (dificultad: Dificultad) => void
   onMinutos: (minutos: number) => void
   onEspera: (minutos: number) => void
@@ -1020,6 +1024,20 @@ function AjustesCamino({
         valor={modo}
         etiqueta={(m) => (m === 'palabras' ? 'Caminos' : 'Tiempo')}
         onCambiar={onModo}
+      />
+      <Escogencia
+        titulo="Letras"
+        detalle={
+          partida.largo === 4
+            ? 'Como el ejemplo de Carroll: CASA, COSA, COTA.'
+            : partida.largo === 6
+              ? 'Caminos más largos, con palabras más raras en Difícil.'
+              : 'Las que más se conectan entre sí.'
+        }
+        opciones={LARGOS_CAMINO}
+        valor={(LARGOS_CAMINO as readonly number[]).includes(partida.largo) ? (partida.largo as (typeof LARGOS_CAMINO)[number]) : 5}
+        etiqueta={(n) => String(n)}
+        onCambiar={onLargo}
       />
       <Escogencia
         titulo="Dificultad"

@@ -23,9 +23,10 @@ scored like golf — steps over par.
 
 ## The words
 
-- **Five letters** to start (Mazo's call). Four is planned: it needs a
-  word list of its own. Six and more are long and patchy — two common
-  words are often not joined at all — and are left out.
+- **4, 5 or 6 letters**, the host's choice (the owner, 2026-12-04). Four
+  is Carroll's own length, with a list of its own; five holds together
+  best; six makes longer ladders and, at difícil, odd words. Seven and
+  more are too patchy and are left out.
 - **Start and goal** are always common words: Palabras' answers of that
   length.
 - **A step** may be any real word: Palabras' accepted words of that
@@ -52,7 +53,8 @@ scored like golf — steps over par.
 - **Par** is the number of steps of the shortest path from start to goal,
   found by breadth-first search **through known words only** (Mazo's
   call): the common words, plurals (ending in a vowel and S), infinitives
-  (-AR, -ER, -IR), and the other gender of a common word. Measured on
+  (-AR, -ER, -IR), and the other gender of a common word (GATA beside
+  GATO). Measured on
   Mazo's lists, a shortest path through every real word often needs words
   nobody knows («deñar», «aupes»); par must be a path a person could find.
 - **A ladder's score** is your steps minus par: 0 is par, +2 is two over.
@@ -88,5 +90,5 @@ Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
 ## Later
 
 A hint — the next word of a shortest path from where you are, at a cost of
-steps; a daily ladder; statistics; four letters; a view of the graph itself
+steps; a daily ladder; statistics; a view of the graph itself
 («Ver el grafo»).
