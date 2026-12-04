@@ -17,7 +17,7 @@ export type BotDeJuego = {
 }
 
 export function botsDeJuego(juego: Juego): readonly BotDeJuego[] {
-  if (juego === 'palabras' || juego === 'puntoyfama') return []
+  if (juego === 'palabras' || juego === 'puntoyfama' || juego === 'camino') return []
   return juego === 'mentiroso' ? BOTS_MENTIROSO : BOTS
 }
 

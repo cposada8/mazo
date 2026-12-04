@@ -48,6 +48,16 @@ import {
   sonDigitos,
 } from '@/lib/engine/puntoyfama'
 import { retirarDeCarreraPF, retirarDeDuelo } from './puntoyfama'
+import { empezarCamino } from '@/lib/engine/camino'
+import {
+  CAMINOS_POR_DEFECTO,
+  DIFICULTAD_POR_DEFECTO,
+  LARGO_CAMINO_POR_DEFECTO,
+  esDificultad,
+  esLargoCamino,
+  esNumeroDeCaminos,
+} from '@/lib/engine/camino/opciones'
+import { retirarDeCamino } from './camino'
 import { codigoAlAzar, limpiarCodigo } from '@/lib/codigo'
 import type {
   ErrorDeLobby,
@@ -86,6 +96,7 @@ type FilaPartida = {
   castigo: number
   espera: number
   encadenadas: boolean
+  dificultad: string
   verDescarte: boolean
   verHistorial: boolean
   asientos: {
@@ -124,6 +135,7 @@ function publicar(fila: FilaPartida): PartidaGuardada {
     castigo: fila.castigo,
     espera: fila.espera,
     encadenadas: fila.encadenadas,
+    dificultad: fila.dificultad,
     verDescarte: fila.verDescarte,
     verHistorial: fila.verHistorial,
     asientos: [...fila.asientos]
@@ -188,6 +200,10 @@ export async function crearPartida(opciones: {
           caras,
           // Punto y Fama keeps its digits in Palabras' «largo» (Phase 101).
           ...(juego === 'puntoyfama' ? { largo: DIGITOS_POR_DEFECTO, palabras: 5 } : {}),
+          // Camino keeps its ladders in «palabras» and its letters in «largo» (Phase 125).
+          ...(juego === 'camino'
+            ? { largo: LARGO_CAMINO_POR_DEFECTO, palabras: CAMINOS_POR_DEFECTO, dificultad: DIFICULTAD_POR_DEFECTO }
+            : {}),
           asientos: {
             create: [
               { indice: 0, alias, secreto, esHost: true, usuario: opciones.usuario ?? null },
@@ -560,6 +576,7 @@ export async function actualizarAjustes(opciones: {
   encadenadas?: boolean
   verDescarte?: boolean
   verHistorial?: boolean
+  dificultad?: string
 }): Promise<ResultadoDeLobby> {
   const acceso = await comoHost(opciones.codigo, opciones.secreto)
   if (!acceso.ok) return acceso
@@ -567,13 +584,26 @@ export async function actualizarAjustes(opciones: {
   // «palabras» counts numbers (1–50), «largo» counts digits (3–6), and
   // «modo» may also be the duel.
   const pf = acceso.fila.juego === 'puntoyfama'
-  const cuantos = pf ? esNumeroDeNumeros(opciones.palabras) : esNumeroDePalabras(opciones.palabras)
+  // Camino (Phase 125): «palabras» counts ladders (1–20), «largo» letters
+  // (five for now), and it races by ladders or by time — never the sets.
+  const camino = acceso.fila.juego === 'camino'
+  const cuantos = camino
+    ? esNumeroDeCaminos(opciones.palabras)
+    : pf
+      ? esNumeroDeNumeros(opciones.palabras)
+      : esNumeroDePalabras(opciones.palabras)
   const largo =
     opciones.largo !== undefined &&
-    (pf ? sonDigitos(opciones.largo) : (LARGOS as readonly number[]).includes(opciones.largo))
-  const modo = pf
-    ? opciones.modo !== undefined && modoPFValido(opciones.modo) === opciones.modo
-    : opciones.modo === 'palabras' || opciones.modo === 'tiempo' || opciones.modo === 'puestas'
+    (camino
+      ? esLargoCamino(opciones.largo)
+      : pf
+        ? sonDigitos(opciones.largo)
+        : (LARGOS as readonly number[]).includes(opciones.largo))
+  const modo = camino
+    ? opciones.modo === 'palabras' || opciones.modo === 'tiempo'
+    : pf
+      ? opciones.modo !== undefined && modoPFValido(opciones.modo) === opciones.modo
+      : opciones.modo === 'palabras' || opciones.modo === 'tiempo' || opciones.modo === 'puestas'
 
   await prisma.partida.update({
     where: { id: acceso.fila.id },
@@ -602,6 +632,7 @@ export async function actualizarAjustes(opciones: {
       ...(esMinutosDeCastigo(opciones.castigo) ? { castigo: opciones.castigo } : {}),
       ...(esMinutosDeEspera(opciones.espera) ? { espera: opciones.espera } : {}),
       ...(typeof opciones.encadenadas === 'boolean' ? { encadenadas: opciones.encadenadas } : {}),
+      ...(camino && esDificultad(opciones.dificultad) ? { dificultad: opciones.dificultad } : {}),
       ...(opciones.verDescarte !== undefined
         ? { verDescarte: opciones.verDescarte }
         : {}),
@@ -715,6 +746,18 @@ export async function empezar(opciones: {
         digitos: fila.largo,
         asientos: [personas[0], personas[1]],
       })
+    : juego === 'camino'
+      ? empezarCamino({
+          seed: opciones.seed,
+          caminos: fila.palabras,
+          dificultad: esDificultad(fila.dificultad) ? fila.dificultad : DIFICULTAD_POR_DEFECTO,
+          largo: esLargoCamino(fila.largo) ? fila.largo : LARGO_CAMINO_POR_DEFECTO,
+          asientos: personas,
+          ahora: Date.now(),
+          modo: modoValido(fila.modo),
+          minutos: fila.minutos,
+          espera: fila.espera,
+        })
     : juego === 'puntoyfama'
       ? empezarPuntoYFama({
           seed: opciones.seed,
@@ -811,6 +854,10 @@ export async function abandonar(opciones: {
   // they finished; nobody waits for them (`palabras-rules.md`, «Joining»).
   if (juegoDe(fila.juego) === 'puntoyfama' && fila.modo === 'duelo') {
     await retirarDeDuelo(fila.id, propio.indice)
+    return { ok: true, enLobby: false }
+  }
+  if (juegoDe(fila.juego) === 'camino') {
+    await retirarDeCamino(fila.id, propio.indice)
     return { ok: true, enLobby: false }
   }
   if (juegoDe(fila.juego) === 'puntoyfama') {

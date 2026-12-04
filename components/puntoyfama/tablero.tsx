@@ -43,13 +43,11 @@ import {
   useApuntes,
   useNotaAbierta,
 } from './apuntes'
+import { ALTO_DE_TABLERO } from '@/components/carrera/comun'
 
-/**
- * A board is exactly the screen under the site's bar (42px), never taller:
- * the guesses scroll inside it, so the pad stays in view however many
- * there are (Phase 111).
- */
-export const ALTO_DE_TABLERO = 'h-[calc(100dvh-42px)] min-h-0'
+// The board's height lives with the shared race widgets since Camino de
+// palabras needs it too; re-exported for the duel.
+export { ALTO_DE_TABLERO }
 
 /** Each mark of an answer coming in. */
 const MS_POR_MARCA = 140

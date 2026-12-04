@@ -24,6 +24,9 @@ import { TableroPalabras } from '@/components/palabras/tablero'
 import { TableroPuntoYFama } from '@/components/puntoyfama/tablero'
 import { TableroDuelo } from '@/components/puntoyfama/duelo'
 import { ComoSeJuegaPuntoYFama } from '@/components/puntoyfama/reglas'
+import { TableroCamino } from '@/components/camino/tablero'
+import { ComoSeJuegaCamino } from '@/components/camino/reglas'
+import type { VistaCamino } from '@/lib/engine/camino'
 import type { VistaPuntoYFama } from '@/lib/engine/puntoyfama'
 import { abandonarPartida, type VistaDeLobby } from '@/lib/lobby'
 import { Lobby } from './lobby'
@@ -113,6 +116,11 @@ export function PartidaCliente({
 
   if (partida.juego === 'palabras') {
     return <CarreraDelServidor codigo={codigo} onSalir={() => void salir(false, true)} />
+  }
+
+  // Camino de palabras (Phase 125): the shared race, refereed by the server.
+  if (partida.juego === 'camino') {
+    return <MesaCamino codigo={codigo} onSalir={() => void salir(false, true)} />
   }
 
   // A Mentiroso partida never reaches Carioca's tables (Phase 78): alone with
@@ -367,6 +375,52 @@ function MesaPuntoYFama({ codigo, onSalir }: { codigo: string; onSalir: () => vo
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
       reglas={<ComoSeJuegaPuntoYFama />}
       apuntes={codigo}
+    />
+  )
+}
+
+/** Camino de palabras, refereed by the server (Phase 125). */
+function MesaCamino({ codigo, onSalir }: { codigo: string; onSalir: () => void }) {
+  const { identidad } = useIdentidad()
+  const remota = useCarreraRemota<VistaCamino>({
+    codigo,
+    secreto: identidad?.secreto ?? '',
+    juego: 'camino',
+    campo: 'palabra',
+  })
+  const router = useRouter()
+  const nombres = useMemo(
+    () => new Map((remota.mesa?.asientos ?? []).map((a) => [a.indice, a.alias] as const)),
+    [remota.mesa?.asientos],
+  )
+  if (!remota.mesa) {
+    return (
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+        <p className="text-muted-foreground text-sm">
+          {remota.perdida ? 'Ya no tienes lugar en esta carrera.' : 'Abriendo el camino…'}
+        </p>
+        {remota.perdida && (
+          <button type="button" onClick={() => router.push('/')} className="border-input hover:bg-accent rounded-md border px-4 py-2 text-sm">
+            Volver al inicio
+          </button>
+        )}
+      </main>
+    )
+  }
+  const { mesa } = remota
+  const yo = mesa.asientos.find((a) => a.indice === mesa.vista.propio?.asiento)
+  return (
+    <TableroCamino
+      vista={mesa.vista}
+      nombres={nombres}
+      soyHost={Boolean(yo?.esHost)}
+      enviando={remota.enviando}
+      error={remota.error}
+      ahora={remota.ahora}
+      onEnviar={remota.enviar}
+      onCerrar={remota.cerrar}
+      onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
+      reglas={<ComoSeJuegaCamino />}
     />
   )
 }

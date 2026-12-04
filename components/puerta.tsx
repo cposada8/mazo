@@ -127,8 +127,8 @@ export function Puerta() {
       </div>
       <p className="text-muted-foreground -mt-2 text-xs">
         Empiezas de host. En las cartas hay tres bots en la mesa: quítalos, o
-        invita gente con el código. Palabras y Punto y Fama se juegan entre personas;
-        Punto y Fama también contra el bot, desde su mesa.
+        invita gente con el código. Palabras, Punto y Fama y Camino se juegan entre
+        personas, o solo; Punto y Fama también contra el bot, desde su mesa.
       </p>
 
       <form onSubmit={unirse} className="flex gap-2">

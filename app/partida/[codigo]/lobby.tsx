@@ -28,7 +28,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useIdentidad } from '@/components/identidad'
 import { BOTS, NOMBRE_DE_NIVEL, type Nivel, botPorId } from '@/lib/bots'
 import { botDeJuego, botPorDefecto, botsDeJuego } from '@/lib/bots-de-juego'
-import { ASIENTOS, type Juego, NOMBRE_DE_JUEGO, esDeAdivinar, tieneBots } from '@/lib/juegos'
+import { ASIENTOS, type Juego, NOMBRE_CORTO_DE_JUEGO, esDeAdivinar, tieneBots } from '@/lib/juegos'
+import {
+  DIFICULTADES,
+  type Dificultad,
+  LARGOS_CAMINO,
+  MAX_CAMINOS,
+  MIN_CAMINOS,
+  NOMBRE_DE_DIFICULTAD,
+  OPCIONES_DE_CAMINOS,
+  PAR_DE,
+} from '@/lib/engine/camino/opciones'
 import {
   DIGITOS,
   JUGADORES_DE_DUELO,
@@ -284,7 +294,7 @@ export function Lobby({
           Salir de la partida
         </button>
         <h1 className="text-3xl font-semibold tracking-tight">
-          La mesa <span className="text-muted-foreground">· {NOMBRE_DE_JUEGO[juego]}</span>
+          La mesa <span className="text-muted-foreground">· {NOMBRE_CORTO_DE_JUEGO[juego]}</span>
         </h1>
         {juego === 'puntoyfama' && (
           <span className="flex gap-4">
@@ -301,6 +311,14 @@ export function Lobby({
               Tus estadísticas
             </Link>
           </span>
+        )}
+        {juego === 'camino' && (
+          <Link
+            href="/como-se-juega/camino"
+            className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-2"
+          >
+            Cómo se juega Camino de palabras
+          </Link>
         )}
         {juego === 'palabras' && (
           <span className="flex gap-4">
@@ -432,7 +450,30 @@ export function Lobby({
         </button>
       )}
 
-      {juego === 'puntoyfama' ? (
+      {juego === 'camino' ? (
+        soyHost ? (
+          <AjustesCamino
+            partida={partida}
+            onModo={(modo) => ajustar({ modo })}
+            onCaminos={(palabras) => ajustar({ palabras })}
+            onLargo={(largo) => ajustar({ largo })}
+            onDificultad={(dificultad) => ajustar({ dificultad })}
+            onMinutos={(minutos) => ajustar({ minutos })}
+            onEspera={(espera) => ajustar({ espera })}
+          />
+        ) : (
+          <section className="text-muted-foreground flex flex-col gap-1 text-sm">
+            <h2 className="text-xs font-medium tracking-widest uppercase">Lo que escogió el host</h2>
+            <p>
+              {partida.modo === 'tiempo'
+                ? `Tiempo límite: ${partida.minutos} min`
+                : `${partida.palabras} ${partida.palabras === 1 ? 'camino' : 'caminos'}`}
+              {' · '}
+              {NOMBRE_DE_DIFICULTAD[partida.dificultad as Dificultad] ?? 'Media'} · palabras de {partida.largo} letras
+            </p>
+          </section>
+        )
+      ) : juego === 'puntoyfama' ? (
         soyHost ? (
           <AjustesPuntoYFama
             partida={partida}
@@ -930,6 +971,110 @@ function AjustesPuntoYFama({
         </>
       )}
       {modo === 'tiempo' && (
+        <NumeroConAtajos
+          titulo="Minutos"
+          atajos={OPCIONES_DE_MINUTOS}
+          valor={partida.minutos}
+          min={MIN_MINUTOS}
+          max={MAX_MINUTOS}
+          unidad="minutos"
+          onCambiar={onMinutos}
+        />
+      )}
+    </section>
+  )
+}
+
+/**
+ * Camino de palabras' settings (Phase 125): ladders or time, how many
+ * ladders or minutes, and the difficulty — which is par.
+ */
+function AjustesCamino({
+  partida,
+  onModo,
+  onCaminos,
+  onLargo,
+  onDificultad,
+  onMinutos,
+  onEspera,
+}: {
+  partida: NonNullable<VistaDeLobby['partida']>
+  onModo: (modo: 'palabras' | 'tiempo') => void
+  onCaminos: (caminos: number) => void
+  onLargo: (largo: number) => void
+  onDificultad: (dificultad: Dificultad) => void
+  onMinutos: (minutos: number) => void
+  onEspera: (minutos: number) => void
+}) {
+  const modo = partida.modo === 'tiempo' ? 'tiempo' : 'palabras'
+  const dificultad = (DIFICULTADES as readonly string[]).includes(partida.dificultad)
+    ? (partida.dificultad as Dificultad)
+    : 'media'
+  const [min, max] = PAR_DE[dificultad]
+  return (
+    <section className="flex flex-col gap-5">
+      <Escogencia
+        titulo="Modalidad"
+        detalle={
+          modo === 'tiempo'
+            ? 'Gana quien completa más caminos antes de que se acabe el tiempo.'
+            : 'Los mismos caminos, en el mismo orden, para todos. Gana quien usa menos pasos sobre el par en total; si empatan, quien llegó antes.'
+        }
+        opciones={['palabras', 'tiempo'] as const}
+        valor={modo}
+        etiqueta={(m) => (m === 'palabras' ? 'Caminos' : 'Tiempo')}
+        onCambiar={onModo}
+      />
+      <Escogencia
+        titulo="Letras"
+        detalle={
+          partida.largo === 4
+            ? 'Como el ejemplo de Carroll: CASA, COSA, COTA.'
+            : partida.largo === 6
+              ? 'Caminos más largos, con palabras más raras en Difícil.'
+              : 'Las que más se conectan entre sí.'
+        }
+        opciones={LARGOS_CAMINO}
+        valor={(LARGOS_CAMINO as readonly number[]).includes(partida.largo) ? (partida.largo as (typeof LARGOS_CAMINO)[number]) : 5}
+        etiqueta={(n) => String(n)}
+        onCambiar={onLargo}
+      />
+      <Escogencia
+        titulo="Dificultad"
+        detalle={`El camino más corto tiene de ${min} a ${max} pasos.`}
+        opciones={DIFICULTADES}
+        valor={dificultad}
+        etiqueta={(d) => NOMBRE_DE_DIFICULTAD[d]}
+        onCambiar={onDificultad}
+      />
+      {modo === 'palabras' ? (
+        <>
+          <NumeroConAtajos
+            titulo="Cuántos caminos"
+            atajos={OPCIONES_DE_CAMINOS}
+            valor={partida.palabras}
+            min={MIN_CAMINOS}
+            max={MAX_CAMINOS}
+            unidad="caminos"
+            onCambiar={onCaminos}
+          />
+          <NumeroConAtajos
+            titulo="Cuánto se espera al resto"
+            detalle={
+              partida.espera
+                ? `La carrera se cierra ${partida.espera} min después de que llegue el primero.`
+                : 'Sin límite: todos pueden seguir llegando después de que alguien gane.'
+            }
+            atajos={OPCIONES_DE_ESPERA}
+            valor={partida.espera}
+            min={0}
+            max={MAX_ESPERA}
+            unidad="minutos de espera"
+            etiqueta={(n) => (n === 0 ? '∞' : `${n}`)}
+            onCambiar={onEspera}
+          />
+        </>
+      ) : (
         <NumeroConAtajos
           titulo="Minutos"
           atajos={OPCIONES_DE_MINUTOS}

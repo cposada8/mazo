@@ -8,9 +8,10 @@
  * owner, 2026-11-27: «no lo quiero protagonista… mejor centrarse en palabras»).
  */
 
-import { ArrowDown, ArrowUp, ChevronLeft } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import { Estrella, useInteres } from '@/components/palabras/interes'
 import { COLA_DE_INTENTOS } from '@/lib/estadisticas'
 import type { Estadisticas, EstadisticasPF, FilaDePalabra } from '@/lib/server/estadisticas'
 import { cn } from '@/lib/utils'
@@ -111,9 +112,12 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
       <Cabecera nombre={nombre} juego="palabras" largo={datos.largo} largos={datos.largos} unidad="letras" />
 
       {datos.palabras === 0 && datos.partidas === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          Todavía no hay nada: desde tu próxima partida de Palabras, con la sesión iniciada, empieza a contar.
-        </p>
+        <>
+          <p className="text-muted-foreground text-sm">
+            Todavía no hay nada: desde tu próxima partida de Palabras, con la sesión iniciada, empieza a contar.
+          </p>
+          <PalabrasDeInteres />
+        </>
       ) : (
         <>
           <section className="grid grid-cols-3 gap-2" aria-label="Tus palabras">
@@ -123,6 +127,7 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
           </section>
 
           <Reparto reparto={datos.reparto} />
+          <PalabrasDeInteres />
           <TablaPorPalabra filas={datos.tabla} />
           {datos.masUsadas.length > 0 && (
             <section className="flex flex-col gap-2">
@@ -131,7 +136,11 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
               </h2>
               <ul className="flex flex-wrap gap-1.5">
                 {datos.masUsadas.map((u) => (
-                  <li key={u.palabra} className="bg-card rounded-md border px-2 py-1 font-mono text-xs tracking-wider">
+                  <li
+                    key={u.palabra}
+                    className="bg-card flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-xs tracking-wider"
+                  >
+                    <Estrella palabra={u.palabra} origen="estadisticas" />
                     {u.palabra} <span className="text-muted-foreground font-sans tabular-nums">×{u.veces}</span>
                   </li>
                 ))}
@@ -263,7 +272,10 @@ function TablaPorPalabra({ filas }: { filas: readonly FilaDePalabra[] }) {
             {ordenadas.map((f) => (
               <tr key={f.palabra} className="border-t">
                 <td className="py-1.5">
-                  <span className="font-mono tracking-wider">{f.palabra}</span>
+                  <span className="flex items-center gap-1.5">
+                    <Estrella palabra={f.palabra} origen="estadisticas" />
+                    <span className="font-mono tracking-wider">{f.palabra}</span>
+                  </span>
                   {f.autores.length > 0 && (
                     <span className="text-muted-foreground block text-[11px]">puesta por {f.autores.join(', ')}</span>
                   )}
@@ -364,6 +376,55 @@ function RepartoPF({ datos }: { datos: EstadisticasPF }) {
         <p className="text-muted-foreground text-xs">
           En negrita, tu promedio: {promedio.toFixed(1)} intentos.
         </p>
+      )}
+    </section>
+  )
+}
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+/**
+ * The words starred to learn (Phase 123), every length, newest first — each
+ * with a way to its meaning in the RAE's dictionary, and its star to let it go.
+ */
+function PalabrasDeInteres() {
+  const { lista } = useInteres()
+  if (!lista) return null
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+        Tus palabras de interés{lista.length > 0 && ` · ${lista.length}`}
+      </h2>
+      {lista.length === 0 ? (
+        <p className="text-muted-foreground text-sm">
+          Marca con ☆ cualquier palabra que ya se haya revelado — en la tabla de una partida o aquí abajo —
+          para volver a ella y aprenderla.
+        </p>
+      ) : (
+        <ul className="flex flex-col">
+          {lista.map((p) => {
+            const fecha = new Date(p.en)
+            return (
+              <li key={p.palabra} className="flex items-center gap-2 border-t py-1.5 text-sm first:border-t-0">
+                <Estrella palabra={p.palabra} origen="estadisticas" />
+                <span className="font-mono tracking-wider">{p.palabra}</span>
+                <span className="text-muted-foreground flex-1 truncate text-xs">
+                  {fecha.getDate()} {MESES[fecha.getMonth()]}
+                  {p.origen === 'partida' ? ' · en una partida' : ''}
+                </span>
+                <a
+                  href={`https://dle.rae.es/${encodeURIComponent(p.palabra.toLowerCase())}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs underline underline-offset-2"
+                >
+                  Qué significa
+                  <ExternalLink className="size-3" aria-hidden />
+                </a>
+              </li>
+            )
+          })}
+        </ul>
       )}
     </section>
   )

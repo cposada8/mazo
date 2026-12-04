@@ -4442,6 +4442,187 @@ on the spread, with a note under it. Lobby and finish screen link to the
 game's own tab. In the browser at phone width: fifteen numbers of four
 digits and one of five — 7.3 average, best 3, a 21-try number in «15+».
 
+## Asked for after v2.7.0
+
+*The owner, 2026-12-04: two things. Words of interest in Palabras — mark a
+word to come back to it and learn it, per profile. And a new game: a path
+between two words, changing one letter at a time — «de casa a cota: casa,
+cosa, cota» — with a shortest-path search somewhere in it («no la tengo tan
+clara… ayúdame a diseñar esto»).*
+
+### Phase 123 — Palabras de interés ✅
+A signed-in player can mark any Palabras word they have **already seen
+revealed** with a star — an answer or any try, theirs or a rival's — from
+the finish table, the table mid-race (Phase 120) and their table by word
+(Phase 119). Marked again, it is unmarked.
+
+The list lives in **Tus estadísticas**, in its own section — «Tus palabras
+de interés», newest first — each word with when and where it was marked
+and a link to its entry in the RAE's dictionary (dle.rae.es) to learn what
+it means; there it can be unmarked too. One row per user and word
+(`PalabraDeInteres`, a new SQL file). A guest sees no star; nothing is kept
+for them.
+
+**Done when:** a word starred in a race's table shows in the list with its
+link, starring it again from the statistics removes it, a word not yet
+revealed has no star anywhere, and a guest never sees one.
+
+**Done.** `PalabraDeInteres` (`123-palabras-de-interes.sql`, on
+`mazo-dev`), `lib/server/interes.ts` and `/api/interes` — GET the list,
+null for a guest; POST toggles, real words of 5–8 letters only. The star
+(`components/palabras/interes.tsx`) answers at once and is drawn by the
+finish table through a `Marca` it is given (Palabras gives it; Punto y
+Fama does not): beside each row's word and, in an open row, on every try
+in it. In the statistics: «Tus palabras de interés» under the spread —
+shown even before any statistics — with the date, «en una partida» when
+starred there, and «Qué significa» to dle.rae.es; stars too in the table
+by word and on the words used most. In the browser: a race of three
+alone, PERRO (a try) and AGUAR starred from the table mid-race, both in
+the list after; PERRO unstarred from the list stays gone after a reload;
+a guest gets no list and a 401.
+
+## Milestone 11 — Camino de palabras
+
+*The owner's path between words is a known game — Lewis Carroll's
+**Doublets** (1877), better known as the **word ladder** — «escalera de
+palabras» in Spanish. Carroll's rules are the ones the owner described: the same
+number of letters, one letter changed in place at each step, every step a
+real word. So the rules start from the standard ones; the owner corrects.
+The name is the owner's (2026-12-04): **«Camino de palabras»**, and
+just **«Camino»** wherever the full name does not fit — the home card, the
+lobby, the game's bar — and in speech («¿jugamos un camino?»). Carroll's
+«Word-links» and «Grafo» were weighed; a view of the graph itself may come
+later under that name, as a button, not as the game's.*
+
+*Measured on Mazo's own lists (2026-12-04): with **every** real word as a
+step, five letters hold together — 98 % of the 10 836 words in one
+connected piece, about ten neighbours each, two common words typically 5 to
+9 steps apart. With only the common words as steps the graph falls apart
+(a third have no neighbour at all). Six letters are much longer and
+patchier. So: start and goal are always common words; any real word is a
+step; four and five letters. Four needs a list of its own, built from the
+same source as Palabras' (`an-array-of-spanish-words`, MIT).*
+
+*Where the shortest path goes — the owner's open question — it does four
+jobs, none of them during play: (1) **choosing a ladder**: only a pair with
+a path is ever dealt, never a dead pair; (2) **its par**: the length of the
+shortest path is the ladder's par, and difficulty is par — 3–4 easy, 5–6
+medium, 7+ hard; (3) **the score**: steps over par, as in golf; (4) **the
+answer at the end**: one shortest path is shown beside each player's own,
+preferring common words when several are equally short, so it reads well.*
+
+### Phase 124 — Las reglas y el camino más corto ✅
+The game's pure engine and its rules file (`specs/camino-rules.md`),
+drafted from Carroll's and corrected by the owner:
+
+- **A ladder** is a start word and a goal word, both common, both the same
+  length. Each step changes **exactly one letter, in place** — no adding,
+  removing or reordering — and must be a word of the accepted list. A word
+  already on your path is not a step.
+- **Going back:** tap any word on your path to go back to it; what was
+  after it is dropped. Only the path you finish with counts: dead ends cost
+  time, not steps.
+- **Arriving:** reaching the goal ends the ladder. Your score is your
+  steps against par.
+- The four-letter lists (common and accepted) built like Palabras'; the
+  word graph; breadth-first search with ties broken toward common words; a
+  dealer that draws a pair from a seed at a chosen par.
+
+**Done when:** the dealer, over many seeds, deals only connected pairs at
+the par asked for; the shortest path found is never longer than any path a
+test walks by hand; every step rule (one letter, in place, real word, not
+repeated) has its test.
+
+**Done.** `specs/camino-rules.md`; `lib/engine/camino/` — the graph
+(`grafo.ts`: neighbours by a blanked letter, breadth-first distances, the
+shortest path with ties to common words), the rules and the dealer
+(`partida.ts`, a ladder stored as `INICIO>META>PAR`), the view (`vista.ts`).
+It stands on the shared race, which gained three things: `validar` is
+given the board and secret, a `meta` (the try that ends a secret), and a
+`puntos` score with an `orden: 'puntos'` ranking. **Changed on the way:**
+the first shortest paths ran through words nobody knows («deñar»,
+«aupes»), so **par walks only known words** — common, plurals in vowel+S,
+infinitives, a common word's other gender (4 302 of 10 836) — while any
+real word is still a step: a rare shortcut ends under par. Five letters
+only at first; four and six came with Phase 127.
+
+### Phase 125 — Un camino, solo ✅
+The screen, played alone: the start at the top, the goal at the bottom,
+your path between them growing downward. Type the next word on the
+keyboard Palabras uses; the letter that changed is marked. Tap a word on
+the path to go back to it. On arrival: your path, the shortest one beside
+it, and your steps against par. From the home screen, as a game of its own
+with one seat.
+
+**Done when:** in the browser, casa → cota is walked in two steps, a dead
+end is walked into and back out of, and the end screen shows par 2 and
+both paths.
+
+**Done.** Camino is a game on the door («Camino de palabras»; «Camino» in
+the lobby's title), on the shared race: `lib/server/camino.ts`, `/api/partidas/[codigo]/camino`,
+`components/camino/` (board, rules), `/como-se-juega/camino`. The lobby
+offers Caminos or Tiempo, Fácil · Media · Difícil (a new `dificultad`
+column, `125-dificultad.sql`, on `mazo-dev`), how many ladders, the wait.
+**The row you write in starts as the word you are on**: touch a letter,
+type the new one; writing elsewhere puts the first change back, so a step
+is never refused for changing two. Letters already where the goal has
+them are tinted green; the changed one is ringed. **The dictionary moved
+to the engine's shared half** (`lib/engine/comun/diccionario/`), since one
+game may not import another; Palabras re-exports it. Casa → cota is four
+letters, which is not dealt yet; in the browser instead PLATO → LLAGA,
+par 3: PLANO walked into, PLATO touched to go back, then PLATA, PLAGA,
+LLAGA — par — and the end screen with both paths.
+
+### Phase 126 — La carrera en la mesa ✅
+Everyone at the table gets **the same ladders**, in the same order — as
+many as the host chooses, at the length and difficulty chosen. While
+playing, a rival shows only how many steps they are on and which ladder —
+never their words, which would give the way away. The ranking: fewer steps
+over par in all, then time. The finish table shows, ladder by ladder, each
+player's path and the shortest one. Leaving, joining late and the host's
+options work as in Palabras.
+
+**Done when:** three phones race two ladders: the ranking follows steps
+over par, then time; no response mid-race holds a rival's word; the finish
+table shows every path.
+
+**Done**, with 125: the race is the shared one, ranked by `orden:
+'puntos'`. Mid-race a rival is «2/3 · 2 pasos». The end screen lists the
+standings (score, time), then each ladder with every visible path, its
+score, and the par path. In the browser: the host and a guest through the
+API on three easy ladders — the host's reads held no word of the guest's
+and no later ladder; RAMOS from RAMAL (two letters) refused; both at par,
+the host first on time. Tested on the server: lobby settings (six letters
+and the sets ignored), a race walked, the view, a leave closing it.
+
+### Phase 127 — Cuatro letras, y escoger el largo ✅
+*The owner, 2026-12-04: «sería ideal si escojo la longitud de las
+palabras».* The lobby's «Letras»: **4, 5 or 6**. Four is Carroll's length
+and the owner's example — CASA, COSA, COTA is dealt and walked exactly so.
+
+**Done.** `an-array-of-spanish-words` 2.0.0 downloaded with the owner's
+leave; the same process that built the five-letter list rebuilds it word
+for word, and gives 2 927 four-letter words (`aceptadas-4.ts`). The common
+four-letter words — 391, where ladders start and end — written by hand as
+the five-letter answers were, and checked against them
+(`respuestas-4.ts`); both in the shared dictionary, which Palabras does
+not offer at four. Six letters uses Palabras' lists: fine at fácil and
+media, odd words at difícil. The «other gender» rule for known words now
+needs -O against -A (it had let MISS in beside MISA). In the browser: the
+lobby's «Letras», and MORA → MORO → MOZO → GOZO at par.
+
+### Phase 128 — El teclado no se mueve ✅
+*The owner, 2026-12-04, with a screenshot: a long path pushed Camino's
+keyboard off the bottom of the phone.* The board is exactly the screen
+under the site's bar, as Punto y Fama's has been since Phase 111: the path
+scrolls inside it, and the keyboard, the goal and the header never move.
+
+**Done.** `ALTO_DE_TABLERO` moved to the shared race widgets
+(`components/carrera/comun.tsx`) and Camino's board uses it; the fixed
+parts don't shrink. In the browser at 390×780: twelve steps on a difícil
+ladder, the page exactly the screen's height, the latest step and the row
+to write in in view above the keyboard.
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:
@@ -4454,3 +4635,5 @@ Not scheduled, and not to be started before Milestone 3 — online play:
 - Private leaderboards among friends.
 - A Palabras bot with a level — slower, more tries — to race alone against.
 - A daily Palabras bag, the same for everyone that day.
+- Camino de palabras: a hint — the next word of a shortest path from where you are,
+  at a cost of steps; a daily ladder; its statistics.
