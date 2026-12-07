@@ -4903,6 +4903,18 @@ keyboard is off while it is open; back closes it. In the browser at
 one letter from TALA and still no link — then ladder 2 in curso with
 ladder 1 whole behind the «1 ✓» button.
 
+**And at the close** (the owner, 2026-12-07: «al terminar la partida se
+pueda ver el grafo y el camino de los demás jugadores, así uno no haya
+hecho la palabra»): once the race is closed the finish table lists every
+ladder anybody walked, not just yours — the ones only rivals ended, and
+the walks the close caught half-done (yours or theirs: the ladder in play
+and those set aside, `VistaCamino.sinTerminar`, empty until closed) —
+each with its paths, «no llegó» on the unfinished, the shortest path and
+«Ver el grafo». In the browser: Pedrito ended LISO → TAZA, SEÑA → CODO and
+BEBE → AULA; I ended the first and stood on SEDA when the host closed —
+ladder 2 shows my SEÑA · SEDA … (no llegaste) beside Pedrito's par, ladder
+3 Pedrito's alone («no alcanzaste a jugarla»), both graphs whole.
+
 ### Phase 134 — Pasar y volver: la carrera ✅
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
 the owner's example.* The shared race today plays secret *k* while *k*

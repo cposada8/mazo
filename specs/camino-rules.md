@@ -105,6 +105,12 @@ Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
   start, the goal sits loose at the bottom with no link to anything, and
   there is no shortest path and no distance to the goal — nothing the
   player has not already seen. Ladders already ended show whole.
+- Once the race is closed — nobody can play any more — the finish table
+  lists **every ladder anybody walked**, ended by you or not (2026-12-07:
+  stuck on the third, you still see Pedrito's path on it, the others' and
+  the shortest one). A walk the close caught half-done — the ladder in
+  play, or one set aside — shows as far as it got, marked «no llegó».
+  The view's `sinTerminar` carries those walks, only once closed.
 
 ## Later
 

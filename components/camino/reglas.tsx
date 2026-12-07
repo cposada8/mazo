@@ -65,7 +65,9 @@ export function ComoSeJuegaCamino() {
           tu camino va en línea firme, tus callejones punteados con ✗ y el camino más corto en verde. El
           botón ▶ repite tu recorrido paso a paso. Las líneas tenues son las otras conexiones entre las
           palabras que aparecen. En una carrera puedes ver los caminos de los demás —hasta tres a la vez,
-          cada uno con su color— una vez que tú también terminaste ese camino.
+          cada uno con su color— una vez que tú también terminaste ese camino. Cuando la carrera se
+          cierra, ves todos: también los caminos que no alcanzaste a terminar, con lo que recorrió
+          cada uno —hasta donde llegó quien no llegó— y el más corto.
         </p>
         <p>
           También puedes abrirlo en plena carrera, con el botón del grafo arriba. Mientras no hayas
