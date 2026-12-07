@@ -11,7 +11,7 @@
 import { ArrowDown, ArrowUp, ChevronLeft, ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { Estrella, useInteres } from '@/components/palabras/interes'
+import { Estrella, useInteres } from '@/components/interes'
 import { COLA_DE_INTENTOS } from '@/lib/estadisticas'
 import type { Estadisticas, EstadisticasPF, FilaDePalabra } from '@/lib/server/estadisticas'
 import { cn } from '@/lib/utils'
@@ -397,7 +397,8 @@ function PalabrasDeInteres() {
       </h2>
       {lista.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Marca con ☆ cualquier palabra que ya se haya revelado — en la tabla de una partida o aquí abajo —
+          Marca con ☆ cualquier palabra que ya se haya revelado — en la tabla de una partida, en el grafo de
+          Camino o aquí abajo —
           para volver a ella y aprenderla.
         </p>
       ) : (

@@ -20,8 +20,10 @@ beforeAll(async () => {
 }, 60_000)
 
 describe('the words', () => {
-  it('takes real words of any length Palabras plays, in play form', () => {
+  it('takes real words of any length the games play — Camino’s four letters too — in play form', () => {
     expect(interes.palabraValida(' perro ')).toBe('PERRO')
+    expect(interes.palabraValida('taza')).toBe('TAZA')
+    expect(interes.palabraValida('XQZW')).toBeNull()
     expect(interes.palabraValida('ARBOLES')).toBe('ARBOLES')
     expect(interes.palabraValida('XQZWK')).toBeNull()
     expect(interes.palabraValida('SOL')).toBeNull()

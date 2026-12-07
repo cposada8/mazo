@@ -70,6 +70,10 @@ export function ComoSeJuegaCamino() {
           cada uno —hasta donde llegó quien no llegó— y el más corto.
         </p>
         <p>
+          Toca una palabra del grafo para ver qué significa; con tu cuenta, la ☆ la guarda en tus
+          palabras de interés, igual que en Palabras.
+        </p>
+        <p>
           También puedes abrirlo en plena carrera, con el botón del grafo arriba. Mientras no hayas
           llegado, el camino que llevas se dibuja desde el inicio, la meta queda suelta abajo y el más
           corto no aparece: el grafo no te dice nada que no hayas visto.

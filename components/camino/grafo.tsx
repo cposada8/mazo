@@ -15,6 +15,7 @@
  */
 
 import { ExternalLink, Lightbulb, Pause, Play, X } from 'lucide-react'
+import { Estrella, useInteres } from '@/components/interes'
 import { useEffect, useMemo, useState } from 'react'
 import type { IntentoCamino } from '@/lib/engine/camino'
 import { type AristaRecorrido, type EventoRecorrido, disponer, disponerComoRed, recorridoDe } from '@/lib/engine/camino/recorrido'
@@ -172,6 +173,8 @@ export function GrafoDeCamino({
   const visibles = new Set(nodos.map((n) => n.palabra))
   const elegidoNodo = elegida ? completo.nodos.find((n) => n.palabra === elegida) : null
   const nombre = new Map(andados.map((a) => [a.asiento, a.nombre]))
+  // Palabras de interés (Phase 123), here too: a star on the words you starred.
+  const interes = useInteres()
 
   return (
     <div className="flex flex-col gap-3">
@@ -339,6 +342,11 @@ export function GrafoDeCamino({
                         strokeWidth={1}
                       />
                     ))}
+                {interes.activo && interes.marcada(n.palabra) && (
+                  <text x={4} y={-1} className="fill-amber-500 text-[12px]" aria-hidden>
+                    ★
+                  </text>
+                )}
                 {pistas > 0 && (
                   <g transform={`translate(${w - 6} -9)`}>
                     <circle r={7.5} className="fill-sky-500" />
@@ -355,7 +363,10 @@ export function GrafoDeCamino({
 
       {elegidoNodo && (
         <div className="bg-card flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-3 py-2 text-sm">
-          <span className="font-mono font-semibold">{elegidoNodo.palabra}</span>
+          <span className="flex items-center gap-1.5">
+            <Estrella palabra={elegidoNodo.palabra} />
+            <span className="font-mono font-semibold">{elegidoNodo.palabra}</span>
+          </span>
           <span className="text-muted-foreground text-xs">
             {elegidoNodo.meta
               ? distancias

@@ -4915,6 +4915,16 @@ BEBE → AULA; I ended the first and stood on SEDA when the host closed —
 ladder 2 shows my SEÑA · SEDA … (no llegaste) beside Pedrito's par, ladder
 3 Pedrito's alone («no alcanzaste a jugarla»), both graphs whole.
 
+**Stars too** (the owner, 2026-12-07: the palabras de interés of Phase 123
+«también en el juego de caminos de palabras»): a word tapped on the graph
+— mid-race or at the end — shows the ☆ beside it in its details, and the
+words you starred carry a small ★ on the graph. `palabraValida` takes any
+length of the shared dictionary now, so Camino's four-letter words can be
+starred; `components/palabras/interes.tsx` moved to `components/interes.tsx`,
+shared by both games. Checked in the browser with the stars' API stubbed
+(the test browser has no account): SODA starred from its details, CODA
+already marked.
+
 ### Phase 134 — Pasar y volver: la carrera ✅
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
 the owner's example.* The shared race today plays secret *k* while *k*
