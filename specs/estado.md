@@ -378,6 +378,10 @@ solver. `roadmap.md` has the phases:
 9. ~~Phase 120 — La tabla, en plena carrera.~~ ✅ On dev.
 
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
+Camino's graph at any moment, mid-race too (the ladder in play from your
+own walk, the goal loose, no shortest path), **released as v2.10.0 on
+2026-12-07**. No SQL.
+
 Phases 129–135 **released as v2.9.0 on 2026-12-07**, with
 `prisma/sql/130-pistas.sql` and `134-pasar.sql` applied to `mazo` first:
 Camino's par is the real shortest path; hints (the letter, then the word,

@@ -151,3 +151,32 @@ describe('passing in Punto y Fama and Camino', () => {
     expect(e.tableros[0].terminadas.map((t) => t.puntos)).toEqual([0, 0])
   })
 })
+
+describe('Camino at the close: every ladder, even those you never ended', () => {
+  it('shows a rival’s path on a ladder you got stuck on, the walk the close caught, and the shortest path', async () => {
+    const { vistaCamino } = await import('@/lib/engine/camino')
+    let e = empezarCamino({ seed: 'cierre', caminos: 3, dificultad: 'facil', largo: 5, asientos: [0, 1], ahora: T0 })
+    const g = grafoDe(5)
+    const cortos = e.bolsa.map((s) => {
+      const { inicio, meta } = leerEscalera(s)
+      return caminoMasCorto(g, inicio, meta)!
+    })
+    // Seat 1 ends all three; seat 0 ends the first and gets one step into the second.
+    for (const c of cortos) for (const p of c.slice(1)) e = bien(darPaso(e, 1, p, T))
+    for (const p of cortos[0].slice(1)) e = bien(darPaso(e, 0, p, T))
+    e = bien(darPaso(e, 0, cortos[1][1], T))
+
+    const antes = vistaCamino(e, 0, T + 1)
+    expect(antes.sinTerminar).toEqual([])
+    expect(antes.rivales[0].palabras!.map((t) => t.palabra)).toEqual([e.bolsa[0]])
+
+    e = { ...e, cerradaEn: T + 5 }
+    const v = vistaCamino(e, 0, T + 6)
+    expect(v.rivales[0].palabras!.map((t) => t.palabra)).toEqual(e.bolsa)
+    expect(v.sinTerminar).toEqual([{ asiento: 0, secreto: e.bolsa[1], indice: 1, intentos: [expect.objectContaining({ palabra: cortos[1][1] })] }])
+    for (const s of e.bolsa) {
+      expect(v.soluciones[s]).toBeDefined()
+      expect(v.distancias[s][cortos[e.bolsa.indexOf(s)][1]]).toBeDefined()
+    }
+  })
+})

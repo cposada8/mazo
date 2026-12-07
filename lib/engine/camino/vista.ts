@@ -33,6 +33,22 @@ export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
    * to the goal.
    */
   readonly distancias: Readonly<Record<string, Readonly<Record<string, number>>>>
+  /**
+   * Once the race is closed — nobody can play any more — every ladder each
+   * player walked into and never ended: the one they were on and those set
+   * aside (the owner, 2026-12-07: stuck on the third, you still see
+   * Pedrito's graph on it, and the shortest path). Empty before.
+   */
+  readonly sinTerminar: readonly SinTerminar[]
+}
+
+/** A ladder somebody walked into and never ended, as the race closed. */
+export type SinTerminar = {
+  readonly asiento: number
+  readonly secreto: string
+  /** Its place in that player's list. */
+  readonly indice: number
+  readonly intentos: readonly IntentoCamino[]
 }
 
 export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number): VistaCamino {
@@ -60,6 +76,23 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
     pasos[rival.asiento] = suyo ? caminoDe(suyo.secreto, suyo.tablero.intentos).length - 1 : 0
   }
 
+  // At the close, every ladder anybody walked into and never ended.
+  const sinTerminar: SinTerminar[] = []
+  if (base.cerrada) {
+    for (const tablero of estado.tableros) {
+      if (tablero.terminoEn !== null && (tablero.apartadas ?? []).length === 0) continue
+      const bolsa = bolsaDe(estado, tablero.asiento)
+      const enJuegoAqui = indiceEnJuego(tablero)
+      const abiertas = [
+        ...(tablero.terminoEn === null ? [{ indice: enJuegoAqui, intentos: tablero.intentos }] : []),
+        ...(tablero.apartadas ?? []),
+      ]
+      for (const { indice, intentos } of abiertas) {
+        if (intentos.length > 0 && bolsa[indice]) sinTerminar.push({ asiento: tablero.asiento, secreto: bolsa[indice], indice, intentos })
+      }
+    }
+  }
+
   // Every ended ladder in view, with the words each player in view typed on it.
   const vistas = new Map<string, Set<string>>()
   const ver = (t: { palabra: string; intentos: readonly { palabra: string }[] }) => {
@@ -73,6 +106,7 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
     for (const t of rival.palabras ?? []) ver(t)
     if (rival.enCurso) ver(rival.enCurso)
   }
+  for (const t of sinTerminar) ver({ palabra: t.secreto, intentos: t.intentos })
   const soluciones: Record<string, readonly string[]> = {}
   const distancias: Record<string, Record<string, number>> = {}
   for (const [secreto, palabras] of vistas) {
@@ -88,5 +122,5 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
     distancias[secreto] = suyas
   }
 
-  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones, distancias }
+  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones, distancias, sinTerminar }
 }

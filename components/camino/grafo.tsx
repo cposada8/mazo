@@ -441,10 +441,13 @@ export function LeyendaDelGrafo({
   conCallejones,
   conCorto,
   tinta,
+  deQuien = 'Tu camino',
 }: {
   conCallejones: boolean
   conCorto: boolean
   tinta?: string
+  /** What the one path drawn in `tinta` is called. */
+  deQuien?: string
 }) {
   const muestra = (props: { stroke: string; width: number; dash?: string; opacity?: number }) => (
     <svg width={26} height={10} aria-hidden>
@@ -455,7 +458,7 @@ export function LeyendaDelGrafo({
     <ul className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
       {tinta && (
         <li className="flex items-center gap-1.5">
-          {muestra({ stroke: tinta, width: 2.5 })} Tu camino
+          {muestra({ stroke: tinta, width: 2.5 })} {deQuien}
         </li>
       )}
       {conCallejones && (
