@@ -121,8 +121,11 @@ export type Regla<I extends IntentoBase> = {
     estado: EstadoCarrera<I>,
     enJuego?: { readonly tablero: TableroDe<I>; readonly secreto: string },
   ) => { readonly ok: true; readonly palabra: string } | { readonly ok: false; readonly code: string }
-  /** A try scored against its secret. */
-  readonly intento: (palabra: string, secreto: string) => I
+  /**
+   * A try scored against its secret. `en` is when it was made, ms from the
+   * race's start — kept by the games that replay a path (Camino, Phase 131).
+   */
+  readonly intento: (palabra: string, secreto: string, en?: number) => I
   /** Tries a secret allows before it counts as missed; null for no limit. */
   readonly maxIntentos: number | null
   /**
@@ -444,7 +447,7 @@ export function intentarEn<I extends IntentoBase>(
   if (!leido.ok) return leido
   const { palabra } = leido
 
-  const intento = regla.intento(palabra, secreto)
+  const intento = regla.intento(palabra, secreto, ahora - estado.inicio)
   const intentos = [...tablero.intentos, intento]
   const acerto = palabra === (regla.meta ? regla.meta(secreto) : secreto)
   const fin = acerto || (regla.maxIntentos !== null && intentos.length >= regla.maxIntentos)

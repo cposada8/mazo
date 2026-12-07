@@ -8,7 +8,7 @@
 
 import { bolsaDe, tableroDe } from '../comun/carrera'
 import { type VistaCarrera, vistaCarrera } from '../comun/vista-carrera'
-import { caminoMasCorto, grafoDe } from './grafo'
+import { caminoMasCorto, distanciasALaMeta, grafoDe } from './grafo'
 import { type EstadoCamino, type IntentoCamino, type Pista, caminoDe, leerEscalera, pistasAqui } from './partida'
 
 export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
@@ -27,6 +27,12 @@ export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
   readonly pasos: Readonly<Record<number, number>>
   /** A shortest path — the one with the most common words — for every ladder ended in view. */
   readonly soluciones: Readonly<Record<string, readonly string[]>>
+  /**
+   * For the graph (Phase 131): for every ladder ended in view, each word on
+   * it anybody in view stood on — and the shortest path's — with its steps
+   * to the goal.
+   */
+  readonly distancias: Readonly<Record<string, Readonly<Record<string, number>>>>
 }
 
 export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number): VistaCamino {
@@ -54,18 +60,33 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
     pasos[rival.asiento] = suyo ? caminoDe(suyo.secreto, suyo.tablero.intentos).length - 1 : 0
   }
 
-  const vistas = new Set<string>()
-  for (const t of base.propio?.terminadas ?? []) vistas.add(t.palabra)
-  if (base.propio?.enCurso) vistas.add(base.propio.enCurso.palabra)
+  // Every ended ladder in view, with the words each player in view typed on it.
+  const vistas = new Map<string, Set<string>>()
+  const ver = (t: { palabra: string; intentos: readonly { palabra: string }[] }) => {
+    const palabras = vistas.get(t.palabra) ?? new Set<string>()
+    for (const i of t.intentos) palabras.add(i.palabra)
+    vistas.set(t.palabra, palabras)
+  }
+  for (const t of base.propio?.terminadas ?? []) ver(t)
+  if (base.propio?.enCurso) ver(base.propio.enCurso)
   for (const rival of base.rivales) {
-    for (const t of rival.palabras ?? []) vistas.add(t.palabra)
-    if (rival.enCurso) vistas.add(rival.enCurso.palabra)
+    for (const t of rival.palabras ?? []) ver(t)
+    if (rival.enCurso) ver(rival.enCurso)
   }
   const soluciones: Record<string, readonly string[]> = {}
-  for (const secreto of vistas) {
+  const distancias: Record<string, Record<string, number>> = {}
+  for (const [secreto, palabras] of vistas) {
     const { inicio, meta } = leerEscalera(secreto)
-    soluciones[secreto] = caminoMasCorto(grafo, inicio, meta) ?? [inicio, meta]
+    const corto = caminoMasCorto(grafo, inicio, meta) ?? [inicio, meta]
+    soluciones[secreto] = corto
+    const hasta = distanciasALaMeta(grafo, meta)
+    const suyas: Record<string, number> = {}
+    for (const p of [inicio, ...palabras, ...corto]) {
+      const d = hasta.get(p)
+      if (d !== undefined) suyas[p] = d
+    }
+    distancias[secreto] = suyas
   }
 
-  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones }
+  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones, distancias }
 }

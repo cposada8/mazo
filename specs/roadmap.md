@@ -4728,7 +4728,7 @@ finish table says «(+4 · 4 pistas)». In the browser: PANEL → YACER, par
 one hint from there (3 steps), PACES, PACER, YACER: «+4 · 4 pistas»; with
 the switch off, no button.
 
-### Phase 131 — El grafo de un camino: los datos
+### Phase 131 — El grafo de un camino: los datos ✅
 Every word a player typed is already kept, in order — going back is a try
 too — so the graph is rebuilt from what is stored, with no new column.
 
@@ -4750,6 +4750,24 @@ too — so the graph is rebuilt from what is stored, with no new column.
 **Done when:** the MAPA example — MAPO and MAPE tried, back to MAPA, then
 on — gives both as dead ends hanging from MAPA; a path walked exactly
 along the shortest one is a single line with both marks; tested.
+
+**Done.** `lib/engine/camino/recorrido.ts`, pure and without the word
+lists (the board imports it by its own path): `recorridoDe` builds nodes
+(row, start, goal, on the shortest path, whose final path, whose dead end,
+first visits, hints asked there) and edges (who, on the final path or not,
+order, time) for any number of players at once — ready for Phase 133 —
+plus each player's events in order (step, back, hint) for the replay;
+`disponer` places them, the shortest path first, then two sweeps of
+averages down and up. A word with no way to the goal sits above the rest.
+The view now sends, for every ladder ended in view, each word stood on
+with its steps to the goal (`distancias`); the goal's distances are kept
+per process (`distanciasALaMeta`, 256 goals), so the shortest paths stop
+searching the graph on every read. **Added on the way:** each step now
+keeps when it was taken (`en`, ms from the race's start), through the
+shared race's `intento(palabra, secreto, en)` — Palabras and Punto y Fama
+ignore it — so Phase 133's replay can follow the race's clock. Tested: the
+MAPA example, a path along the shortest one, hints and two players on one
+word, the layout.
 
 ### Phase 132 — Ver el grafo
 **«Ver el grafo»** on each ladder of the end screen and the finish table

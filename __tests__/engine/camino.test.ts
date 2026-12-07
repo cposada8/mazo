@@ -244,6 +244,11 @@ describe('what a player sees', () => {
     const v = vistaCamino(estado, 0, T + 10)
     expect(v.actual).toBeNull()
     expect(v.soluciones[estado.bolsa[0]]).toEqual(camino)
+    // The graph's distances (Phase 131): every word stood on, counted to the goal.
+    const distancias = v.distancias[estado.bolsa[0]]
+    camino.forEach((p, i) => expect(distancias[p]).toBe(camino.length - 1 - i))
+    // And each step keeps when it was taken, for the replay.
+    expect(estado.tableros[0].terminadas[0].intentos.every((i) => i.en === T - estado.inicio)).toBe(true)
   })
 })
 

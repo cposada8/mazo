@@ -52,7 +52,13 @@ export type Pista = {
  * that. A hint rides among the steps, in order, as `PISTA` with its `pista`
  * — so a reload, the score and the graph all see when it was asked.
  */
-export type IntentoCamino = { readonly palabra: string; readonly encadenado?: boolean; readonly pista?: Pista }
+export type IntentoCamino = {
+  readonly palabra: string
+  readonly encadenado?: boolean
+  readonly pista?: Pista
+  /** When it was made, ms from the race's start (Phase 131): the graph's replay. Absent before. */
+  readonly en?: number
+}
 /** Hints on or off for the whole race (Phase 130); absent in races dealt before: off. */
 export type EstadoCamino = EstadoCarrera<IntentoCamino> & { readonly pistas?: boolean }
 
@@ -119,7 +125,7 @@ export const REGLA_CAMINO: Regla<IntentoCamino> = {
     if (!esPaso(aqui, palabra)) return { ok: false, code: 'UNA_LETRA' }
     return { ok: true, palabra }
   },
-  intento: (palabra) => ({ palabra }),
+  intento: (palabra, _secreto, en) => (en === undefined ? { palabra } : { palabra, en }),
   maxIntentos: null,
   meta: (secreto) => leerEscalera(secreto).meta,
   // Golf: steps over par. Par is the real shortest path (Phase 129), so
@@ -236,7 +242,11 @@ export function pedirPista(estado: EstadoCamino, asiento: number, ahora: number)
   if (cerrada(estado, ahora)) return { ok: false as const, code: 'CERRADA' }
   if (!estado.pistas) return { ok: false as const, code: 'SIN_PISTAS' }
   const secreto = bolsaDe(estado, asiento)[tablero.terminadas.length]
-  const intento: IntentoCamino = { palabra: PISTA, pista: pistaPara(secreto, tablero.intentos, largoDe(estado)) }
+  const intento: IntentoCamino = {
+    palabra: PISTA,
+    pista: pistaPara(secreto, tablero.intentos, largoDe(estado)),
+    en: ahora - estado.inicio,
+  }
   const nuevo = { ...tablero, intentos: [...tablero.intentos, intento] }
   return {
     ok: true as const,

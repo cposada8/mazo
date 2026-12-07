@@ -7,3 +7,4 @@
 export * from './grafo'
 export * from './partida'
 export * from './vista'
+export * from './recorrido'

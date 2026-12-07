@@ -91,6 +91,29 @@ export function distanciasDesde(grafo: Grafo, origen: string, hasta = Infinity):
   return distancia
 }
 
+/** Goals whose distances are kept: a race has at most a few dozen ladders. */
+const METAS_GUARDADAS = 256
+const hastaLaMetaGuardadas = new Map<string, ReadonlyMap<string, number>>()
+
+/**
+ * Steps from every word to `meta` — one breadth-first search from the goal,
+ * kept: the view, the hints and the graph all ask it again and again.
+ */
+export function distanciasALaMeta(grafo: Grafo, meta: string): ReadonlyMap<string, number> {
+  const clave = `${grafo.largo}:${meta}`
+  let distancias = hastaLaMetaGuardadas.get(clave)
+  if (!distancias) {
+    distancias = distanciasDesde(grafo, meta)
+    if (hastaLaMetaGuardadas.size >= METAS_GUARDADAS) {
+      hastaLaMetaGuardadas.delete(hastaLaMetaGuardadas.keys().next().value!)
+    }
+    hastaLaMetaGuardadas.set(clave, distancias)
+  }
+  return distancias
+}
+
+const comunesGuardados = new WeakMap<ReadonlyMap<string, number>, Map<string, number>>()
+
 /**
  * For every word in `distancias` (a breadth-first search from some word X),
  * the most common words a shortest path from X to it can hold — the word
@@ -118,10 +141,14 @@ export function comunesPorElCamino(grafo: Grafo, distancias: ReadonlyMap<string,
  */
 export function caminoMasCorto(grafo: Grafo, de: string, a: string): string[] | null {
   if (!grafo.palabras.has(de) || !grafo.palabras.has(a)) return null
-  const hastaLaMeta = distanciasDesde(grafo, a)
+  const hastaLaMeta = distanciasALaMeta(grafo, a)
   const total = hastaLaMeta.get(de)
   if (total === undefined) return null
-  const comunes = comunesPorElCamino(grafo, hastaLaMeta)
+  let comunes = comunesGuardados.get(hastaLaMeta)
+  if (!comunes) {
+    comunes = comunesPorElCamino(grafo, hastaLaMeta)
+    comunesGuardados.set(hastaLaMeta, comunes)
+  }
   const camino = [de]
   let aqui = de
   for (let falta = total - 1; falta >= 0; falta--) {
