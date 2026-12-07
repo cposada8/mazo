@@ -15,6 +15,7 @@ import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
+import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
 import { COLORES_DE_JUGADOR, type FormaDeGrafo, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
 
@@ -124,7 +125,9 @@ export function TableroCamino({
     return () => clearInterval(id)
   }, [ahora])
 
-  const [verReglas, setVerReglas] = useState(false)
+  // The phone's back closes it, not the page (components/capa.ts).
+  const [capaReglas, abrirReglas, cerrarReglas] = useCapa<true>()
+  const verReglas = capaReglas !== null
   /** A ladder just ended, held on screen for a moment. */
   const [cierre, setCierre] = useState<CaminoTerminado | null>(null)
   const empezo = reloj >= vista.inicio
@@ -238,7 +241,7 @@ export function TableroCamino({
           <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="text-muted-foreground hover:text-foreground p-1">
             <LogOut className="size-4" aria-hidden />
           </button>
-          <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
+          <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
             <CircleHelp className="size-4" aria-hidden />
           </button>
         </span>
@@ -294,7 +297,7 @@ export function TableroCamino({
           <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Cómo se juega</h2>
-              <button type="button" onClick={() => setVerReglas(false)} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
+              <button type="button" onClick={() => cerrarReglas()} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
                 <X className="size-5" aria-hidden />
               </button>
             </div>
@@ -564,7 +567,8 @@ function Final({
   const faltan = vista.clasificacion.filter((p) => !p.termino && !p.retirado).length
   const conTiempo = vista.modo === 'tiempo'
   /** The ladder whose graph is open, by its place in the list. */
-  const [grafo, setGrafo] = useState<number | null>(null)
+  // The phone's back closes it and leaves you on the finish table (components/capa.ts).
+  const [grafo, abrirGrafo, cerrarGrafo] = useCapa<number>()
   // Every ladder in view, in the list's order — with passing (Phase 134) not
   // the order they were ended in — with each player's path on it.
   const escaleras = (vista.propio?.terminadas ?? [])
@@ -664,7 +668,7 @@ function Final({
               {vista.distancias[secreto] && (
                 <button
                   type="button"
-                  onClick={() => setGrafo(i)}
+                  onClick={() => abrirGrafo(i)}
                   className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1.5 self-start rounded-md border px-2.5 py-1 text-xs"
                 >
                   <Network className="size-3.5" aria-hidden /> Ver el grafo
@@ -683,7 +687,7 @@ function Final({
           yo={yo!}
           vista={vista}
           nombre={nombre}
-          onCerrar={() => setGrafo(null)}
+          onCerrar={cerrarGrafo}
         />
       )}
 

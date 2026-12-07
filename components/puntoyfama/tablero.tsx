@@ -33,6 +33,7 @@ import {
   palabraDe,
 } from '@/components/palabras/escritura'
 import type { IntentoPF, NumeroTerminado, Respuesta, VistaPuntoYFama } from '@/lib/engine/puntoyfama'
+import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
 import {
   AYUDA_DEL_LAPIZ,
@@ -101,7 +102,9 @@ export function TableroPuntoYFama({
   const [llegando, setLlegando] = useState<number | null>(null)
   /** A number just got, held on screen for a moment. */
   const [cierre, setCierre] = useState<NumeroTerminado | null>(null)
-  const [verReglas, setVerReglas] = useState(false)
+  // The phone's back closes it, not the page (components/capa.ts).
+  const [capaReglas, abrirReglas, cerrarReglas] = useCapa<true>()
+  const verReglas = capaReglas !== null
   const nota = useNotaAbierta()
   const [lapiz, setLapiz] = useState(false)
   const [tic, setTic] = useState(() => ({ reloj: ahora(), local: Date.now() }))
@@ -244,7 +247,7 @@ export function TableroPuntoYFama({
             <LogOut className="size-4" aria-hidden />
           </button>
           {reglas && (
-            <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
+            <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
               <CircleHelp className="size-4" aria-hidden />
             </button>
           )}
@@ -375,7 +378,7 @@ export function TableroPuntoYFama({
         />
       )}
 
-      {verReglas && reglas && <HojaDeReglas reglas={reglas} onCerrar={() => setVerReglas(false)} />}
+      {verReglas && reglas && <HojaDeReglas reglas={reglas} onCerrar={() => cerrarReglas()} />}
     </main>
   )
 }

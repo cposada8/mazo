@@ -4964,6 +4964,15 @@ at 390×780: Palabras — PERRO tried on the first, «Pasar» to the second
 Punto y Fama — 1234 on the first, passed, back with its try; Camino —
 passed and back. With the switch off, no strip.
 
+**Fixed after** (the owner, 2026-12-07: «si apreto el botón atrás del
+celular, me lleva hasta la pantalla de inicio»): a layer over the page —
+«Ver el grafo», and the boards' «Cómo se juega» and the table mid-race —
+now pushes a history entry on the same URL when it opens
+(`components/capa.ts`, `useCapa`), so the phone's back closes it and
+leaves you where you were; its own ✕ goes back too. In the browser: back
+on a graph returns to the finish table; back on the rules mid-race
+returns to the board; back with nothing open leaves the page as before.
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:
