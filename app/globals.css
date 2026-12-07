@@ -544,6 +544,19 @@
 }
 .palabras-salta { animation: palabras-salta 480ms ease-out both; }
 
+/* Camino's graph (Phase 132): a step draws its line; where a player stands breathes. */
+@keyframes grafo-traza {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.grafo-traza { animation: grafo-traza 420ms ease-out both; }
+
+@keyframes grafo-aqui {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.grafo-aqui { animation: grafo-aqui 1.2s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .palabras-voltea, .palabras-sacudir, .palabras-cae, .palabras-salta { animation-duration: 1ms; }
+  .palabras-voltea, .palabras-sacudir, .palabras-cae, .palabras-salta, .grafo-traza, .grafo-aqui { animation-duration: 1ms; }
 }

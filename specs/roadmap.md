@@ -4769,7 +4769,7 @@ ignore it — so Phase 133's replay can follow the race's clock. Tested: the
 MAPA example, a path along the shortest one, hints and two players on one
 word, the layout.
 
-### Phase 132 — Ver el grafo
+### Phase 132 — Ver el grafo ✅
 **«Ver el grafo»** on each ladder of the end screen and the finish table
 — yours, and in a race any player's once that ladder is ended for you.
 
@@ -4788,6 +4788,27 @@ word, the layout.
 **Done when:** in the browser at 390 wide, a ladder with two dead ends and
 a path over par shows all three kinds of line, the replay walks it step by
 step, and a ladder at par is one green-and-ink line.
+
+**Done.** `components/camino/grafo.tsx`: «Ver el grafo» on each ladder of
+the finish table opens it full-screen. Rows numbered by steps left; the
+final path in ink, dead ends dashed grey with ✗, the shortest path a wide
+soft green under everything — where the two coincide, ink on green; its
+words you never stood on, green outlines. A step within a row arcs over
+the words between. Hints are a blue count on the word they were asked
+from. Tapping a word: its steps to the goal, who stood on it at which
+step, «Qué significa» (dle.rae.es — for every word, not only the common
+ones, since the board does not know which are). **The replay** rebuilds
+the graph at each beat from the tries up to it (so a going-back really
+drops what came after), on the finished graph's layout (no word moves);
+each new step draws its line (`grafo-traza`), the word you are on
+breathes, the shortest path comes in last; a slider goes to any beat.
+**Fixed on the way:** Camino's board asked for `palabras-sacude`, which
+does not exist — a refused word now shakes the row (`palabras-sacudir`).
+In the browser at 412×892: POCO → MAMA, par 4 — COCO walked into and back,
+FOCO sideways, LOCO walked into and back, then FOCA, FACA, FAMA, MAMA
+(+1): both dead ends dashed with ✗, FOCO's arc over COCO, the shortest
+path green beside; the replay caught mid-way with COCO already a dead end
+and LOCO where you stood.
 
 ### Phase 133 — El grafo de todos
 *The owner, 2026-12-07: when playing with others, one view of the paths

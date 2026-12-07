@@ -11,11 +11,12 @@
  * is this player's view, built by the server.
  */
 
-import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, X } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { cn } from '@/lib/utils'
+import { GrafoDeCamino, LeyendaDelGrafo, VentanaDelGrafo } from './grafo'
 
 const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
 /** What asks the server for a hint (the engine's `PISTA`): no word has a «?». */
@@ -415,7 +416,7 @@ function Escalera({
         })}
       </ol>
 
-      <div key={aviso ? vez : 'fila'} className={cn('flex flex-col items-center gap-1 pt-1', aviso && 'palabras-sacude')}>
+      <div key={aviso ? vez : 'fila'} className={cn('flex flex-col items-center gap-1 pt-1', aviso && 'palabras-sacudir')}>
         <Fichas
           palabra={fila.letras.join('')}
           anterior={fila.base}
@@ -550,6 +551,8 @@ function Final({
   const mio = vista.clasificacion.find((p) => p.asiento === yo)
   const faltan = vista.clasificacion.filter((p) => !p.termino && !p.retirado).length
   const conTiempo = vista.modo === 'tiempo'
+  /** The ladder whose graph is open, by its place in the list. */
+  const [grafo, setGrafo] = useState<number | null>(null)
   // Every ladder in view, in order, with each player's path on it.
   const escaleras = (vista.propio?.terminadas ?? []).map((t, i) => ({
     secreto: t.palabra,
@@ -641,10 +644,30 @@ function Final({
                   <span className="font-mono tracking-wide">{corto.join(' · ')}</span>
                 </p>
               )}
+              {vista.distancias[secreto] && (
+                <button
+                  type="button"
+                  onClick={() => setGrafo(i)}
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1.5 self-start rounded-md border px-2.5 py-1 text-xs"
+                >
+                  <Network className="size-3.5" aria-hidden /> Ver el grafo
+                </button>
+              )}
             </article>
           )
         })}
       </section>
+
+      {grafo !== null && escaleras[grafo] && (
+        <GrafoDeEscalera
+          numero={grafo + 1}
+          secreto={escaleras[grafo].secreto}
+          caminos={escaleras[grafo].caminos.filter((c) => c.asiento === yo)}
+          vista={vista}
+          nombre={nombre}
+          onCerrar={() => setGrafo(null)}
+        />
+      )}
 
       {soyHost && !terminada && faltan > 0 && (
         <button type="button" onClick={onCerrar} className="border-input hover:bg-accent rounded-md border px-4 py-2.5 text-sm">
@@ -654,3 +677,51 @@ function Final({
     </main>
   )
 }
+
+/** One ladder's graph, over the finish table (Phase 132). */
+function GrafoDeEscalera({
+  numero,
+  secreto,
+  caminos,
+  vista,
+  nombre,
+  onCerrar,
+}: {
+  numero: number
+  secreto: string
+  caminos: readonly { asiento: number; terminado: CaminoTerminado }[]
+  vista: VistaCamino
+  nombre: (asiento: number) => string
+  onCerrar: () => void
+}) {
+  const { inicio, meta, par } = leerEscalera(secreto)
+  const andados = useMemo(
+    () =>
+      caminos.map(({ asiento, terminado }) => ({
+        asiento,
+        nombre: nombre(asiento),
+        intentos: terminado.intentos,
+        color: 'var(--foreground)',
+      })),
+    [caminos, nombre],
+  )
+  const corto = vista.soluciones[secreto] ?? []
+  return (
+    <VentanaDelGrafo
+      titulo={
+        <>
+          <span className="text-muted-foreground tabular-nums">{numero}.</span> <span className="font-mono">{inicio}</span> →{' '}
+          <span className="font-mono">{meta}</span> <span className="text-muted-foreground text-sm font-normal">· par {par}</span>
+        </>
+      }
+      onCerrar={onCerrar}
+    >
+      <p className="text-muted-foreground text-xs">
+        Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo. Toca una palabra para ver más.
+      </p>
+      <LeyendaDelGrafo tinta="var(--foreground)" conCallejones conCorto />
+      <GrafoDeCamino inicio={inicio} meta={meta} par={par} andados={andados} corto={corto} distancias={vista.distancias[secreto] ?? {}} />
+    </VentanaDelGrafo>
+  )
+}
+

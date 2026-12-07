@@ -60,6 +60,14 @@ export function ComoSeJuegaCamino() {
         </p>
       </Seccion>
 
+      <Seccion titulo="El grafo">
+        <p>
+          Al terminar, <b>Ver el grafo</b> dibuja cada camino: cada fila es cuántos pasos faltan para la meta,
+          tu camino va en línea firme, tus callejones punteados con ✗ y el camino más corto en verde. El
+          botón ▶ repite tu recorrido paso a paso.
+        </p>
+      </Seccion>
+
       <Seccion titulo="La carrera">
         <ul className="list-disc space-y-1 pl-5">
           <li>
