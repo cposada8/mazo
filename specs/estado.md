@@ -378,6 +378,10 @@ solver. `roadmap.md` has the phases:
 9. ~~Phase 120 — La tabla, en plena carrera.~~ ✅ On dev.
 
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
+Camino's star of interest on the graph's words (four letters included;
+`components/interes.tsx` shared) — **released as v2.11.1 on 2026-12-07**.
+No SQL.
+
 Camino's finish table at the close: every ladder anybody walked, with the
 rivals' paths, the unfinished walks and the shortest path, even those you
 never ended — **released as v2.11.0 on 2026-12-07**. No SQL.
