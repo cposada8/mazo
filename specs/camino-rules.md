@@ -100,6 +100,11 @@ Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
   their path has** — never their words, which would give the way away.
 - Once a ladder is ended: every path on it you are allowed to see, and
   **one shortest path** — the one with the most common words.
+- The graph opens at any moment, mid-race too (2026-12-07). On the ladder
+  you are still on it shows only your own walk: rows count steps from the
+  start, the goal sits loose at the bottom with no link to anything, and
+  there is no shortest path and no distance to the goal — nothing the
+  player has not already seen. Ladders already ended show whole.
 
 ## Later
 

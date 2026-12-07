@@ -104,13 +104,18 @@ function unPaso(de: string, a: string): boolean {
  * The graph of one ladder: `andados` are the players to draw, `corto` the
  * shortest path (empty to leave it out), `distancias` each word's steps to
  * the goal as the server counted them.
+ *
+ * `distancias: null` is a ladder still being walked (the owner, 2026-12-07:
+ * the graph at any moment, «hasta durante una palabra»): nothing may say how
+ * far the goal is, so the rows count steps from the start instead, among
+ * the words walked, and the goal sits alone at the bottom, linked to none.
  */
 export function recorridoDe(opciones: {
   readonly inicio: string
   readonly meta: string
   readonly andados: readonly Andado[]
   readonly corto: readonly string[]
-  readonly distancias: Readonly<Record<string, number>>
+  readonly distancias: Readonly<Record<string, number>> | null
 }): Recorrido {
   const { inicio, meta, andados, corto, distancias } = opciones
   type Nodo = {
@@ -181,7 +186,9 @@ export function recorridoDe(opciones: {
     for (const [clave, p] of ultimos) aristas.push({ ...p, quien: asiento, final: enElFinal.has(clave) })
   }
 
-  const conocidas = orden.map((p) => distancias[p]).filter((d): d is number => d !== undefined)
+  const suelta = distancias === null
+  const filaDe = suelta ? filasDesdeElInicio(inicio, meta, orden) : distancias
+  const conocidas = orden.map((p) => filaDe[p]).filter((d): d is number => d !== undefined)
   const masLejos = conocidas.length > 0 ? Math.max(...conocidas) : 0
   const enCorto = new Set(corto)
   const lista: NodoRecorrido[] = orden.map((palabra) => {
@@ -189,7 +196,7 @@ export function recorridoDe(opciones: {
     return {
       palabra,
       // A word with no way to the goal sits above all the rest.
-      fila: palabra === meta ? 0 : (distancias[palabra] ?? masLejos + 1),
+      fila: palabra === meta ? 0 : (filaDe[palabra] ?? masLejos + 1),
       inicio: palabra === inicio,
       meta: palabra === meta,
       corto: enCorto.has(palabra),
@@ -204,6 +211,7 @@ export function recorridoDe(opciones: {
   for (let i = 0; i < orden.length; i++) {
     for (let j = i + 1; j < orden.length; j++) {
       const [de, a] = [orden[i], orden[j]]
+      if (suelta && (de === meta || a === meta)) continue
       if (unPaso(de, a) && !andadas.has([de, a].sort().join('>'))) conexiones.push({ de, a })
     }
   }
@@ -216,6 +224,31 @@ export function recorridoDe(opciones: {
     eventos,
     alto: Math.max(0, ...lista.map((n) => n.fila)),
   }
+}
+
+/**
+ * Rows for a ladder still being walked: the start on top, then each word by
+ * its fewest steps from the start among the words walked, and the goal
+ * alone at the bottom (row 0), an empty row apart — right under the last
+ * word it would look one step away. Says nothing a player has not seen.
+ */
+function filasDesdeElInicio(inicio: string, meta: string, palabras: readonly string[]): Record<string, number> {
+  const otras = palabras.filter((p) => p !== meta)
+  const desde = new Map<string, number>([[inicio, 0]])
+  const cola = [inicio]
+  while (cola.length > 0) {
+    const p = cola.shift()!
+    for (const q of otras) {
+      if (!desde.has(q) && unPaso(p, q)) {
+        desde.set(q, desde.get(p)! + 1)
+        cola.push(q)
+      }
+    }
+  }
+  const lejos = Math.max(0, ...desde.values())
+  const filas: Record<string, number> = {}
+  for (const p of otras) filas[p] = lejos - (desde.get(p) ?? lejos) + 2
+  return filas
 }
 
 /** Where each word goes: its row, and its place in that row (0-based) of `ancho`. */

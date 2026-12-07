@@ -128,6 +128,8 @@ export function TableroCamino({
   // The phone's back closes it, not the page (components/capa.ts).
   const [capaReglas, abrirReglas, cerrarReglas] = useCapa<true>()
   const verReglas = capaReglas !== null
+  /** The graph mid-race (the owner, 2026-12-07: «en cualquier momento»), by the ladder's place in the list. */
+  const [capaGrafo, abrirGrafo, cerrarGrafo] = useCapa<number>()
   /** A ladder just ended, held on screen for a moment. */
   const [cierre, setCierre] = useState<CaminoTerminado | null>(null)
   const empezo = reloj >= vista.inicio
@@ -146,7 +148,7 @@ export function TableroCamino({
   // A new word to stand on starts the row again from it.
   if (fila.base !== aqui) setFila({ base: aqui, letras: [...aqui], cursor: Math.min(fila.cursor, Math.max(0, [...aqui].length - 1)) })
 
-  const puedeEscribir = Boolean(propio && actual) && empezo && !termine && !enviando && !cierre && !verReglas
+  const puedeEscribir = Boolean(propio && actual) && empezo && !termine && !enviando && !cierre && !verReglas && capaGrafo === null
   const avisoDelServidor = error && tic.local - error.vez < 1800 ? mensajeDeCamino(error.code) || error.texto : null
 
   const enviarPalabra = useCallback(
@@ -219,6 +221,11 @@ export function TableroCamino({
       ? (propio.tiempo ?? 0)
       : Math.max(0, reloj - vista.inicio)
   const puntosHastaAhora = (propio?.terminadas ?? []).reduce((s, t) => s + (t.puntos ?? 0), 0)
+  // The ladder you are on, by its place in the list; else the last you ended.
+  const lugarActual = actual && propio ? (vista.pasar ? propio.enJuego : propio.terminadas.length) : null
+  const ultima = propio?.terminadas.at(-1)
+  const ultimaTerminada = ultima ? (ultima.indice ?? propio!.terminadas.length - 1) : null
+  const lugarDelGrafo = lugarActual ?? ultimaTerminada
 
   if (termine && !cierre) {
     return (
@@ -244,6 +251,16 @@ export function TableroCamino({
           <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
             <CircleHelp className="size-4" aria-hidden />
           </button>
+          {empezo && lugarDelGrafo !== null && (
+            <button
+              type="button"
+              onClick={() => abrirGrafo(lugarDelGrafo)}
+              aria-label="Ver el grafo"
+              className="text-muted-foreground hover:text-foreground p-1"
+            >
+              <Network className="size-4" aria-hidden />
+            </button>
+          )}
         </span>
         <span className="flex flex-col items-center leading-tight">
           <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino</span>
@@ -291,6 +308,10 @@ export function TableroCamino({
       </div>
 
       <Teclado activo={puedeEscribir} onTecla={tecla} />
+
+      {capaGrafo !== null && (
+        <GrafosEnJuego vista={vista} nombres={nombres} lugar={capaGrafo} lugarActual={lugarActual} onElegir={abrirGrafo} onCerrar={cerrarGrafo} />
+      )}
 
       {verReglas && (
         <div className="bg-background/95 fixed inset-0 z-30 overflow-y-auto">
@@ -546,6 +567,117 @@ function Teclado({ activo, onTecla }: { activo: boolean; onTecla: (valor: string
   )
 }
 
+/** One player's path on a ladder, for the graph: their tries, and their score once they ended it. */
+type CaminoEnGrafo = { readonly asiento: number; readonly intentos: CaminoTerminado['intentos']; readonly puntos: number | null }
+
+/**
+ * Every ladder you ended, in the list's order — with passing (Phase 134) not
+ * the order they were ended in — with each player's path on it you may see.
+ */
+function escalerasTerminadas(vista: VistaCamino) {
+  const yo = vista.propio?.asiento ?? 0
+  return (vista.propio?.terminadas ?? [])
+    .map((t, i) => ({ t, lugar: t.indice ?? i }))
+    .sort((a, b) => a.lugar - b.lugar)
+    .map(({ t, lugar }) => ({
+      secreto: t.palabra,
+      lugar,
+      caminos: [
+        { asiento: yo, intentos: t.intentos, puntos: t.puntos ?? null },
+        ...vista.rivales.flatMap((r) => {
+          // By the ladder itself: with passing (Phase 134) each ends them in their own order.
+          const suyo = r.palabras?.find((p) => p.palabra === t.palabra)
+          return suyo ? [{ asiento: r.asiento, intentos: suyo.intentos, puntos: suyo.puntos ?? null }] : []
+        }),
+      ] satisfies CaminoEnGrafo[],
+    }))
+}
+
+/**
+ * The graph mid-race: the ladder you are on — your walk so far, the goal
+ * loose, no shortest path — or any you already ended, whole, with the
+ * rivals who ended it too. A row of numbers picks which.
+ */
+function GrafosEnJuego({
+  vista,
+  nombres,
+  lugar,
+  lugarActual,
+  onElegir,
+  onCerrar,
+}: {
+  vista: VistaCamino
+  nombres: ReadonlyMap<number, string>
+  lugar: number
+  lugarActual: number | null
+  onElegir: (lugar: number) => void
+  onCerrar: () => void
+}) {
+  const yo = vista.propio?.asiento ?? 0
+  const nombre = (asiento: number) => (asiento === yo ? 'Tú' : (nombres.get(asiento) ?? '—'))
+  // Kept while the view stands: the clock re-renders the board four times a second.
+  const terminadas = useMemo(() => escalerasTerminadas(vista), [vista])
+  const intentos = vista.propio?.intentos
+  const caminoEnCurso = useMemo(() => [{ asiento: yo, intentos: intentos ?? [], puntos: null }], [yo, intentos])
+  const actual = vista.actual
+  const opciones = [
+    ...terminadas.map((e) => ({ lugar: e.lugar, enCurso: false })),
+    ...(actual && lugarActual !== null ? [{ lugar: lugarActual, enCurso: true }] : []),
+  ].sort((a, b) => a.lugar - b.lugar)
+  const terminada = terminadas.find((e) => e.lugar === lugar)
+  const enCurso = !terminada && lugar === lugarActual && actual
+  if (!terminada && !enCurso) return null
+  const arriba =
+    opciones.length > 1 ? (
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué escalera">
+        {opciones.map((o) => (
+          <button
+            key={o.lugar}
+            type="button"
+            aria-pressed={o.lugar === lugar}
+            onClick={() => onElegir(o.lugar)}
+            className={cn(
+              'flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs tabular-nums',
+              o.lugar === lugar ? 'border-foreground/40 bg-accent font-semibold' : 'text-muted-foreground hover:bg-accent',
+            )}
+          >
+            {o.lugar + 1}
+            <span className="text-muted-foreground font-normal">{o.enCurso ? '· en curso' : '✓'}</span>
+          </button>
+        ))}
+      </div>
+    ) : null
+  return terminada ? (
+    <GrafoDeEscalera
+      key={lugar}
+      numero={lugar + 1}
+      {...leerEscalera(terminada.secreto)}
+      caminos={terminada.caminos}
+      corto={vista.soluciones[terminada.secreto] ?? []}
+      distancias={vista.distancias[terminada.secreto] ?? {}}
+      yo={yo}
+      nombre={nombre}
+      onCerrar={onCerrar}
+      arriba={arriba}
+    />
+  ) : (
+    <GrafoDeEscalera
+      key={lugar}
+      numero={lugar + 1}
+      inicio={actual!.inicio}
+      meta={actual!.meta}
+      par={actual!.par}
+      caminos={caminoEnCurso}
+      corto={[]}
+      distancias={null}
+      yo={yo}
+      nombre={nombre}
+      onCerrar={onCerrar}
+      arriba={arriba}
+    />
+  )
+}
+
 /** Your race is over: the standings, then every ladder with the paths and the par path. */
 function Final({
   vista,
@@ -570,22 +702,8 @@ function Final({
   /** The ladder whose graph is open, by its place in the list. */
   // The phone's back closes it and leaves you on the finish table (components/capa.ts).
   const [grafo, abrirGrafo, cerrarGrafo] = useCapa<number>()
-  // Every ladder in view, in the list's order — with passing (Phase 134) not
-  // the order they were ended in — with each player's path on it.
-  const escaleras = (vista.propio?.terminadas ?? [])
-    .map((t, i) => ({ t, lugar: t.indice ?? i }))
-    .sort((a, b) => a.lugar - b.lugar)
-    .map(({ t }) => ({
-    secreto: t.palabra,
-    caminos: [
-      { asiento: yo!, terminado: t },
-      ...vista.rivales.flatMap((r) => {
-        // By the ladder itself: with passing (Phase 134) each ends them in their own order.
-        const suyo = r.palabras?.find((p) => p.palabra === t.palabra)
-        return suyo ? [{ asiento: r.asiento, terminado: suyo }] : []
-      }),
-    ],
-  }))
+  // Kept while the view stands: the clock re-renders the board four times a second.
+  const escaleras = useMemo(() => escalerasTerminadas(vista), [vista])
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-5 px-4 py-4">
       <header className="flex items-center justify-between">
@@ -648,14 +766,14 @@ function Final({
                 </span>
                 <span className="text-muted-foreground text-xs">par {par}</span>
               </h3>
-              {caminos.map(({ asiento, terminado }) => {
-                const camino = caminoDe(inicio, terminado.intentos)
+              {caminos.map(({ asiento, intentos, puntos }) => {
+                const camino = caminoDe(inicio, intentos)
                 return (
                   <p key={asiento} className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
                     <span className={cn('w-14 shrink-0 truncate', asiento === yo && 'font-semibold')}>{nombre(asiento)}</span>
                     <span className="font-mono tracking-wide">{camino.join(' · ')}</span>
                     <span className="text-muted-foreground tabular-nums">
-                      ({puntosYPistas(terminado.puntos ?? camino.length - 1 - par, pistasDe(terminado.intentos))})
+                      ({puntosYPistas(puntos ?? camino.length - 1 - par, pistasDe(intentos))})
                     </span>
                   </p>
                 )
@@ -683,10 +801,11 @@ function Final({
       {grafo !== null && escaleras[grafo] && (
         <GrafoDeEscalera
           numero={grafo + 1}
-          secreto={escaleras[grafo].secreto}
+          {...leerEscalera(escaleras[grafo].secreto)}
           caminos={escaleras[grafo].caminos}
+          corto={vista.soluciones[escaleras[grafo].secreto] ?? []}
+          distancias={vista.distancias[escaleras[grafo].secreto] ?? {}}
           yo={yo!}
-          vista={vista}
           nombre={nombre}
           onCerrar={cerrarGrafo}
         />
@@ -710,22 +829,32 @@ function Final({
  */
 function GrafoDeEscalera({
   numero,
-  secreto,
+  inicio,
+  meta,
+  par,
   caminos,
+  corto,
+  distancias,
   yo,
-  vista,
   nombre,
   onCerrar,
+  arriba,
 }: {
   numero: number
-  secreto: string
-  caminos: readonly { asiento: number; terminado: CaminoTerminado }[]
+  inicio: string
+  meta: string
+  par: number
+  caminos: readonly CaminoEnGrafo[]
+  corto: readonly string[]
+  /** Null for the ladder you are still on: the goal stays loose and the shortest path hidden. */
+  distancias: Readonly<Record<string, number>> | null
   yo: number
-  vista: VistaCamino
   nombre: (asiento: number) => string
   onCerrar: () => void
+  /** Over the graph: which ladder, when there is a choice (the board, mid-race). */
+  arriba?: ReactNode
 }) {
-  const { inicio, meta, par } = leerEscalera(secreto)
+  const enCurso = distancias === null
   /** Seat → colour slot, for the players shown. You first. */
   const [colorDe, setColorDe] = useState<ReadonlyMap<number, number>>(() => new Map([[yo, 0]]))
   const [verCorto, setVerCorto] = useState(true)
@@ -747,18 +876,18 @@ function GrafoDeEscalera({
     () =>
       caminos
         .filter(({ asiento }) => colorDe.has(asiento))
-        .map(({ asiento, terminado }) => ({
+        .map(({ asiento, intentos }) => ({
           asiento,
           nombre: nombre(asiento),
-          intentos: terminado.intentos,
+          intentos,
           color: COLORES_DE_JUGADOR[colorDe.get(asiento)!],
         })),
     // `nombre` is rebuilt on every render of the table; the names it gives are not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [caminos, colorDe],
   )
-  const corto = vista.soluciones[secreto] ?? []
   const varios = caminos.length > 1
+  const conCorto = verCorto && !enCurso
   return (
     <VentanaDelGrafo
       titulo={
@@ -769,11 +898,16 @@ function GrafoDeEscalera({
       }
       onCerrar={onCerrar}
     >
+      {arriba}
       <div className="flex items-start justify-between gap-3">
         <p className="text-muted-foreground text-xs">
-          {forma === 'filas'
-            ? 'Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo.'
-            : 'Todas las conexiones por igual; cada camino es su color. El inicio arriba, la meta abajo.'}{' '}
+          {enCurso
+            ? forma === 'filas'
+              ? 'Vas en camino: cada fila es cuántos pasos hay desde el inicio, arriba. La meta queda suelta abajo; el camino más corto aparece cuando llegues.'
+              : 'Vas en camino: todas las conexiones por igual. La meta queda suelta abajo; el camino más corto aparece cuando llegues.'
+            : forma === 'filas'
+              ? 'Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo.'
+              : 'Todas las conexiones por igual; cada camino es su color. El inicio arriba, la meta abajo.'}{' '}
           Toca una palabra para ver más.
         </p>
         <div className="flex shrink-0 rounded-md border p-0.5 text-xs" role="group" aria-label="Cómo dibujarlo">
@@ -792,9 +926,9 @@ function GrafoDeEscalera({
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué caminos ver">
         {varios &&
-          caminos.map(({ asiento, terminado }) => {
+          caminos.map(({ asiento, intentos, puntos }) => {
             const activo = colorDe.has(asiento)
-            const pasos = caminoDe(inicio, terminado.intentos).length - 1
+            const pasos = caminoDe(inicio, intentos).length - 1
             return (
               <button
                 key={asiento}
@@ -814,11 +948,12 @@ function GrafoDeEscalera({
                 />
                 {nombre(asiento)}
                 <span className="text-muted-foreground tabular-nums">
-                  {pasos} · {puntosYPistas(terminado.puntos ?? pasos - par, pistasDe(terminado.intentos))}
+                  {pasos} · {puntosYPistas(puntos ?? pasos - par, pistasDe(intentos))}
                 </span>
               </button>
             )
           })}
+        {!enCurso && (
         <button
           type="button"
           aria-pressed={verCorto}
@@ -831,6 +966,7 @@ function GrafoDeEscalera({
           <span className="h-1.5 w-3.5 rounded-full" style={{ background: verCorto ? VERDE_DEL_CORTO : undefined, opacity: 0.7 }} aria-hidden />
           El corto <span className="text-muted-foreground tabular-nums">{par}</span>
         </button>
+        )}
         <button
           type="button"
           aria-pressed={verCallejones}
@@ -848,15 +984,15 @@ function GrafoDeEscalera({
           Hasta {MAX_A_LA_VEZ} a la vez, para que los colores se distingan: quita uno para ver otro.
         </p>
       )}
-      <LeyendaDelGrafo tinta={varios ? undefined : COLORES_DE_JUGADOR[0]} conCallejones={verCallejones} conCorto={verCorto} />
+      <LeyendaDelGrafo tinta={varios ? undefined : COLORES_DE_JUGADOR[0]} conCallejones={verCallejones} conCorto={conCorto} />
       <GrafoDeCamino
         inicio={inicio}
         meta={meta}
         par={par}
         andados={andados}
-        corto={corto}
-        distancias={vista.distancias[secreto] ?? {}}
-        verCorto={verCorto}
+        corto={enCurso ? [] : corto}
+        distancias={distancias}
+        verCorto={conCorto}
         verCallejones={verCallejones}
         forma={forma}
       />

@@ -116,4 +116,25 @@ describe('the layout', () => {
     expect(new Set(fila4.map((l) => l.columna)).size).toBe(2)
     expect(lugares.get('MAGA')).toEqual({ fila: 2, columna: 0, ancho: 1 })
   })
+
+  it('while the ladder is still being walked: rows from the start, no shortest path, the goal loose', () => {
+    const r = recorridoDe({
+      inicio: 'MAPA',
+      meta: 'FUGA',
+      corto: [],
+      distancias: null,
+      // MUGA is one step from FUGA: still, nothing links them until you get there.
+      andados: [{ asiento: 0, intentos: intentos('MAPO', 'MAPA', 'MAGA', 'MUGA') }],
+    })
+    const nodo = (p: string) => r.nodos.find((n) => n.palabra === p)!
+    expect(nodo('MAPA').fila).toBe(4)
+    expect(nodo('MAPO').fila).toBe(3)
+    expect(nodo('MAGA').fila).toBe(3)
+    // An empty row between the last word and the goal: it must not look one step away.
+    expect(nodo('MUGA')).toMatchObject({ fila: 2, finales: [0] })
+    expect(nodo('FUGA')).toMatchObject({ meta: true, fila: 0, corto: false })
+    expect(r.nodos.some((n) => n.corto)).toBe(false)
+    expect(r.aristas.every((a) => a.quien === 0)).toBe(true)
+    expect([...r.aristas, ...r.conexiones].some((c) => c.de === 'FUGA' || c.a === 'FUGA')).toBe(false)
+  })
 })

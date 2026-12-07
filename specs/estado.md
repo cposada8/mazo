@@ -378,6 +378,15 @@ solver. `roadmap.md` has the phases:
 9. ~~Phase 120 — La tabla, en plena carrera.~~ ✅ On dev.
 
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
+Phases 129–135 **released as v2.9.0 on 2026-12-07**, with
+`prisma/sql/130-pistas.sql` and `134-pasar.sql` applied to `mazo` first:
+Camino's par is the real shortest path; hints (the letter, then the word,
+the host's switch); «Ver el grafo» by rows or as a network, every player's
+path and every link; passing and coming back in the three races (the
+host's switch, off by default); the phone's back closes those layers.
+Smoke-tested on production through the API (a hint, a pass), the partida
+deleted after.
+
 Phase 123 (palabras de interés) and Milestone 11, Camino de palabras
 (124–128), **released as v2.8.0 on 2026-12-04**, with
 `prisma/sql/123-palabras-de-interes.sql` and `125-dificultad.sql` applied
