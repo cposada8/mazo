@@ -11,13 +11,15 @@
  * is this player's view, built by the server.
  */
 
-import { CircleHelp, CornerUpLeft, Delete, LogOut, X } from 'lucide-react'
+import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
-import type { CaminoTerminado, VistaCamino } from '@/lib/engine/camino'
+import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { cn } from '@/lib/utils'
 
 const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
+/** What asks the server for a hint (the engine's `PISTA`): no word has a «?». */
+const PISTA = '?'
 /** How long an ended ladder stays on screen before the next comes in. */
 const MS_FIN_DE_CAMINO = 1_800
 
@@ -31,11 +33,33 @@ export function leerEscalera(secreto: string) {
 function caminoDe(inicio: string, intentos: readonly { palabra: string }[]): string[] {
   const camino = [inicio]
   for (const { palabra } of intentos) {
+    if (palabra === PISTA) continue
     const ya = camino.indexOf(palabra)
     if (ya >= 0) camino.length = ya + 1
     else camino.push(palabra)
   }
   return camino
+}
+
+/** Hints asked on a ladder (Phase 130). */
+function pistasDe(intentos: readonly { palabra: string }[]): number {
+  return intentos.filter((i) => i.palabra === PISTA).length
+}
+
+/** «+2 · 1 pista»: a score, and the hints in it when there were any. */
+function puntosYPistas(puntos: number, pistas: number): string {
+  return pistas === 0 ? textoDePuntos(puntos) : `${textoDePuntos(puntos)} · ${pistas} ${pistas === 1 ? 'pista' : 'pistas'}`
+}
+
+const ORDINALES = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta']
+
+/** What a hint says, in words. */
+export function textoDePista(pista: Pista): string {
+  if (pista.faltan === null) return 'Desde aquí no se llega a la meta: devuélvete.'
+  const faltan = `Te ${pista.faltan === 1 ? 'falta 1 paso' : `faltan ${pista.faltan} pasos`}`
+  if (pista.nivel === 1 || pista.letra === undefined) return `${faltan}.`
+  if (pista.nivel === 2) return `${faltan}: cambia la ${ORDINALES[pista.letra]} letra.`
+  return `${faltan}: prueba ${pista.siguiente}.`
 }
 
 /** A score as golf says it: «par», «+2», «−1». */
@@ -53,6 +77,8 @@ export function mensajeDeCamino(code: string): string {
       return 'No está en el diccionario.'
     case 'LARGO':
       return 'Faltan letras.'
+    case 'SIN_PISTAS':
+      return 'Esta carrera es sin pistas.'
     default:
       return ''
   }
@@ -241,6 +267,9 @@ export function TableroCamino({
             vez={error?.vez ?? 0}
             onVolver={(palabra) => puedeEscribir && void enviarPalabra(palabra)}
             onCursor={(cursor) => setFila((f) => ({ ...f, cursor }))}
+            conPistas={vista.conPistas}
+            pistas={actual.pistas}
+            onPista={() => puedeEscribir && void enviarPalabra(PISTA)}
           />
         ) : null}
       </div>
@@ -271,6 +300,7 @@ function Fichas({
   meta,
   tam = 'md',
   cursor,
+  marcada,
   onFicha,
 }: {
   palabra: string
@@ -278,6 +308,8 @@ function Fichas({
   meta?: string
   tam?: 'sm' | 'md'
   cursor?: number
+  /** The letter a hint says to change (Phase 130). */
+  marcada?: number
   onFicha?: (i: number) => void
 }) {
   const letras = [...palabra]
@@ -294,6 +326,7 @@ function Fichas({
           enSuSitio ? 'border-[oklch(0.6_0.12_148)] bg-[oklch(0.6_0.12_148)]/15' : 'border-border',
           cambio && 'ring-2 ring-amber-500 ring-offset-1 ring-offset-background',
           cursor === i && 'border-foreground border-2',
+          marcada === i && 'outline-2 outline-offset-2 outline-dashed outline-sky-500',
         )
         return onFicha ? (
           <button key={i} type="button" onClick={() => onFicha(i)} className={clase} aria-label={`Letra ${i + 1}: ${letra}`}>
@@ -320,6 +353,9 @@ function Escalera({
   vez,
   onVolver,
   onCursor,
+  conPistas,
+  pistas,
+  onPista,
 }: {
   inicio: string
   meta: string
@@ -331,12 +367,18 @@ function Escalera({
   vez: number
   onVolver: (palabra: string) => void
   onCursor: (i: number) => void
+  conPistas: boolean
+  pistas: readonly Pista[]
+  onPista: () => void
 }) {
   const pasos = camino.length - 1
+  const pista = pistas.at(-1)
+  // All a hint can say from here is said: the word itself, or that there is no way on.
+  const sinMas = pista !== undefined && (pista.nivel === 3 || pista.faltan === null)
   const final = useRef<HTMLDivElement>(null)
   useEffect(() => {
     final.current?.scrollIntoView({ block: 'nearest' })
-  }, [camino.length])
+  }, [camino.length, pistas.length])
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
       <p className="text-muted-foreground shrink-0 text-xs">
@@ -374,10 +416,33 @@ function Escalera({
       </ol>
 
       <div key={aviso ? vez : 'fila'} className={cn('flex flex-col items-center gap-1 pt-1', aviso && 'palabras-sacude')}>
-        <Fichas palabra={fila.letras.join('')} anterior={fila.base} meta={meta} cursor={activo ? fila.cursor : undefined} onFicha={activo ? onCursor : undefined} />
+        <Fichas
+          palabra={fila.letras.join('')}
+          anterior={fila.base}
+          meta={meta}
+          cursor={activo ? fila.cursor : undefined}
+          marcada={pista && pista.nivel >= 2 ? pista.letra : undefined}
+          onFicha={activo ? onCursor : undefined}
+        />
         <p className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
-          {aviso ?? (activo ? 'Toca una letra y escribe la nueva.' : '')}
+          {aviso ?? (activo && !pista ? 'Toca una letra y escribe la nueva.' : '')}
         </p>
+        {pista && (
+          <p className="text-sky-700 dark:text-sky-300 flex items-center gap-1.5 text-sm font-medium" aria-live="polite">
+            <Lightbulb className="size-4 shrink-0" aria-hidden />
+            {textoDePista(pista)}
+          </p>
+        )}
+        {conPistas && activo && !sinMas && (
+          <button
+            type="button"
+            onClick={onPista}
+            className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs"
+          >
+            <Lightbulb className="size-3.5" aria-hidden />
+            {pista ? 'Otra pista' : 'Pista'} <span className="tabular-nums">(+1)</span>
+          </button>
+        )}
         <div ref={final} />
       </div>
       </div>
@@ -394,6 +459,7 @@ function FinDeCamino({ terminado }: { terminado: CaminoTerminado }) {
   const { inicio, meta, par } = leerEscalera(terminado.palabra)
   const camino = caminoDe(inicio, terminado.intentos)
   const puntos = terminado.puntos ?? camino.length - 1 - par
+  const pistas = pistasDe(terminado.intentos)
   return (
     <div className="animate-in fade-in flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-semibold">¡Llegaste!</p>
@@ -401,6 +467,11 @@ function FinDeCamino({ terminado }: { terminado: CaminoTerminado }) {
         {inicio} → {meta} en {camino.length - 1} {camino.length - 1 === 1 ? 'paso' : 'pasos'} · par {par}
       </p>
       <p className="text-3xl font-bold tabular-nums">{textoDePuntos(puntos)}</p>
+      {pistas > 0 && (
+        <p className="text-muted-foreground text-sm">
+          con {pistas} {pistas === 1 ? 'pista' : 'pistas'}
+        </p>
+      )}
     </div>
   )
 }
@@ -558,7 +629,9 @@ function Final({
                   <p key={asiento} className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
                     <span className={cn('w-14 shrink-0 truncate', asiento === yo && 'font-semibold')}>{nombre(asiento)}</span>
                     <span className="font-mono tracking-wide">{camino.join(' · ')}</span>
-                    <span className="text-muted-foreground tabular-nums">({textoDePuntos(terminado.puntos ?? camino.length - 1 - par)})</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      ({puntosYPistas(terminado.puntos ?? camino.length - 1 - par, pistasDe(terminado.intentos))})
+                    </span>
                   </p>
                 )
               })}

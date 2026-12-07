@@ -57,6 +57,8 @@ model Partida {
   vidas            Int @default(3)
   /// Camino de palabras' difficulty (Phase 125): 'facil' | 'media' | 'dificil'.
   dificultad       String @default("media")
+  /// Camino de palabras' hints (Phase 130): may a player ask for one.
+  pistas           Boolean @default(true)
   /// Minutes a missed word adds in «Palabras límite» (Phase 94); 0 is none.
   castigo          Int @default(2)
   /// Minutes «Palabras límite» waits after the first finish (Phase 95); 0 is

@@ -4682,7 +4682,7 @@ RABO → ODIO dealt at par 7 — the real distance — with RAMO walked into and
 back out of, then RATO, RUTO, AUTO, APTO, APIO, ADIO, ODIO at par, the
 same path shown as «El corto».
 
-### Phase 130 — Pistas en Camino
+### Phase 130 — Pistas en Camino ✅
 *Designed for Camino, where the graph makes a hint exact. Palabras and
 Punto y Fama could have theirs (a letter in its place; a digit that is
 in the number) — the owner's call, after this one is played.*
@@ -4712,6 +4712,21 @@ start:
 ladder, each from the word you are on (go into a dead end, ask, come
 back, ask: the count changes); the score adds them; with Pistas: no the
 button is not there and the server refuses one.
+
+**Done.** A new column `pistas` (`130-pistas.sql`, on `mazo-dev`), on by
+default; the lobby's «Pistas» switch, and «con / sin pistas» in what the
+host chose. In the engine a hint rides among the steps as `?` with its
+`pista` — level, the word it was asked from, steps left, the letter, the
+word — so reloads, the score and the coming graph all see it; the race's
+state carries `pistas`, and races dealt before have them off. **The level
+counts the hints since the last step**: a step, or going back, starts again
+at «te faltan». After the third, the button goes (all is said); from a
+word with no way on, the hint says so. The board shows the hint under the
+row, the letter to change ringed in dashed blue, «+1» on the button; the
+finish table says «(+4 · 4 pistas)». In the browser: PANEL → YACER, par
+4 — three hints from PANEL (4 steps; the fifth letter; PANES), PANES,
+one hint from there (3 steps), PACES, PACER, YACER: «+4 · 4 pistas»; with
+the switch off, no button.
 
 ### Phase 131 — El grafo de un camino: los datos
 Every word a player typed is already kept, in order — going back is a try

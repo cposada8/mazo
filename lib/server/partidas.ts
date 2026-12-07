@@ -97,6 +97,7 @@ type FilaPartida = {
   espera: number
   encadenadas: boolean
   dificultad: string
+  pistas: boolean
   verDescarte: boolean
   verHistorial: boolean
   asientos: {
@@ -136,6 +137,7 @@ function publicar(fila: FilaPartida): PartidaGuardada {
     espera: fila.espera,
     encadenadas: fila.encadenadas,
     dificultad: fila.dificultad,
+    pistas: fila.pistas,
     verDescarte: fila.verDescarte,
     verHistorial: fila.verHistorial,
     asientos: [...fila.asientos]
@@ -577,6 +579,7 @@ export async function actualizarAjustes(opciones: {
   verDescarte?: boolean
   verHistorial?: boolean
   dificultad?: string
+  pistas?: boolean
 }): Promise<ResultadoDeLobby> {
   const acceso = await comoHost(opciones.codigo, opciones.secreto)
   if (!acceso.ok) return acceso
@@ -633,6 +636,7 @@ export async function actualizarAjustes(opciones: {
       ...(esMinutosDeEspera(opciones.espera) ? { espera: opciones.espera } : {}),
       ...(typeof opciones.encadenadas === 'boolean' ? { encadenadas: opciones.encadenadas } : {}),
       ...(camino && esDificultad(opciones.dificultad) ? { dificultad: opciones.dificultad } : {}),
+      ...(camino && typeof opciones.pistas === 'boolean' ? { pistas: opciones.pistas } : {}),
       ...(opciones.verDescarte !== undefined
         ? { verDescarte: opciones.verDescarte }
         : {}),
@@ -757,6 +761,7 @@ export async function empezar(opciones: {
           modo: modoValido(fila.modo),
           minutos: fila.minutos,
           espera: fila.espera,
+          pistas: fila.pistas,
         })
     : juego === 'puntoyfama'
       ? empezarPuntoYFama({

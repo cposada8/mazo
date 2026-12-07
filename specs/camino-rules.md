@@ -64,6 +64,20 @@ scored like golf — steps over par.
 - **Difficulty is par** (Mazo's call): fácil 3–4 steps, media 5–6, difícil
   7–9. Only pairs with a path at that par are dealt — never a dead pair.
 
+## Hints
+
+- **The host chooses** in the lobby: hints on or off — on by default
+  (the owner, 2026-12-07: «una opción que se activa o se desactiva»).
+- A hint is asked **from the word you are on**. Each one asked there says
+  more: (1) how many steps are left to the goal — asked again after a
+  wrong turn, it tells whether you are getting closer; (2) which letter to
+  change; (3) the next word of a shortest path, the most common one when
+  several tie. After a step, the next hint starts again at (1). From a
+  word the goal cannot be reached from, it says so.
+- **Each hint adds 1** to the ladder's score (Mazo's call). In a race,
+  rivals see how many hints a path took once the ladder is ended — never
+  which.
+
 ## The race
 
 Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
@@ -89,6 +103,5 @@ Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
 
 ## Later
 
-A hint — the next word of a shortest path from where you are, at a cost of
-steps; a daily ladder; statistics; a view of the graph itself
-(«Ver el grafo»).
+A daily ladder; statistics; a view of the graph itself («Ver el grafo»,
+the roadmap's Phases 131–133).

@@ -178,6 +178,7 @@ export function Lobby({
             ...(accion.castigo !== undefined ? { castigo: accion.castigo } : {}),
             ...(accion.espera !== undefined ? { espera: accion.espera } : {}),
             ...(accion.encadenadas !== undefined ? { encadenadas: accion.encadenadas } : {}),
+            ...(accion.pistas !== undefined ? { pistas: accion.pistas } : {}),
             ...(accion.verDescarte !== undefined
               ? { verDescarte: accion.verDescarte }
               : {}),
@@ -460,6 +461,7 @@ export function Lobby({
             onDificultad={(dificultad) => ajustar({ dificultad })}
             onMinutos={(minutos) => ajustar({ minutos })}
             onEspera={(espera) => ajustar({ espera })}
+            onPistas={(pistas) => ajustar({ pistas })}
           />
         ) : (
           <section className="text-muted-foreground flex flex-col gap-1 text-sm">
@@ -470,6 +472,7 @@ export function Lobby({
                 : `${partida.palabras} ${partida.palabras === 1 ? 'camino' : 'caminos'}`}
               {' · '}
               {NOMBRE_DE_DIFICULTAD[partida.dificultad as Dificultad] ?? 'Media'} · palabras de {partida.largo} letras
+              {partida.pistas ? ' · con pistas' : ' · sin pistas'}
             </p>
           </section>
         )
@@ -997,9 +1000,11 @@ function AjustesCamino({
   onDificultad,
   onMinutos,
   onEspera,
+  onPistas,
 }: {
   partida: NonNullable<VistaDeLobby['partida']>
   onModo: (modo: 'palabras' | 'tiempo') => void
+  onPistas: (pistas: boolean) => void
   onCaminos: (caminos: number) => void
   onLargo: (largo: number) => void
   onDificultad: (dificultad: Dificultad) => void
@@ -1085,6 +1090,16 @@ function AjustesCamino({
           onCambiar={onMinutos}
         />
       )}
+      <Interruptor
+        titulo="Pistas"
+        detalle={
+          partida.pistas
+            ? 'Cada jugador puede pedir pistas: cuántos pasos le faltan, qué letra cambiar, qué palabra probar. Cada una suma 1.'
+            : 'Sin pistas: cada uno encuentra el camino solo.'
+        }
+        activo={partida.pistas}
+        onCambiar={onPistas}
+      />
     </section>
   )
 }

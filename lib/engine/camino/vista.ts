@@ -9,7 +9,7 @@
 import { bolsaDe, tableroDe } from '../comun/carrera'
 import { type VistaCarrera, vistaCarrera } from '../comun/vista-carrera'
 import { caminoMasCorto, grafoDe } from './grafo'
-import { type EstadoCamino, type IntentoCamino, caminoDe, leerEscalera } from './partida'
+import { type EstadoCamino, type IntentoCamino, type Pista, caminoDe, leerEscalera, pistasAqui } from './partida'
 
 export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
   /** Your ladder in play and your path on it; null when you are done or have no board. */
@@ -18,7 +18,11 @@ export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
     readonly meta: string
     readonly par: number
     readonly camino: readonly string[]
+    /** The hints asked from the word you are on, in order (Phase 130). */
+    readonly pistas: readonly Pista[]
   } | null
+  /** May a hint be asked in this race (Phase 130). */
+  readonly conPistas: boolean
   /** Steps on each rival's path on the ladder they are on, by seat. */
   readonly pasos: Readonly<Record<number, number>>
   /** A shortest path — the one with the most common words — for every ladder ended in view. */
@@ -37,7 +41,11 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
 
   const mio = base.propio && !base.cerrada ? enJuego(asiento) : null
   const actual = mio
-    ? { ...leerEscalera(mio.secreto), camino: caminoDe(mio.secreto, mio.tablero.intentos) }
+    ? {
+        ...leerEscalera(mio.secreto),
+        camino: caminoDe(mio.secreto, mio.tablero.intentos),
+        pistas: pistasAqui(mio.tablero.intentos),
+      }
     : null
 
   const pasos: Record<number, number> = {}
@@ -59,5 +67,5 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
     soluciones[secreto] = caminoMasCorto(grafo, inicio, meta) ?? [inicio, meta]
   }
 
-  return { ...base, actual, pasos, soluciones }
+  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones }
 }

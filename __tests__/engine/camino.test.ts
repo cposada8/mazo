@@ -12,6 +12,8 @@ import {
   escribirEscalera,
   grafoDe,
   MAX_RARAS,
+  PISTA,
+  pistaPara,
   leerEscalera,
   repartirEscaleras,
   vistaCamino,
@@ -227,7 +229,7 @@ describe('what a player sees', () => {
     let estado = paso(e0, 1, camino[1]).estado
     estado = paso(estado, 1, camino[2]).estado
     const v = vistaCamino(estado, 0, T + 10)
-    expect(v.actual).toEqual({ ...escalera, camino: [escalera.inicio] })
+    expect(v.actual).toEqual({ ...escalera, camino: [escalera.inicio], pistas: [] })
     expect(v.pasos[1]).toBe(2)
     const texto = JSON.stringify(v)
     expect(texto).not.toContain(camino[1])
@@ -253,5 +255,71 @@ describe('a race', () => {
     expect(leerEscalera(e.bolsa[0]).par).toBeGreaterThanOrEqual(3)
     const reloj = empezarCamino({ seed: 'x', caminos: 3, dificultad: 'facil', largo: 5, asientos: [0], ahora: T0, modo: 'tiempo', minutos: 5 })
     expect(reloj.bolsa.length).toBeGreaterThan(10)
+  })
+})
+
+describe('hints (Phase 130)', () => {
+  /** A race of one ladder with hints on. */
+  function conPistas(pistas = true) {
+    const { escalera, camino, estado } = unaEscalera()
+    return { escalera, camino, estado: { ...estado, pistas } as EstadoCamino }
+  }
+
+  it('says more each time from the same word: steps left, the letter, the word', () => {
+    const { escalera, camino, estado: e0 } = conPistas()
+    let estado = e0
+    const dichas = []
+    for (let i = 0; i < 3; i++) {
+      estado = paso(estado, 0, PISTA).estado as EstadoCamino
+      dichas.push(vistaCamino(estado, 0, T + 10).actual!.pistas.at(-1)!)
+    }
+    expect(dichas.map((p) => p.nivel)).toEqual([1, 2, 3])
+    expect(dichas.every((p) => p.desde === escalera.inicio && p.faltan === escalera.par)).toBe(true)
+    const siguiente = dichas[2].siguiente!
+    expect(esPaso(escalera.inicio, siguiente)).toBe(true)
+    expect(distanciasDesde(grafo, siguiente).get(escalera.meta)).toBe(escalera.par - 1)
+    expect([...escalera.inicio][dichas[1].letra!]).not.toBe([...siguiente][dichas[1].letra!])
+    // Hints are not steps.
+    expect(caminoDe(estado.bolsa[0], estado.tableros[0].intentos)).toEqual([escalera.inicio])
+    expect(camino.length - 1).toBe(escalera.par)
+  })
+
+  it('starts again from a new word, counts from there, and shows a dead end', () => {
+    const { escalera, camino, estado: e0 } = conPistas()
+    let estado = paso(e0, 0, PISTA).estado as EstadoCamino
+    estado = paso(estado, 0, camino[1]).estado as EstadoCamino
+    const aqui = pistaPara(estado.bolsa[0], estado.tableros[0].intentos, 5)
+    expect(aqui).toMatchObject({ nivel: 1, desde: camino[1], faltan: escalera.par - 1 })
+    // Walked away from the goal: the count says so.
+    const lejos = grafo.vecinos(camino[1]).find((v) => (distanciasDesde(grafo, v).get(escalera.meta) ?? 0) > escalera.par - 1)
+    if (lejos) {
+      estado = paso(estado, 0, lejos).estado as EstadoCamino
+      expect(pistaPara(estado.bolsa[0], estado.tableros[0].intentos, 5).faltan).toBeGreaterThan(escalera.par - 1)
+    }
+  })
+
+  it('cost one point each', () => {
+    const { camino, estado: e0 } = conPistas()
+    let estado = paso(e0, 0, PISTA).estado as EstadoCamino
+    estado = paso(estado, 0, PISTA).estado as EstadoCamino
+    let ultimo
+    for (const palabra of camino.slice(1)) {
+      ultimo = paso(estado, 0, palabra)
+      estado = ultimo.estado as EstadoCamino
+    }
+    expect(ultimo!.termino).toMatchObject({ acertada: true, puntos: 2 })
+  })
+
+  it('are refused when the race has them off, and in races dealt before them', () => {
+    const { estado } = conPistas(false)
+    expect(darPaso(estado, 0, PISTA, T)).toEqual({ ok: false, code: 'SIN_PISTAS' })
+    const { estado: antiguo } = unaEscalera()
+    expect(darPaso(antiguo, 0, PISTA, T)).toEqual({ ok: false, code: 'SIN_PISTAS' })
+    expect(vistaCamino(antiguo, 0, T).conPistas).toBe(false)
+  })
+
+  it('are dealt on, or off, as the host chose', () => {
+    expect(empezarCamino({ seed: 'x', caminos: 1, dificultad: 'facil', largo: 5, asientos: [0], ahora: T0, pistas: true }).pistas).toBe(true)
+    expect(empezarCamino({ seed: 'x', caminos: 1, dificultad: 'facil', largo: 5, asientos: [0], ahora: T0 }).pistas).toBe(false)
   })
 })

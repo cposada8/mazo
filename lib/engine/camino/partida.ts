@@ -17,18 +17,47 @@ import {
   type Regla,
   type TableroDe,
   type Terminada,
+  bolsaDe,
+  cerrada,
   empezarCarrera,
   intentarEn,
   largoDe,
+  porPoner,
+  tableroDe,
+  termino,
 } from '../comun/carrera'
 import { createRng } from '../comun/random'
 import { normalizar } from '../comun/diccionario/listas'
 import { type Dificultad, PAR_DE } from './opciones'
-import { comunesPorElCamino, distanciasDesde, esPaso, grafoDe } from './grafo'
+import { caminoMasCorto, comunesPorElCamino, distanciasDesde, esPaso, grafoDe } from './grafo'
 
-/** A step: the word it reaches. `palabra` because the race calls every try that. */
-export type IntentoCamino = { readonly palabra: string; readonly encadenado?: boolean }
-export type EstadoCamino = EstadoCarrera<IntentoCamino>
+/**
+ * A hint (Phase 130), asked from the word you are on. Each one asked there
+ * says more: the steps left, then the letter to change, then the word.
+ */
+export type Pista = {
+  readonly nivel: 1 | 2 | 3
+  /** The word it was asked from. */
+  readonly desde: string
+  /** Steps from there to the goal; null when the goal cannot be reached from there. */
+  readonly faltan: number | null
+  /** Level 2 on: the letter to change, 0-based. */
+  readonly letra?: number
+  /** Level 3: the next word of a shortest path. */
+  readonly siguiente?: string
+}
+
+/**
+ * A step: the word it reaches. `palabra` because the race calls every try
+ * that. A hint rides among the steps, in order, as `PISTA` with its `pista`
+ * — so a reload, the score and the graph all see when it was asked.
+ */
+export type IntentoCamino = { readonly palabra: string; readonly encadenado?: boolean; readonly pista?: Pista }
+/** Hints on or off for the whole race (Phase 130); absent in races dealt before: off. */
+export type EstadoCamino = EstadoCarrera<IntentoCamino> & { readonly pistas?: boolean }
+
+/** What a phone sends to ask for a hint: never a word, since no word has a «?». */
+export const PISTA = '?'
 export type TableroCamino = TableroDe<IntentoCamino>
 export type CaminoTerminado = Terminada<IntentoCamino>
 
@@ -50,11 +79,24 @@ export function leerEscalera(secreto: string): Escalera {
 export function caminoDe(secreto: string, intentos: readonly { palabra: string }[]): string[] {
   const camino = [leerEscalera(secreto).inicio]
   for (const { palabra } of intentos) {
+    if (palabra === PISTA) continue
     const ya = camino.indexOf(palabra)
     if (ya >= 0) camino.length = ya + 1
     else camino.push(palabra)
   }
   return camino
+}
+
+/** Hints asked on a ladder, in all (Phase 130). */
+export function pistasDe(intentos: readonly { palabra: string }[]): number {
+  return intentos.filter((i) => i.palabra === PISTA).length
+}
+
+/** The hints asked since the last step — from the word you are on. */
+export function pistasAqui(intentos: readonly IntentoCamino[]): Pista[] {
+  const aqui: Pista[] = []
+  for (let i = intentos.length - 1; i >= 0 && intentos[i].pista; i--) aqui.unshift(intentos[i].pista!)
+  return aqui
 }
 
 /** Steps a path has taken: its words but the start. */
@@ -83,7 +125,8 @@ export const REGLA_CAMINO: Regla<IntentoCamino> = {
   // Golf: steps over par. Par is the real shortest path (Phase 129), so
   // never under it — but in ladders dealt before, through «known» words
   // only, a shortcut could be. Dead ends walked back out of cost time, not steps.
-  puntos: (intentos, secreto) => pasosDe(secreto, intentos) - leerEscalera(secreto).par,
+  // A hint costs one (Phase 130).
+  puntos: (intentos, secreto) => pasosDe(secreto, intentos) - leerEscalera(secreto).par + pistasDe(intentos),
 }
 
 // --------------------------------------------------------------- dealing
@@ -144,6 +187,8 @@ export function empezarCamino(opciones: {
   minutos?: number
   /** Minutes the race waits after the first finish; 0 or absent: no limit. */
   espera?: number
+  /** May a player ask for a hint (Phase 130). */
+  pistas?: boolean
 }): EstadoCamino {
   const conTiempo = opciones.modo === 'tiempo'
   const escaleras = repartirEscaleras({
@@ -152,7 +197,7 @@ export function empezarCamino(opciones: {
     dificultad: opciones.dificultad,
     largo: opciones.largo,
   })
-  return empezarCarrera<IntentoCamino>({
+  const carrera = empezarCarrera<IntentoCamino>({
     ...opciones,
     bolsa: escaleras.map(escribirEscalera),
     largo: opciones.largo,
@@ -160,9 +205,49 @@ export function empezarCamino(opciones: {
     // Nothing is ever missed: a ladder is walked until its goal.
     castigo: 0,
   })
+  return { ...carrera, pistas: opciones.pistas ?? false }
 }
 
-/** One step, or one step back, by one player. Refused ones cost nothing. */
+/** The hint one more ask gives from where `intentos` stand on `secreto`. */
+export function pistaPara(secreto: string, intentos: readonly IntentoCamino[], largo: number): Pista {
+  const grafo = grafoDe(largo)
+  const { meta } = leerEscalera(secreto)
+  const camino = caminoDe(secreto, intentos)
+  const desde = camino[camino.length - 1]
+  const nivel = Math.min(3, pistasAqui(intentos).length + 1) as 1 | 2 | 3
+  const corto = caminoMasCorto(grafo, desde, meta)
+  if (!corto) return { nivel: 1, desde, faltan: null }
+  const faltan = corto.length - 1
+  if (nivel === 1) return { nivel, desde, faltan }
+  const siguiente = corto[1]
+  const letra = [...desde].findIndex((l, i) => [...siguiente][i] !== l)
+  return nivel === 2 ? { nivel, desde, faltan, letra } : { nivel, desde, faltan, letra, siguiente }
+}
+
+/**
+ * A hint (Phase 130): one more said from the word you are on, at a cost of
+ * one. Refused when the race has hints off, as any try is refused.
+ */
+export function pedirPista(estado: EstadoCamino, asiento: number, ahora: number) {
+  const tablero = tableroDe(estado, asiento)
+  if (!tablero || tablero.retirado) return { ok: false as const, code: 'NO_JUEGAS' }
+  if (porPoner(estado) || ahora < estado.inicio) return { ok: false as const, code: 'NO_EMPEZO' }
+  if (termino(tablero)) return { ok: false as const, code: 'YA_TERMINASTE' }
+  if (cerrada(estado, ahora)) return { ok: false as const, code: 'CERRADA' }
+  if (!estado.pistas) return { ok: false as const, code: 'SIN_PISTAS' }
+  const secreto = bolsaDe(estado, asiento)[tablero.terminadas.length]
+  const intento: IntentoCamino = { palabra: PISTA, pista: pistaPara(secreto, tablero.intentos, largoDe(estado)) }
+  const nuevo = { ...tablero, intentos: [...tablero.intentos, intento] }
+  return {
+    ok: true as const,
+    estado: { ...estado, tableros: estado.tableros.map((t) => (t.asiento === asiento ? nuevo : t)) },
+    intento,
+    termino: null,
+  }
+}
+
+/** One step, or one step back, by one player — or, sent as `PISTA`, a hint. Refused ones cost nothing. */
 export function darPaso(estado: EstadoCamino, asiento: number, texto: string, ahora: number) {
+  if (texto === PISTA) return pedirPista(estado, asiento, ahora)
   return intentarEn(REGLA_CAMINO, estado, asiento, texto, ahora)
 }
