@@ -8,6 +8,7 @@
  */
 
 import {
+  type Apartada,
   type EstadoCarrera,
   type IntentoBase,
   type Modo,
@@ -21,10 +22,13 @@ import {
   cerrada,
   clasificacion,
   finDelTiempo,
+  indiceDe,
+  indiceEnJuego,
   intentosTotales,
   largoDe,
   modoDe,
   porPoner,
+  sePuedePasar,
   tiempoDe,
   vidasDe,
   yaTermino,
@@ -83,7 +87,12 @@ export type VistaCarrera<I extends IntentoBase, M> = {
     readonly vidas: number | null
     /** The secret you were on when the race closed; null while anybody can play. */
     readonly enCurso: Terminada<I> | null
+    /** Passing (Phase 134): the place in the list of the one in play, and those set aside. */
+    readonly enJuego: number
+    readonly apartadas: readonly Apartada<I>[]
   } | null
+  /** May a secret be set aside in this race (Phase 134). */
+  readonly pasar: boolean
   /** Lives each player started with; null in a race without them. */
   readonly vidasIniciales: number | null
   readonly rivales: readonly VistaDeRivalEn<I, M>[]
@@ -119,11 +128,12 @@ export function vistaCarrera<I extends IntentoBase, M>(
   const enCursoDe = (t: TableroDe<I>): Terminada<I> | null =>
     cerro && t.terminoEn === null && t.intentos.length > 0
       ? {
-          palabra: bolsaDe(estado, t.asiento)[t.terminadas.length],
+          palabra: bolsaDe(estado, t.asiento)[indiceEnJuego(t)],
           acertada: false,
           intentos: t.intentos,
           sinTerminar: true,
-          ...(estado.puestas ? { autor: autoresDe(estado, t.asiento)[t.terminadas.length] } : {}),
+          indice: indiceEnJuego(t),
+          ...(estado.puestas ? { autor: autoresDe(estado, t.asiento)[indiceEnJuego(t)] } : {}),
         }
       : null
   const modo = modoDe(estado)
@@ -133,7 +143,11 @@ export function vistaCarrera<I extends IntentoBase, M>(
   const yaVistas = (t: TableroDe<I>): readonly Terminada<I>[] | null => {
     if (veoTodo) return t.terminadas
     if (!mio) return null
-    if (!estado.puestas) return t.terminadas.slice(0, mio.terminadas.length)
+    if (!estado.puestas) {
+      // The same places in the shared list — with passing, not the first n.
+      const mias = new Set(mio.terminadas.map(indiceDe))
+      return t.terminadas.filter((p, i) => mias.has(indiceDe(p, i)))
+    }
     const autores = new Set(mio.terminadas.map((p) => p.autor))
     return t.terminadas.filter((p) => p.autor === asiento || autores.has(p.autor))
   }
@@ -153,7 +167,10 @@ export function vistaCarrera<I extends IntentoBase, M>(
       retirado: mio.retirado,
       vidas: vidasDe(estado, mio),
       enCurso: enCursoDe(mio),
+      enJuego: indiceEnJuego(mio),
+      apartadas: mio.apartadas ?? [],
     },
+    pasar: sePuedePasar(estado),
     vidasIniciales: modo === 'tiempo' && estado.vidas ? estado.vidas : null,
     rivales: estado.tableros
       .filter((t) => t.asiento !== asiento)

@@ -16,6 +16,7 @@ import {
   intentarEnDueloServidor,
   leerCarreraPF,
   leerDuelo,
+  pasarEnCarreraPF,
   ponerEnCarreraPF,
   ponerSecretoEnDuelo,
 } from '@/lib/server/puntoyfama'
@@ -44,8 +45,11 @@ export async function POST(request: NextRequest, ctx: RouteContext<'/api/partida
     numero?: string
     poner?: boolean
     cerrar?: boolean
+    /** Set the number in play aside (Phase 134); with `hacia`, go back to that one. */
+    pasar?: boolean
+    hacia?: number
   }
-  if (!cuerpo.secreto || (!cuerpo.cerrar && typeof cuerpo.numero !== 'string')) {
+  if (!cuerpo.secreto || (!cuerpo.cerrar && !cuerpo.pasar && typeof cuerpo.numero !== 'string')) {
     return Response.json({ error: 'falta la identidad o el número' }, { status: 400 })
   }
   const numero = (cuerpo.numero ?? '').slice(0, 12)
@@ -56,6 +60,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<'/api/partida
       : await intentarEnDueloServidor(codigo, cuerpo.secreto, numero)
     : cuerpo.cerrar
       ? await cerrarCarreraPF(codigo, cuerpo.secreto)
+      : cuerpo.pasar
+        ? await pasarEnCarreraPF(codigo, cuerpo.secreto, Number.isInteger(cuerpo.hacia) ? cuerpo.hacia : undefined)
       : cuerpo.poner
         ? await ponerEnCarreraPF(codigo, cuerpo.secreto, numero)
         : await intentarEnCarreraPF(codigo, cuerpo.secreto, numero)

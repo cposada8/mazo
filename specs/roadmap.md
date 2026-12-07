@@ -4878,7 +4878,7 @@ words ringed and the links of its final path drawn in it. Counting a
 colour's words gives its steps. Rows stay the default, since they show
 how far each word is from the goal.
 
-### Phase 134 — Pasar y volver: la carrera
+### Phase 134 — Pasar y volver: la carrera ✅
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
 the owner's example.* The shared race today plays secret *k* while *k*
 are ended; that rule is the one that changes.
@@ -4912,6 +4912,29 @@ are ended; that rule is the one that changes.
 4 and 5, come back to 2 with its tries there, end it: the race is done and
 recorded; a race closed with one set aside records it nowhere; with Pasar:
 no, a pass is refused.
+
+**Done.** A new column `pasar` (`134-pasar.sql`, on `mazo-dev`), off by
+default, set in the lobby for the three races and carried into the race
+as `pasar`. The shared race (`lib/engine/comun/carrera.ts`) no longer
+takes the secret in play to be the one after the ended ones: a board may
+say which it is on (`enJuego`), keep those set aside with their tries
+(`apartadas`) and how many of the list it has opened (`abiertas`); a
+board without them reads as before, so every race already stored plays
+on. `pasarEn` sets the one in play aside and opens the next new one — or,
+every one seen, the first set aside — or, with `hacia`, the one chosen;
+ending a secret opens the next the same way. Every ended secret now keeps
+its place in the list (`indice`), and everything that matched secrets by
+their order matches them by place: what a rival's ended words you may see
+mid-race (the same places you ended), the finish table's rows, Camino's
+ladders on its end screen, and the statistics' `indice`. The three
+routes take `{ pasar: true, hacia? }`. **Changed from the plan:** «cada uno
+pone uno» passes too — each list is the player's own, and it works the
+same. Tested on all three games: set aside with tries, the rest ended,
+back last with its tries; going back to a chosen one; Palabras' six tries
+across visits; nothing to pass to; refused when off, against the clock
+and chained; what a rival's view shows; the finish table by place; a
+word still aside at the close never ended; on the server, the lobby
+switch and the statistics kept at their places.
 
 ### Phase 135 — Pasar y volver: en la mesa
 The lobby's **«Pasar: sí / no»** for the three games (hidden, and off, in

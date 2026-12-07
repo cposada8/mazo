@@ -6,7 +6,7 @@
  * and, for every ladder already ended in view, one shortest path.
  */
 
-import { bolsaDe, tableroDe } from '../comun/carrera'
+import { bolsaDe, indiceEnJuego, tableroDe } from '../comun/carrera'
 import { type VistaCarrera, vistaCarrera } from '../comun/vista-carrera'
 import { caminoMasCorto, distanciasALaMeta, grafoDe } from './grafo'
 import { type EstadoCamino, type IntentoCamino, type Pista, caminoDe, leerEscalera, pistasAqui } from './partida'
@@ -41,7 +41,7 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
   const enJuego = (asientoDe: number) => {
     const tablero = tableroDe(estado, asientoDe)
     if (!tablero || tablero.terminoEn !== null) return null
-    const secreto = bolsaDe(estado, asientoDe)[tablero.terminadas.length]
+    const secreto = bolsaDe(estado, asientoDe)[indiceEnJuego(tablero)]
     return secreto ? { secreto, tablero } : null
   }
 

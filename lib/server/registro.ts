@@ -72,15 +72,16 @@ async function registrarCarrera(partidaId: string, juego: Juego): Promise<void> 
           },
         }),
         prisma.palabraJugada.createMany({
-          data: tablero.terminadas.map((p, indice) => ({
+          data: tablero.terminadas.map((p, posicion) => ({
             usuario,
             partidaId,
             juego,
-            indice,
+            // Its place in the list, not in the order ended (passing, Phase 134).
+            indice: p.indice ?? posicion,
             palabra: p.palabra,
             largo,
             modo,
-            autor: estado.puestas ? (alias.get(p.autor ?? autores[indice]) ?? null) : null,
+            autor: estado.puestas ? (alias.get(p.autor ?? autores[p.indice ?? posicion]) ?? null) : null,
             acertada: p.acertada,
             intentos: p.intentos.length,
             tries: JSON.stringify(p.intentos.map((i) => i.palabra)),

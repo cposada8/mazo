@@ -56,6 +56,8 @@ export function retirarDeCarreraPF(partidaId: string, indice: number) {
 export const leerCarreraPF = arbitro.leer
 export const intentarEnCarreraPF = arbitro.intentar
 export const cerrarCarreraPF = arbitro.cerrar
+/** Set the number in play aside, or go back to one (Phase 134). */
+export const pasarEnCarreraPF = arbitro.pasar
 /** «Cada uno pone uno» (Phase 114): your number for the others. */
 export const ponerEnCarreraPF = arbitro.poner
 

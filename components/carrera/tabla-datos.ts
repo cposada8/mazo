@@ -76,10 +76,12 @@ export function tablaDeLlegada<I extends IntentoBase, M>(vista: VistaCarrera<I, 
     return { columnas, filas }
   }
 
-  // As many rows as the furthest player got.
-  const largo = Math.max(0, ...columnas.map((c) => c.palabras?.length ?? 0))
-  const filas = Array.from({ length: largo }, (_, indice) => {
-    const celdas = columnas.map((c) => c.palabras?.[indice] ?? null)
+  // A row for every place in the list somebody ended — by place, since with
+  // passing (Phase 134) the secrets are ended out of order.
+  const enLugar = columnas.map((c) => new Map((c.palabras ?? []).map((p, i) => [p.indice ?? i, p])))
+  const lugares = [...new Set(enLugar.flatMap((m) => [...m.keys()]))].sort((a, b) => a - b)
+  const filas = lugares.map((lugar, indice) => {
+    const celdas = enLugar.map((m) => m.get(lugar) ?? null)
     const palabra = celdas.find((c) => c !== null)!.palabra
     return { indice, palabra, celdas }
   })

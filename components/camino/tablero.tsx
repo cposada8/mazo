@@ -553,14 +553,19 @@ function Final({
   const conTiempo = vista.modo === 'tiempo'
   /** The ladder whose graph is open, by its place in the list. */
   const [grafo, setGrafo] = useState<number | null>(null)
-  // Every ladder in view, in order, with each player's path on it.
-  const escaleras = (vista.propio?.terminadas ?? []).map((t, i) => ({
+  // Every ladder in view, in the list's order — with passing (Phase 134) not
+  // the order they were ended in — with each player's path on it.
+  const escaleras = (vista.propio?.terminadas ?? [])
+    .map((t, i) => ({ t, lugar: t.indice ?? i }))
+    .sort((a, b) => a.lugar - b.lugar)
+    .map(({ t }) => ({
     secreto: t.palabra,
     caminos: [
       { asiento: yo!, terminado: t },
       ...vista.rivales.flatMap((r) => {
-        const suyo = r.palabras?.[i]
-        return suyo && suyo.palabra === t.palabra ? [{ asiento: r.asiento, terminado: suyo }] : []
+        // By the ladder itself: with passing (Phase 134) each ends them in their own order.
+        const suyo = r.palabras?.find((p) => p.palabra === t.palabra)
+        return suyo ? [{ asiento: r.asiento, terminado: suyo }] : []
       }),
     ],
   }))

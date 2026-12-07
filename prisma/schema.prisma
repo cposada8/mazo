@@ -59,6 +59,9 @@ model Partida {
   dificultad       String @default("media")
   /// Camino de palabras' hints (Phase 130): may a player ask for one.
   pistas           Boolean @default(true)
+  /// Palabras, Punto y Fama and Camino (Phase 134): may a secret be set
+  /// aside and come back to. The host's choice; off by default.
+  pasar            Boolean @default(false)
   /// Minutes a missed word adds in «Palabras límite» (Phase 94); 0 is none.
   castigo          Int @default(2)
   /// Minutes «Palabras límite» waits after the first finish (Phase 95); 0 is

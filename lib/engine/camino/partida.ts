@@ -20,6 +20,7 @@ import {
   bolsaDe,
   cerrada,
   empezarCarrera,
+  indiceEnJuego,
   intentarEn,
   largoDe,
   porPoner,
@@ -195,6 +196,8 @@ export function empezarCamino(opciones: {
   espera?: number
   /** May a player ask for a hint (Phase 130). */
   pistas?: boolean
+  /** A ladder may be set aside and come back to (Phase 134). */
+  pasar?: boolean
 }): EstadoCamino {
   const conTiempo = opciones.modo === 'tiempo'
   const escaleras = repartirEscaleras({
@@ -241,7 +244,7 @@ export function pedirPista(estado: EstadoCamino, asiento: number, ahora: number)
   if (termino(tablero)) return { ok: false as const, code: 'YA_TERMINASTE' }
   if (cerrada(estado, ahora)) return { ok: false as const, code: 'CERRADA' }
   if (!estado.pistas) return { ok: false as const, code: 'SIN_PISTAS' }
-  const secreto = bolsaDe(estado, asiento)[tablero.terminadas.length]
+  const secreto = bolsaDe(estado, asiento)[indiceEnJuego(tablero)]
   const intento: IntentoCamino = {
     palabra: PISTA,
     pista: pistaPara(secreto, tablero.intentos, largoDe(estado)),
