@@ -79,7 +79,8 @@ export function GrafoDeCamino({
   par: number
   andados: readonly AndadoEnGrafo[]
   corto: readonly string[]
-  distancias: Readonly<Record<string, number>>
+  /** Null while the ladder is still being walked: no distances, no shortest path, the goal loose. */
+  distancias: Readonly<Record<string, number>> | null
   verCorto?: boolean
   verCallejones?: boolean
   forma?: FormaDeGrafo
@@ -183,15 +184,17 @@ export function GrafoDeCamino({
           role="img"
           aria-label={`El grafo de ${inicio} a ${meta}, par ${par}`}
         >
-          {/* The rows: steps left to the goal. */}
+          {/* The rows: steps left to the goal — unnumbered while it is still being walked. */}
           {!red && Array.from({ length: completo.alto + 1 }, (_, i) => {
             const y = (completo.alto - i) * ALTO_DE_FILA + ALTO_DE_FILA / 2 + MARGEN / 2 + ARRIBA
             return (
               <g key={i}>
                 <line x1={MARGEN_IZQUIERDO - 6} x2={ancho - 4} y1={y} y2={y} className="stroke-border" strokeWidth={1} strokeDasharray="2 4" />
-                <text x={6} y={y + 4} className="fill-muted-foreground text-[11px] tabular-nums">
-                  {i}
-                </text>
+                {distancias && (
+                  <text x={6} y={y + 4} className="fill-muted-foreground text-[11px] tabular-nums">
+                    {i}
+                  </text>
+                )}
               </g>
             )
           })}
@@ -355,8 +358,12 @@ export function GrafoDeCamino({
           <span className="font-mono font-semibold">{elegidoNodo.palabra}</span>
           <span className="text-muted-foreground text-xs">
             {elegidoNodo.meta
-              ? 'la meta'
-              : distancias[elegidoNodo.palabra] !== undefined
+              ? distancias
+                ? 'la meta'
+                : 'la meta: se une al grafo cuando llegues'
+              : !distancias
+                ? ''
+                : distancias[elegidoNodo.palabra] !== undefined
                 ? `a ${distancias[elegidoNodo.palabra]} ${distancias[elegidoNodo.palabra] === 1 ? 'paso' : 'pasos'} de la meta`
                 : 'desde aquí no se llega a la meta'}
           </span>

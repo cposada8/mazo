@@ -4887,6 +4887,22 @@ words ringed and the links of its final path drawn in it. Counting a
 colour's words gives its steps. Rows stay the default, since they show
 how far each word is from the goal.
 
+**After v2.9.0** (the owner, 2026-12-07: «que se puedan ver los grafos en
+cualquier momento… hasta durante una palabra. Obvio si no se ha llegado a
+la solución, no se pinta el camino óptimo y la palabra objetivo queda
+desligada a todo»): a graph button on the board's header, mid-race. It
+opens on the ladder you are on, with a row of numbers to pick any ladder
+you already ended (whole: shortest path, distances, rivals who ended it
+too). The one still being walked is drawn from your own tries only —
+`recorridoDe` with `distancias: null`: rows count steps from the start
+among the words walked, the goal sits alone at the bottom an empty row
+apart, linked to nothing, no shortest path, no row numbers, no distance
+in a word's details. The server sends nothing new, so nothing leaks. The
+keyboard is off while it is open; back closes it. In the browser at
+400×850: TODO → TALA with MODO walked and back, then TODA, TOLA — TOLA
+one letter from TALA and still no link — then ladder 2 in curso with
+ladder 1 whole behind the «1 ✓» button.
+
 ### Phase 134 — Pasar y volver: la carrera ✅
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
 the owner's example.* The shared race today plays secret *k* while *k*
