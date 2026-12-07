@@ -544,6 +544,25 @@
 }
 .palabras-salta { animation: palabras-salta 480ms ease-out both; }
 
+/*
+ * Camino's graph, several players at once (Phase 133): three colours, given
+ * to players as they are chosen. Blue, magenta and yellow pass every pair
+ * for colour-blind and full-colour readers in both themes (the dataviz
+ * validator, all pairs); green stays the shortest path's, which is also
+ * drawn as a wide soft band — never a thin line — so it is never told by
+ * colour alone.
+ */
+:root {
+  --jugador-1: #257de0;
+  --jugador-2: #ee7fac;
+  --jugador-3: #f2a600;
+}
+.dark {
+  --jugador-1: #338ced;
+  --jugador-2: #e24d8b;
+  --jugador-3: #d28e05;
+}
+
 /* Camino's graph (Phase 132): a step draws its line; where a player stands breathes. */
 @keyframes grafo-traza {
   from { stroke-dashoffset: 1; }

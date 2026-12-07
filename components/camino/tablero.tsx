@@ -16,7 +16,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { cn } from '@/lib/utils'
-import { GrafoDeCamino, LeyendaDelGrafo, VentanaDelGrafo } from './grafo'
+import { COLORES_DE_JUGADOR, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
 
 const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
 /** What asks the server for a hint (the engine's `PISTA`): no word has a «?». */
@@ -662,7 +662,8 @@ function Final({
         <GrafoDeEscalera
           numero={grafo + 1}
           secreto={escaleras[grafo].secreto}
-          caminos={escaleras[grafo].caminos.filter((c) => c.asiento === yo)}
+          caminos={escaleras[grafo].caminos}
+          yo={yo!}
           vista={vista}
           nombre={nombre}
           onCerrar={() => setGrafo(null)}
@@ -678,11 +679,18 @@ function Final({
   )
 }
 
-/** One ladder's graph, over the finish table (Phase 132). */
+/**
+ * One ladder's graph, over the finish table (Phases 132–133): yours first,
+ * and a chip for every player whose path on it you may see — they ended it,
+ * and so did you — and one for the shortest path. Up to three players at
+ * once, each in the colour they were given when chosen; a colour stays with
+ * its player while they are shown.
+ */
 function GrafoDeEscalera({
   numero,
   secreto,
   caminos,
+  yo,
   vista,
   nombre,
   onCerrar,
@@ -690,22 +698,44 @@ function GrafoDeEscalera({
   numero: number
   secreto: string
   caminos: readonly { asiento: number; terminado: CaminoTerminado }[]
+  yo: number
   vista: VistaCamino
   nombre: (asiento: number) => string
   onCerrar: () => void
 }) {
   const { inicio, meta, par } = leerEscalera(secreto)
+  /** Seat → colour slot, for the players shown. You first. */
+  const [colorDe, setColorDe] = useState<ReadonlyMap<number, number>>(() => new Map([[yo, 0]]))
+  const [verCorto, setVerCorto] = useState(true)
+  const [verCallejones, setVerCallejones] = useState(true)
+  const lleno = colorDe.size >= MAX_A_LA_VEZ
+  const alternar = (asiento: number) =>
+    setColorDe((antes) => {
+      const despues = new Map(antes)
+      if (despues.has(asiento)) despues.delete(asiento)
+      else {
+        if (despues.size >= MAX_A_LA_VEZ) return antes
+        const libre = COLORES_DE_JUGADOR.findIndex((_, i) => ![...despues.values()].includes(i))
+        despues.set(asiento, libre)
+      }
+      return despues
+    })
   const andados = useMemo(
     () =>
-      caminos.map(({ asiento, terminado }) => ({
-        asiento,
-        nombre: nombre(asiento),
-        intentos: terminado.intentos,
-        color: 'var(--foreground)',
-      })),
-    [caminos, nombre],
+      caminos
+        .filter(({ asiento }) => colorDe.has(asiento))
+        .map(({ asiento, terminado }) => ({
+          asiento,
+          nombre: nombre(asiento),
+          intentos: terminado.intentos,
+          color: COLORES_DE_JUGADOR[colorDe.get(asiento)!],
+        })),
+    // `nombre` is rebuilt on every render of the table; the names it gives are not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [caminos, colorDe],
   )
   const corto = vista.soluciones[secreto] ?? []
+  const varios = caminos.length > 1
   return (
     <VentanaDelGrafo
       titulo={
@@ -719,9 +749,75 @@ function GrafoDeEscalera({
       <p className="text-muted-foreground text-xs">
         Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo. Toca una palabra para ver más.
       </p>
-      <LeyendaDelGrafo tinta="var(--foreground)" conCallejones conCorto />
-      <GrafoDeCamino inicio={inicio} meta={meta} par={par} andados={andados} corto={corto} distancias={vista.distancias[secreto] ?? {}} />
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué caminos ver">
+        {varios &&
+          caminos.map(({ asiento, terminado }) => {
+            const activo = colorDe.has(asiento)
+            const pasos = caminoDe(inicio, terminado.intentos).length - 1
+            return (
+              <button
+                key={asiento}
+                type="button"
+                aria-pressed={activo}
+                disabled={!activo && lleno}
+                onClick={() => alternar(asiento)}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors disabled:opacity-40',
+                  activo ? 'border-foreground/40 bg-accent' : 'text-muted-foreground hover:bg-accent',
+                )}
+              >
+                <span
+                  className="size-2.5 rounded-full border"
+                  style={activo ? { background: COLORES_DE_JUGADOR[colorDe.get(asiento)!], borderColor: 'transparent' } : undefined}
+                  aria-hidden
+                />
+                {nombre(asiento)}
+                <span className="text-muted-foreground tabular-nums">
+                  {pasos} · {puntosYPistas(terminado.puntos ?? pasos - par, pistasDe(terminado.intentos))}
+                </span>
+              </button>
+            )
+          })}
+        <button
+          type="button"
+          aria-pressed={verCorto}
+          onClick={() => setVerCorto((v) => !v)}
+          className={cn(
+            'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+            verCorto ? 'border-foreground/40 bg-accent' : 'text-muted-foreground hover:bg-accent',
+          )}
+        >
+          <span className="h-1.5 w-3.5 rounded-full" style={{ background: verCorto ? VERDE_DEL_CORTO : undefined, opacity: 0.7 }} aria-hidden />
+          El corto <span className="text-muted-foreground tabular-nums">{par}</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={verCallejones}
+          onClick={() => setVerCallejones((v) => !v)}
+          className={cn(
+            'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+            verCallejones ? 'border-foreground/40 bg-accent' : 'text-muted-foreground hover:bg-accent',
+          )}
+        >
+          Callejones ✗
+        </button>
+      </div>
+      {varios && lleno && (
+        <p className="text-muted-foreground -mt-1 text-[11px]">
+          Hasta {MAX_A_LA_VEZ} a la vez, para que los colores se distingan: quita uno para ver otro.
+        </p>
+      )}
+      <LeyendaDelGrafo tinta={varios ? undefined : COLORES_DE_JUGADOR[0]} conCallejones={verCallejones} conCorto={verCorto} />
+      <GrafoDeCamino
+        inicio={inicio}
+        meta={meta}
+        par={par}
+        andados={andados}
+        corto={corto}
+        distancias={vista.distancias[secreto] ?? {}}
+        verCorto={verCorto}
+        verCallejones={verCallejones}
+      />
     </VentanaDelGrafo>
   )
 }
-

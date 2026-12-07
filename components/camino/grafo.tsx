@@ -22,6 +22,10 @@ import { cn } from '@/lib/utils'
 
 /** The shortest path's colour: the board's «already in place» green. */
 export const VERDE = 'oklch(0.6 0.12 148)'
+/** Players' colours, in the order they are chosen (Phase 133; `--jugador-n` in globals.css). */
+export const COLORES_DE_JUGADOR = ['var(--jugador-1)', 'var(--jugador-2)', 'var(--jugador-3)'] as const
+/** How many players are drawn at once: the colours that stay apart for every reader. */
+export const MAX_A_LA_VEZ = COLORES_DE_JUGADOR.length
 /** One beat of the replay. */
 const MS_POR_PASO = 650
 
@@ -149,6 +153,7 @@ export function GrafoDeCamino({
   const nuevaClave = ultimo?.tipo === 'paso' && paso < total + 1 ? `${ultimo.asiento}:${ultimo.desde}>${ultimo.palabra}` : null
 
   const nodos = ahora.nodos.filter((n) => verCallejones || n.finales.length > 0 || n.corto || n.inicio || n.meta)
+  const visibles = new Set(nodos.map((n) => n.palabra))
   const elegidoNodo = elegida ? completo.nodos.find((n) => n.palabra === elegida) : null
   const nombre = new Map(andados.map((a) => [a.asiento, a.nombre]))
 
@@ -176,6 +181,20 @@ export function GrafoDeCamino({
             )
           })}
 
+          {/* Every other one-letter link between the words shown, faint, under all the walks. */}
+          {ahora.conexiones.map(({ de: p, a: q }) => {
+            const de = centro(p)
+            const hasta = centro(q)
+            if (!de || !hasta || !visibles.has(p) || !visibles.has(q)) return null
+            const enFila = Math.abs(hasta.y - de.y) < 1
+            // Within a row they arc below it; the steps walked arc above.
+            const curva = enFila ? Math.min(19, 7 + Math.abs(hasta.x - de.x) / 10) : 0
+            const d = enFila
+              ? `M ${de.x} ${de.y} Q ${(de.x + hasta.x) / 2} ${de.y + curva * 2} ${hasta.x} ${hasta.y}`
+              : `M ${de.x} ${de.y} L ${hasta.x} ${hasta.y}`
+            return <path key={`c:${p}>${q}`} d={d} fill="none" stroke="var(--muted-foreground)" strokeWidth={1} strokeOpacity={0.45} />
+          })}
+
           {[...aristas].sort((a, b) => capa(a) - capa(b)).map((a) => {
             const de = centro(a.de)
             const hasta = centro(a.a)
@@ -194,7 +213,8 @@ export function GrafoDeCamino({
               }
             }
             const nueva = clave === nuevaClave && tocando
-            const trazo = a.quien === 'corto' ? VERDE : a.final ? color.get(a.quien) : 'var(--muted-foreground)'
+            // A dead end keeps its player's colour, dashed and fainter.
+            const trazo = a.quien === 'corto' ? VERDE : color.get(a.quien)
             // A step within a row arcs over the words between, never through them.
             const enFila = Math.abs(hasta.y - de.y) < 1
             const curva = enFila ? Math.min(26, 10 + Math.abs(hasta.x - de.x) / 8) : 0
@@ -208,7 +228,7 @@ export function GrafoDeCamino({
                 fill="none"
                 stroke={trazo}
                 strokeWidth={a.quien === 'corto' ? 7 : a.final ? 2.5 : 1.5}
-                strokeOpacity={a.quien === 'corto' ? 0.45 : a.final ? 1 : 0.8}
+                strokeOpacity={a.quien === 'corto' ? 0.45 : a.final ? 1 : 0.6}
                 strokeLinecap="round"
                 strokeDasharray={!nueva && a.quien !== 'corto' && !a.final ? '4 4' : nueva ? '1' : undefined}
                 pathLength={nueva ? 1 : undefined}
@@ -272,6 +292,21 @@ export function GrafoDeCamino({
                     ✗
                   </text>
                 )}
+                {/* Who stood here, when several are drawn: a dot in each one's colour. */}
+                {andados.length > 1 &&
+                  n.visitas
+                    .filter((v) => color.has(v.asiento))
+                    .map((v, i, todas) => (
+                      <circle
+                        key={v.asiento}
+                        cx={w / 2 + (i - (todas.length - 1) / 2) * 8}
+                        cy={ALTO_DE_FICHA + 5}
+                        r={3}
+                        fill={color.get(v.asiento)}
+                        className="stroke-background"
+                        strokeWidth={1}
+                      />
+                    ))}
                 {pistas > 0 && (
                   <g transform={`translate(${w - 6} -9)`}>
                     <circle r={7.5} className="fill-sky-500" />
@@ -366,7 +401,15 @@ function textoDeEvento(e: EventoRecorrido, nombre: ReadonlyMap<number, string>, 
 }
 
 /** The key under the graph: what each kind of line means. */
-export function LeyendaDelGrafo({ conCallejones, conCorto, tinta }: { conCallejones: boolean; conCorto: boolean; tinta?: string }) {
+export function LeyendaDelGrafo({
+  conCallejones,
+  conCorto,
+  tinta,
+}: {
+  conCallejones: boolean
+  conCorto: boolean
+  tinta?: string
+}) {
   const muestra = (props: { stroke: string; width: number; dash?: string; opacity?: number }) => (
     <svg width={26} height={10} aria-hidden>
       <line x1={2} x2={24} y1={5} y2={5} stroke={props.stroke} strokeWidth={props.width} strokeDasharray={props.dash} strokeOpacity={props.opacity} strokeLinecap="round" />
@@ -381,7 +424,7 @@ export function LeyendaDelGrafo({ conCallejones, conCorto, tinta }: { conCallejo
       )}
       {conCallejones && (
         <li className="flex items-center gap-1.5">
-          {muestra({ stroke: 'var(--muted-foreground)', width: 1.5, dash: '4 4' })} Callejones ✗
+          {muestra({ stroke: tinta ?? 'var(--muted-foreground)', width: 1.5, dash: '4 4', opacity: 0.6 })} Callejones ✗
         </li>
       )}
       {conCorto && (
@@ -389,6 +432,9 @@ export function LeyendaDelGrafo({ conCallejones, conCorto, tinta }: { conCallejo
           {muestra({ stroke: VERDE, width: 7, opacity: 0.45 })} El corto
         </li>
       )}
+      <li className="flex items-center gap-1.5">
+        {muestra({ stroke: 'var(--muted-foreground)', width: 1, opacity: 0.45 })} Otras conexiones
+      </li>
     </ul>
   )
 }

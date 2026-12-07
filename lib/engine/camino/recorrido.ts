@@ -61,11 +61,20 @@ export type EventoRecorrido = {
   readonly en?: number
 }
 
+/** Two words on the graph one letter apart that nobody stepped between (the owner, 2026-12-07). */
+export type ConexionRecorrido = { readonly de: string; readonly a: string }
+
 export type Recorrido = {
   readonly inicio: string
   readonly meta: string
   readonly nodos: readonly NodoRecorrido[]
   readonly aristas: readonly AristaRecorrido[]
+  /**
+   * Every other pair of words on the graph that are one step apart — «todas
+   * las palabras que se hayan usado deben ser tenidas en cuenta para las
+   * conexiones». Not a path anyone walked: the ways that were there.
+   */
+  readonly conexiones: readonly ConexionRecorrido[]
   /** Each seat's doings, in order. */
   readonly eventos: readonly EventoRecorrido[]
   /** The highest row. */
@@ -80,6 +89,16 @@ export type Andado = {
 
 /** What asks for a hint among the tries (the engine's `PISTA`). */
 const PISTA = '?'
+
+/** One letter changed, in place (the engine's `esPaso`, here without the word lists). */
+function unPaso(de: string, a: string): boolean {
+  const x = [...de]
+  const y = [...a]
+  if (x.length !== y.length) return false
+  let distintas = 0
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) distintas++
+  return distintas === 1
+}
 
 /**
  * The graph of one ladder: `andados` are the players to draw, `corto` the
@@ -180,11 +199,20 @@ export function recorridoDe(opciones: {
       pistas: n.pistas,
     }
   })
+  const andadas = new Set(aristas.map(({ de, a }) => [de, a].sort().join('>')))
+  const conexiones: ConexionRecorrido[] = []
+  for (let i = 0; i < orden.length; i++) {
+    for (let j = i + 1; j < orden.length; j++) {
+      const [de, a] = [orden[i], orden[j]]
+      if (unPaso(de, a) && !andadas.has([de, a].sort().join('>'))) conexiones.push({ de, a })
+    }
+  }
   return {
     inicio,
     meta,
     nodos: lista,
     aristas,
+    conexiones,
     eventos,
     alto: Math.max(0, ...lista.map((n) => n.fila)),
   }
@@ -207,7 +235,7 @@ export function disponer(recorrido: Recorrido): Map<string, Lugar> {
     else filas.set(n.fila, [n.palabra])
   }
   const vecinos = new Map<string, string[]>()
-  for (const { de, a } of recorrido.aristas) {
+  for (const { de, a } of [...recorrido.aristas, ...recorrido.conexiones]) {
     vecinos.set(de, [...(vecinos.get(de) ?? []), a])
     vecinos.set(a, [...(vecinos.get(a) ?? []), de])
   }

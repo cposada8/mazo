@@ -33,6 +33,23 @@ describe('the graph of a ladder', () => {
     expect(suyas[2]).toMatchObject({ orden: 5, en: 5000 })
     expect(r.eventos.map((e) => e.tipo)).toEqual(['paso', 'volver', 'paso', 'volver', 'paso', 'paso', 'paso'])
     expect(r.alto).toBe(4)
+    // Every other one-letter link among the words shown (the owner, 2026-12-07): MAPO and MAPE, never walked between.
+    expect(r.conexiones).toContainEqual({ de: 'MAPO', a: 'MAPE' })
+    expect(r.conexiones.some((c) => [c.de, c.a].includes('MAPO') && [c.de, c.a].includes('MAPA'))).toBe(false)
+    for (const { de, a } of r.conexiones) expect([...de].filter((l, i) => l !== a[i])).toHaveLength(1)
+  })
+
+  it('links the owner’s POCO, COCO, LOCO and FOCO all to each other', () => {
+    const r = recorridoDe({
+      inicio: 'POCO',
+      meta: 'MAMA',
+      corto: [],
+      distancias: { POCO: 4, COCO: 4, FOCO: 4, LOCO: 4, MAMA: 0 },
+      andados: [{ asiento: 0, intentos: intentos('COCO', 'POCO', 'FOCO', 'LOCO', 'FOCO') }],
+    })
+    const juntas = new Set([...r.aristas, ...r.conexiones].map(({ de, a }) => [de, a].sort().join('>')))
+    const cuatro = ['POCO', 'COCO', 'LOCO', 'FOCO']
+    for (const x of cuatro) for (const y of cuatro) if (x < y) expect(juntas.has(`${x}>${y}`)).toBe(true)
   })
 
   it('a path walked along the shortest one is one line with both marks', () => {

@@ -64,7 +64,9 @@ export function ComoSeJuegaCamino() {
         <p>
           Al terminar, <b>Ver el grafo</b> dibuja cada camino: cada fila es cuántos pasos faltan para la meta,
           tu camino va en línea firme, tus callejones punteados con ✗ y el camino más corto en verde. El
-          botón ▶ repite tu recorrido paso a paso.
+          botón ▶ repite tu recorrido paso a paso. Las líneas tenues son las otras conexiones entre las
+          palabras que aparecen. En una carrera puedes ver los caminos de los demás —hasta tres a la vez,
+          cada uno con su color— una vez que tú también terminaste ese camino.
         </p>
       </Seccion>
 

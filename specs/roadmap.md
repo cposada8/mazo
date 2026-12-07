@@ -4810,7 +4810,7 @@ FOCO sideways, LOCO walked into and back, then FOCA, FACA, FAMA, MAMA
 path green beside; the replay caught mid-way with COCO already a dead end
 and LOCO where you stood.
 
-### Phase 133 — El grafo de todos
+### Phase 133 — El grafo de todos ✅
 *The owner, 2026-12-07: when playing with others, one view of the paths
 several players walked and the ideal one, choosing which to see.*
 
@@ -4839,6 +4839,32 @@ dead ends, one at par — shows all three paths and El corto; turning a
 chip off removes only that player's lines; «Callejones» off leaves only
 the final paths; a rival's chip is not offered for a ladder you have not
 ended.
+
+**Done.** «Ver el grafo» shows a chip for every player whose path on that
+ladder is in your view — the finish table's rule: they ended it and so
+did you — with their steps and score, plus «El corto» and «Callejones».
+**Three at a time** (Mazo's call, from the dataviz validator): blue,
+magenta and yellow (`--jugador-1..3`, light and dark) are the only three
+of the reference palette that every reader tells apart in every pair, in
+both themes, away from the shortest path's green; a colour is given when
+a player is chosen and stays with them while shown; a fourth chip waits
+until one is turned off, and says why. The shortest path is told by its
+wide soft band, not by green alone. Several players on a word: one node,
+a dot of each colour under it; one step taken by several: lines side by
+side; a dead end keeps its player's colour, dashed. The replay plays the
+chosen players on the race's clock (the step times of Phase 131).
+**Asked on the way** (the owner, 2026-12-07, with a screenshot of POCO,
+COCO, LOCO and FOCO): «todas las palabras que se hayan usado deben ser
+tenidas en cuenta para las conexiones». So the graph also draws **every
+other one-letter link** between the words on it — `conexiones` in
+`recorridoDe` — faint and thin under the walks, arcing below their row
+(the steps arc above), and the layout weighs them too: not a tidy path,
+every way that was there. In the browser at 412×892: FUGA → NANA, par 4,
+three players — Tú along the shortest path with FUGO and RUTA walked
+into and back, Ana by PUGA, PAGA, PANA (par), Leo by FUGO and back, then
+FULA, GULA, GALA, GANA (+1): all three in their colours, the links
+RUGA–PUGA and RANA–PANA–GANA faint, «Callejones» off leaving the finished
+paths, the replay caught with Ana home and Leo on FULA.
 
 ### Phase 134 — Pasar y volver: la carrera
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
