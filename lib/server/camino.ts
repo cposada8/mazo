@@ -25,6 +25,8 @@ export const leerCamino = arbitro.leer
 /** One step, or one step back. Refused ones cost nothing. */
 export const pasoEnCamino = arbitro.intentar
 export const cerrarCamino = arbitro.cerrar
+/** Set the ladder in play aside, or go back to one (Phase 134). */
+export const pasarEnCamino = arbitro.pasar
 
 export function retirarDeCamino(partidaId: string, indice: number) {
   return retirarDeLaCarrera(partidaId, indice)

@@ -8,7 +8,7 @@
  * famas), how a secret's tries are drawn small, and what a secret is called.
  */
 
-import { Heart, Trophy } from 'lucide-react'
+import { Check, Heart, SkipForward, Trophy } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { IntentoBase } from '@/lib/engine/comun/carrera'
 import type { VistaCarrera, VistaDeRivalEn } from '@/lib/engine/comun/vista-carrera'
@@ -228,3 +228,76 @@ export function Llegada<I extends IntentoBase, M>({
     </div>
   )
 }
+
+/**
+ * Passing and coming back (Phase 135): a strip of the list — ended ✓, set
+ * aside (amber, tap to go back to it), the one in play, those to come — and
+ * «Pasar», which sets the one in play aside and opens the next. Only in a
+ * race where the host turned passing on.
+ */
+export function TiraDePasar<I extends IntentoBase, M>({
+  vista,
+  activo,
+  sustantivo,
+  onPasar,
+}: {
+  vista: VistaCarrera<I, M>
+  activo: boolean
+  sustantivo: Sustantivo
+  onPasar: (hacia?: number) => void
+}) {
+  const propio = vista.propio
+  if (!vista.pasar || !propio) return null
+  const terminadas = new Set(propio.terminadas.map((t, i) => t.indice ?? i))
+  const apartadas = new Set(propio.apartadas.map((a) => a.indice))
+  const abiertas = Math.max(propio.enJuego, ...terminadas, ...apartadas) + 1
+  // Something to go to: a new one, or one set aside.
+  const hayOtra = abiertas < vista.total || apartadas.size > 0
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <ol className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-0.5" aria-label={`Tus ${sustantivo.varios}`}>
+        {Array.from({ length: vista.total }, (_, i) => {
+          const hecha = terminadas.has(i)
+          const aparte = apartadas.has(i)
+          const aqui = i === propio.enJuego
+          return (
+            <li key={i} className="shrink-0">
+              <button
+                type="button"
+                disabled={!aparte || !activo}
+                onClick={() => onPasar(i)}
+                aria-label={
+                  hecha
+                    ? `${i + 1}: terminada`
+                    : aparte
+                      ? `Volver a la ${i + 1}`
+                      : aqui
+                        ? `${i + 1}: en juego`
+                        : `${i + 1}: por venir`
+                }
+                className={cn(
+                  'flex size-6 items-center justify-center rounded-md border text-[11px] font-semibold tabular-nums transition-colors',
+                  hecha && 'border-transparent bg-muted text-muted-foreground',
+                  aparte && 'border-amber-500 bg-amber-500/15 text-amber-700 hover:bg-amber-500/30 dark:text-amber-300',
+                  aqui && 'border-foreground border-2',
+                  !hecha && !aparte && !aqui && 'text-muted-foreground/60 border-dashed',
+                )}
+              >
+                {hecha ? <Check className="size-3" aria-hidden /> : i + 1}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      <button
+        type="button"
+        disabled={!activo || !hayOtra}
+        onClick={() => onPasar()}
+        className="border-input hover:bg-accent flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 text-xs disabled:opacity-40"
+      >
+        <SkipForward className="size-3.5" aria-hidden /> Pasar
+      </button>
+    </div>
+  )
+}
+

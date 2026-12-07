@@ -40,13 +40,40 @@ export function ComoSeJuegaCamino() {
 
       <Seccion titulo="El par">
         <p>
-          Cada camino tiene un <b>par</b>: los pasos del camino más corto, con palabras conocidas. Se
-          cuenta como en el golf: <b>par</b> es hacerlo en esos pasos, <b>+2</b> son dos de más, y si
-          encuentras un atajo por una palabra rara quedas <b>bajo par</b>.
+          Cada camino tiene un <b>par</b>: los pasos del camino más corto que existe, contando todas las
+          palabras. Se cuenta como en el golf: <b>par</b> es hacerlo en esos pasos y <b>+2</b> son dos de
+          más. Al final ves un camino más corto: el que tiene más palabras comunes, y nunca más de dos
+          raras.
         </p>
         <p>
           Dificultad: fácil, de {PAR_DE.facil[0]} a {PAR_DE.facil[1]} pasos; media, de {PAR_DE.media[0]} a{' '}
           {PAR_DE.media[1]}; difícil, de {PAR_DE.dificil[0]} a {PAR_DE.dificil[1]}.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="Pistas">
+        <p>
+          Si el anfitrión las deja, puedes pedir una <b>pista</b> desde la palabra en la que estás: la
+          primera te dice <b>qué letra cambiar</b> y la segunda <b>qué palabra probar</b>. Cada pista suma{' '}
+          <b>1</b> a tu puntaje. Al avanzar, vuelve a empezar por la letra.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="El grafo">
+        <p>
+          Al terminar, <b>Ver el grafo</b> dibuja cada camino: cada fila es cuántos pasos faltan para la meta,
+          tu camino va en línea firme, tus callejones punteados con ✗ y el camino más corto en verde. El
+          botón ▶ repite tu recorrido paso a paso. Las líneas tenues son las otras conexiones entre las
+          palabras que aparecen. En una carrera puedes ver los caminos de los demás —hasta tres a la vez,
+          cada uno con su color— una vez que tú también terminaste ese camino.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="Pasar">
+        <p>
+          Si el host lo deja, puedes <b>pasar</b> un camino que se te trabó: queda a un lado con lo que
+          llevabas, sigues con el siguiente y vuelves a él cuando quieras desde la tira de arriba. No se
+          puede en Tiempo límite.
         </p>
       </Seccion>
 

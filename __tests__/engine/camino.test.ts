@@ -11,6 +11,9 @@ import {
   esPaso,
   escribirEscalera,
   grafoDe,
+  MAX_RARAS,
+  PISTA,
+  pistaPara,
   leerEscalera,
   repartirEscaleras,
   vistaCamino,
@@ -76,9 +79,12 @@ describe('the dealer', () => {
           expect(grafo.comunes.has(e.inicio) && grafo.comunes.has(e.meta)).toBe(true)
           expect(e.par).toBeGreaterThanOrEqual(min)
           expect(e.par).toBeLessThanOrEqual(max)
-          const par = caminoMasCorto(grafo, e.inicio, e.meta, true)!
+          const par = caminoMasCorto(grafo, e.inicio, e.meta)!
           expect(par.length - 1).toBe(e.par)
-          expect(par.every((p) => grafo.conocidas.has(p))).toBe(true)
+          // Par is the real breadth-first distance, through every word (Phase 129).
+          expect(distanciasDesde(grafo, e.inicio).get(e.meta)).toBe(e.par)
+          const raras = par.slice(1, -1).filter((p) => !grafo.comunes.has(p))
+          expect(raras.length).toBeLessThanOrEqual(MAX_RARAS)
         }
       }
     }
@@ -95,20 +101,39 @@ describe('the dealer', () => {
           expect([...e.inicio]).toHaveLength(largo)
           expect(e.par).toBeGreaterThanOrEqual(min)
           expect(e.par).toBeLessThanOrEqual(max)
-          expect(caminoMasCorto(g, e.inicio, e.meta, true)!.length - 1).toBe(e.par)
+          expect(caminoMasCorto(g, e.inicio, e.meta)!.length - 1).toBe(e.par)
         }
       }
     }
   })
 
   it('walks the owner’s example: CASA, COSA, COTA', () => {
-    expect(caminoMasCorto(grafoDe(4), 'CASA', 'COTA', true)).toEqual(['CASA', 'COSA', 'COTA'])
+    expect(caminoMasCorto(grafoDe(4), 'CASA', 'COTA')).toEqual(['CASA', 'COSA', 'COTA'])
   })
 
-  it('knows a common word’s other gender, not any word one letter off', () => {
-    const g = grafoDe(4)
-    expect(g.conocidas.has('GATA')).toBe(true)
-    expect(g.conocidas.has('MISS')).toBe(false)
+  it('finds the shortcut the owner found: MAPA to FUGA in 3, not 8 (Phase 129)', () => {
+    expect(caminoMasCorto(grafoDe(4), 'MAPA', 'FUGA')).toHaveLength(4)
+  })
+
+  it('shows, of the shortest paths, the one with the most common words', () => {
+    const g = grafoDe(5)
+    for (const [a, b] of [['PERRO', 'GATOS'], ['LIBRO', 'MANOS'], ['PLATO', 'LLAGA'], ['LLENO', 'FLECO']]) {
+      const elegido = caminoMasCorto(g, a, b)!
+      const cuenta = (c: readonly string[]) => c.filter((p) => g.comunes.has(p)).length
+      // Every shortest path, by brute force from both ends' distances.
+      const desde = distanciasDesde(g, a)
+      const hasta = distanciasDesde(g, b)
+      const total = desde.get(b)!
+      const todos: string[][] = []
+      const andar = (c: string[]) => {
+        const aqui = c[c.length - 1]
+        if (aqui === b) return void todos.push(c)
+        for (const v of g.vecinos(aqui)) if (desde.get(v) === c.length && hasta.get(v) === total - c.length) andar([...c, v])
+      }
+      andar([a])
+      expect(elegido.length - 1).toBe(total)
+      expect(Math.max(...todos.map(cuenta))).toBe(cuenta(elegido))
+    }
   })
 
   it('deals the same from the same seed', () => {
@@ -120,7 +145,7 @@ describe('the dealer', () => {
 /** A race over one ladder of `par` steps, and its shortest path. */
 function unaEscalera(asientos = [0], dificultad: 'facil' | 'media' = 'facil') {
   const [escalera] = repartirEscaleras({ seed: 'reglas', cuantas: 1, dificultad, largo: 5 })
-  const camino = caminoMasCorto(grafo, escalera.inicio, escalera.meta, true)!
+  const camino = caminoMasCorto(grafo, escalera.inicio, escalera.meta)!
   const estado = empezarCarrera<IntentoCamino>({
     seed: 'reglas',
     bolsa: [escribirEscalera(escalera)],
@@ -185,8 +210,8 @@ describe('the rules', () => {
     // Seat 1 goes the long way — a detour kept on the path — but first.
     const desvio = grafo
       .vecinos(escalera.inicio)
-      .find((v) => grafo.conocidas.has(v) && !camino.includes(v) && caminoMasCorto(grafo, v, escalera.meta, true))!
-    const largo = [escalera.inicio, ...caminoMasCorto(grafo, desvio, escalera.meta, true)!]
+      .find((v) => !camino.includes(v) && caminoMasCorto(grafo, v, escalera.meta))!
+    const largo = [escalera.inicio, ...caminoMasCorto(grafo, desvio, escalera.meta)!]
     for (const palabra of largo.slice(1)) estado = paso(estado, 1, palabra, T).estado
     for (const palabra of camino.slice(1)) estado = paso(estado, 0, palabra, T + 5000).estado
     const puestos = clasificacion(estado)
@@ -204,7 +229,7 @@ describe('what a player sees', () => {
     let estado = paso(e0, 1, camino[1]).estado
     estado = paso(estado, 1, camino[2]).estado
     const v = vistaCamino(estado, 0, T + 10)
-    expect(v.actual).toEqual({ ...escalera, camino: [escalera.inicio] })
+    expect(v.actual).toEqual({ ...escalera, camino: [escalera.inicio], pistas: [] })
     expect(v.pasos[1]).toBe(2)
     const texto = JSON.stringify(v)
     expect(texto).not.toContain(camino[1])
@@ -219,6 +244,11 @@ describe('what a player sees', () => {
     const v = vistaCamino(estado, 0, T + 10)
     expect(v.actual).toBeNull()
     expect(v.soluciones[estado.bolsa[0]]).toEqual(camino)
+    // The graph's distances (Phase 131): every word stood on, counted to the goal.
+    const distancias = v.distancias[estado.bolsa[0]]
+    camino.forEach((p, i) => expect(distancias[p]).toBe(camino.length - 1 - i))
+    // And each step keeps when it was taken, for the replay.
+    expect(estado.tableros[0].terminadas[0].intentos.every((i) => i.en === T - estado.inicio)).toBe(true)
   })
 })
 
@@ -230,5 +260,73 @@ describe('a race', () => {
     expect(leerEscalera(e.bolsa[0]).par).toBeGreaterThanOrEqual(3)
     const reloj = empezarCamino({ seed: 'x', caminos: 3, dificultad: 'facil', largo: 5, asientos: [0], ahora: T0, modo: 'tiempo', minutos: 5 })
     expect(reloj.bolsa.length).toBeGreaterThan(10)
+  })
+})
+
+describe('hints (Phase 130)', () => {
+  /** A race of one ladder with hints on. */
+  function conPistas(pistas = true) {
+    const { escalera, camino, estado } = unaEscalera()
+    return { escalera, camino, estado: { ...estado, pistas } as EstadoCamino }
+  }
+
+  it('from the same word, first the letter to change, then the word (the owner, 2026-12-07)', () => {
+    const { escalera, camino, estado: e0 } = conPistas()
+    let estado = e0
+    const dichas = []
+    for (let i = 0; i < 3; i++) {
+      estado = paso(estado, 0, PISTA).estado as EstadoCamino
+      dichas.push(vistaCamino(estado, 0, T + 10).actual!.pistas.at(-1)!)
+    }
+    // A third ask says the word again: there is nothing more to say.
+    expect(dichas.map((p) => p.nivel)).toEqual([1, 2, 2])
+    expect(dichas[0].siguiente).toBeUndefined()
+    expect(dichas.every((p) => p.desde === escalera.inicio)).toBe(true)
+    const siguiente = dichas[1].siguiente!
+    expect(esPaso(escalera.inicio, siguiente)).toBe(true)
+    expect(distanciasDesde(grafo, siguiente).get(escalera.meta)).toBe(escalera.par - 1)
+    expect([...escalera.inicio][dichas[0].letra!]).not.toBe([...siguiente][dichas[0].letra!])
+    // Hints are not steps.
+    expect(caminoDe(estado.bolsa[0], estado.tableros[0].intentos)).toEqual([escalera.inicio])
+    expect(camino.length - 1).toBe(escalera.par)
+  })
+
+  it('starts again from a new word, counts from there, and shows a dead end', () => {
+    const { escalera, camino, estado: e0 } = conPistas()
+    let estado = paso(e0, 0, PISTA).estado as EstadoCamino
+    estado = paso(estado, 0, camino[1]).estado as EstadoCamino
+    const aqui = pistaPara(estado.bolsa[0], estado.tableros[0].intentos, 5)
+    expect(aqui).toMatchObject({ nivel: 1, desde: camino[1], faltan: escalera.par - 1 })
+    // Walked away from the goal: the count says so.
+    const lejos = grafo.vecinos(camino[1]).find((v) => (distanciasDesde(grafo, v).get(escalera.meta) ?? 0) > escalera.par - 1)
+    if (lejos) {
+      estado = paso(estado, 0, lejos).estado as EstadoCamino
+      expect(pistaPara(estado.bolsa[0], estado.tableros[0].intentos, 5).faltan).toBeGreaterThan(escalera.par - 1)
+    }
+  })
+
+  it('cost one point each', () => {
+    const { camino, estado: e0 } = conPistas()
+    let estado = paso(e0, 0, PISTA).estado as EstadoCamino
+    estado = paso(estado, 0, PISTA).estado as EstadoCamino
+    let ultimo
+    for (const palabra of camino.slice(1)) {
+      ultimo = paso(estado, 0, palabra)
+      estado = ultimo.estado as EstadoCamino
+    }
+    expect(ultimo!.termino).toMatchObject({ acertada: true, puntos: 2 })
+  })
+
+  it('are refused when the race has them off, and in races dealt before them', () => {
+    const { estado } = conPistas(false)
+    expect(darPaso(estado, 0, PISTA, T)).toEqual({ ok: false, code: 'SIN_PISTAS' })
+    const { estado: antiguo } = unaEscalera()
+    expect(darPaso(antiguo, 0, PISTA, T)).toEqual({ ok: false, code: 'SIN_PISTAS' })
+    expect(vistaCamino(antiguo, 0, T).conPistas).toBe(false)
+  })
+
+  it('are dealt on, or off, as the host chose', () => {
+    expect(empezarCamino({ seed: 'x', caminos: 1, dificultad: 'facil', largo: 5, asientos: [0], ahora: T0, pistas: true }).pistas).toBe(true)
+    expect(empezarCamino({ seed: 'x', caminos: 1, dificultad: 'facil', largo: 5, asientos: [0], ahora: T0 }).pistas).toBe(false)
   })
 })

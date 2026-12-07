@@ -44,7 +44,7 @@ describe('a race of ladders', () => {
     const grafo = grafoDe(5)
     const caminos = estado.bolsa.map((s) => {
       const { inicio, meta } = leerEscalera(s)
-      return caminoMasCorto(grafo, inicio, meta, true)!
+      return caminoMasCorto(grafo, inicio, meta)!
     })
     for (const c of caminos) for (const palabra of c.slice(1)) expect((await camino.pasoEnCamino(codigo, 'leo', palabra, t)).ok).toBe(true)
     // Ana takes one step on the first ladder.
@@ -60,5 +60,28 @@ describe('a race of ladders', () => {
     await partidas.abandonar({ codigo, secreto: 'ana' })
     const cerrada = await camino.leerCamino(codigo, 'leo', t + 3)
     expect(cerrada.ok && cerrada.mesa.vista.cerrada).toBe(true)
+  })
+})
+
+describe('hints (Phase 130)', () => {
+  it('are on by default, asked through the step route, scored; off, refused', async () => {
+    const { codigo } = await partidas.crearPartida({ secreto: 'sol', alias: 'Sol', juego: 'camino', config: CONFIG_POR_DEFECTO })
+    expect((await prisma.partida.findUnique({ where: { codigo } }))!.pistas).toBe(true)
+    await partidas.actualizarAjustes({ codigo, secreto: 'sol', palabras: 1, dificultad: 'facil' })
+    await partidas.empezar({ codigo, secreto: 'sol', seed: 'pistas' })
+    const estado = JSON.parse((await prisma.partida.findUnique({ where: { codigo } }))!.estado!) as EstadoCamino
+    const t = estado.inicio + 10
+    const pista = await camino.pasoEnCamino(codigo, 'sol', '?', t)
+    if (!pista.ok) throw new Error(pista.code)
+    const { par } = leerEscalera(estado.bolsa[0])
+    expect(pista.mesa.vista.actual?.pistas).toEqual([expect.objectContaining({ nivel: 1, faltan: par })])
+    expect(pista.mesa.vista.conPistas).toBe(true)
+
+    // Off: the lobby's switch, and the server refuses one.
+    const otra = await partidas.crearPartida({ secreto: 'mar', alias: 'Mar', juego: 'camino', config: CONFIG_POR_DEFECTO })
+    await partidas.actualizarAjustes({ codigo: otra.codigo, secreto: 'mar', pistas: false })
+    await partidas.empezar({ codigo: otra.codigo, secreto: 'mar', seed: 'sin' })
+    const sin = JSON.parse((await prisma.partida.findUnique({ where: { codigo: otra.codigo } }))!.estado!) as EstadoCamino
+    expect(await camino.pasoEnCamino(otra.codigo, 'mar', '?', sin.inicio + 10)).toEqual({ ok: false, code: 'SIN_PISTAS' })
   })
 })

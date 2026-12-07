@@ -168,3 +168,39 @@ describe('Punto y Fama, kept too (Phase 121)', () => {
     expect(await prisma.partidaJugada.count({ where: { partidaId: fila.id } })).toBe(1)
   })
 })
+
+describe('passing (Phase 134)', () => {
+  it('is the host’s to turn on; a word passed and come back to is kept at its place in the list', async () => {
+    const { codigo } = await partidas.crearPartida({
+      secreto: 'sol',
+      alias: 'Sol',
+      juego: 'palabras',
+      config: CONFIG_POR_DEFECTO,
+      usuario: 'user_sol',
+    })
+    expect((await prisma.partida.findUnique({ where: { codigo } }))!.pasar).toBe(false)
+    await partidas.actualizarAjustes({ codigo, secreto: 'sol', palabras: 2, pasar: true })
+    await partidas.empezar({ codigo, secreto: 'sol', seed: 'pasar' })
+    const { estado, fila } = await estadoDe(codigo)
+    const [primera, segunda] = estado.bolsa
+    const t = estado.inicio + 10
+    const pase = await carrera.pasarEnCarrera(codigo, 'sol', undefined, t)
+    expect(pase.ok && pase.mesa.vista.propio).toMatchObject({ enJuego: 1, apartadas: [{ indice: 0 }] })
+    expect((await carrera.intentarEnCarrera(codigo, 'sol', segunda, t + 1)).ok).toBe(true)
+    const ultima = await carrera.intentarEnCarrera(codigo, 'sol', primera, t + 2)
+    expect(ultima.ok && ultima.mesa.vista.cerrada).toBe(true)
+    const palabras = await prisma.palabraJugada.findMany({ where: { partidaId: fila.id }, orderBy: { indice: 'asc' } })
+    expect(palabras.map((p) => [p.indice, p.palabra])).toEqual([
+      [0, primera],
+      [1, segunda],
+    ])
+  })
+
+  it('is refused when the host left it off', async () => {
+    const { codigo } = await partidas.crearPartida({ secreto: 'mar', alias: 'Mar', juego: 'palabras', config: CONFIG_POR_DEFECTO })
+    await partidas.empezar({ codigo, secreto: 'mar', seed: 'sin' })
+    const { estado } = await estadoDe(codigo)
+    expect(await carrera.pasarEnCarrera(codigo, 'mar', undefined, estado.inicio + 10)).toEqual({ ok: false, code: 'SIN_PASAR' })
+  })
+})
+

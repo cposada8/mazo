@@ -97,6 +97,8 @@ type FilaPartida = {
   espera: number
   encadenadas: boolean
   dificultad: string
+  pistas: boolean
+  pasar: boolean
   verDescarte: boolean
   verHistorial: boolean
   asientos: {
@@ -136,6 +138,8 @@ function publicar(fila: FilaPartida): PartidaGuardada {
     espera: fila.espera,
     encadenadas: fila.encadenadas,
     dificultad: fila.dificultad,
+    pistas: fila.pistas,
+    pasar: fila.pasar,
     verDescarte: fila.verDescarte,
     verHistorial: fila.verHistorial,
     asientos: [...fila.asientos]
@@ -577,6 +581,8 @@ export async function actualizarAjustes(opciones: {
   verDescarte?: boolean
   verHistorial?: boolean
   dificultad?: string
+  pistas?: boolean
+  pasar?: boolean
 }): Promise<ResultadoDeLobby> {
   const acceso = await comoHost(opciones.codigo, opciones.secreto)
   if (!acceso.ok) return acceso
@@ -633,6 +639,8 @@ export async function actualizarAjustes(opciones: {
       ...(esMinutosDeEspera(opciones.espera) ? { espera: opciones.espera } : {}),
       ...(typeof opciones.encadenadas === 'boolean' ? { encadenadas: opciones.encadenadas } : {}),
       ...(camino && esDificultad(opciones.dificultad) ? { dificultad: opciones.dificultad } : {}),
+      ...(camino && typeof opciones.pistas === 'boolean' ? { pistas: opciones.pistas } : {}),
+      ...(esDeAdivinar(juegoDe(acceso.fila.juego)) && typeof opciones.pasar === 'boolean' ? { pasar: opciones.pasar } : {}),
       ...(opciones.verDescarte !== undefined
         ? { verDescarte: opciones.verDescarte }
         : {}),
@@ -757,6 +765,8 @@ export async function empezar(opciones: {
           modo: modoValido(fila.modo),
           minutos: fila.minutos,
           espera: fila.espera,
+          pistas: fila.pistas,
+          pasar: fila.pasar,
         })
     : juego === 'puntoyfama'
       ? empezarPuntoYFama({
@@ -769,6 +779,7 @@ export async function empezar(opciones: {
           minutos: fila.minutos,
           espera: fila.espera,
           puestas,
+          pasar: fila.pasar,
         })
       : juego === 'palabras'
       ? empezarPalabras({
@@ -784,6 +795,7 @@ export async function empezar(opciones: {
           espera: fila.espera,
           encadenadas: fila.encadenadas,
           puestas,
+          pasar: fila.pasar,
         })
       : juego === 'mentiroso'
       ? empezarMentiroso({ jugadores: fila.asientos.length, seed: opciones.seed, balas: fila.balas })

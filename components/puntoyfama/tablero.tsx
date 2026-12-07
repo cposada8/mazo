@@ -19,6 +19,7 @@ import {
   Llegada,
   NUMERO,
   Rivales,
+  TiraDePasar,
   formatoDeTiempo,
 } from '@/components/carrera/comun'
 import {
@@ -32,6 +33,7 @@ import {
   palabraDe,
 } from '@/components/palabras/escritura'
 import type { IntentoPF, NumeroTerminado, Respuesta, VistaPuntoYFama } from '@/lib/engine/puntoyfama'
+import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
 import {
   AYUDA_DEL_LAPIZ,
@@ -66,6 +68,8 @@ export type PropsDeTableroPF = {
   onEnviar: (numero: string) => Promise<unknown>
   /** «Cada uno pone uno» (Phase 114): your number for the others. */
   onPoner?: (numero: string) => Promise<unknown>
+  /** Set the number in play aside, or go back to one (Phase 135). */
+  onPasar?: (hacia?: number) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
   /** The rules, opened over the board (Phase 106). */
@@ -83,6 +87,7 @@ export function TableroPuntoYFama({
   ahora,
   onEnviar,
   onPoner,
+  onPasar,
   onCerrar,
   onSalir,
   reglas,
@@ -97,14 +102,17 @@ export function TableroPuntoYFama({
   const [llegando, setLlegando] = useState<number | null>(null)
   /** A number just got, held on screen for a moment. */
   const [cierre, setCierre] = useState<NumeroTerminado | null>(null)
-  const [verReglas, setVerReglas] = useState(false)
+  // The phone's back closes it, not the page (components/capa.ts).
+  const [capaReglas, abrirReglas, cerrarReglas] = useCapa<true>()
+  const verReglas = capaReglas !== null
   const nota = useNotaAbierta()
   const [lapiz, setLapiz] = useState(false)
   const [tic, setTic] = useState(() => ({ reloj: ahora(), local: Date.now() }))
   const reloj = tic.reloj
   const lista = useRef<HTMLOListElement>(null)
   // The number in play's own marks and note: the next number starts clean.
-  const notas = useApuntes(apuntes && propio ? `${apuntes}:${propio.terminadas.length}` : null)
+  // Marks and the note belong to a number: by its place in the list (with passing, not the count ended).
+  const notas = useApuntes(apuntes && propio ? `${apuntes}:${vista.pasar ? propio.enJuego : propio.terminadas.length}` : null)
   const { marcar } = notas
 
   useEffect(() => {
@@ -134,14 +142,16 @@ export function TableroPuntoYFama({
     () => (cierre ? cierre.intentos : (propio?.intentos ?? [])),
     [cierre, propio?.intentos],
   )
-  const numeroEnJuego = Math.max(
-    1,
-    Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total),
-  )
+  const numeroEnJuego =
+    vista.pasar && propio && !cierre && !termine
+      ? propio.enJuego + 1
+      : Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
   const resueltos = propio?.terminadas.filter((p) => p.acertada).length ?? 0
   const intentosPropios =
     (propio?.terminadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0) +
-    (propio?.intentos.length ?? 0)
+    (propio?.intentos.length ?? 0) +
+    // Those set aside count too (Phase 135).
+    (propio?.apartadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0)
 
   // The newest guess in view.
   useEffect(() => {
@@ -237,7 +247,7 @@ export function TableroPuntoYFama({
             <LogOut className="size-4" aria-hidden />
           </button>
           {reglas && (
-            <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
+            <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
               <CircleHelp className="size-4" aria-hidden />
             </button>
           )}
@@ -269,6 +279,18 @@ export function TableroPuntoYFama({
 
       {!poniendo && (
         <Rivales vista={vista} nombres={nombres} marcas={(rival) => <RespuestasDeRival respuestas={rival.colores} />} />
+      )}
+
+      {!poniendo && empezo && !termine && onPasar && (
+        <TiraDePasar
+          vista={vista}
+          sustantivo={NUMERO}
+          activo={puedeEscribir}
+          onPasar={(hacia) => {
+            setEscritura(escrituraVacia(digitos))
+            void onPasar(hacia)
+          }}
+        />
       )}
 
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -356,7 +378,7 @@ export function TableroPuntoYFama({
         />
       )}
 
-      {verReglas && reglas && <HojaDeReglas reglas={reglas} onCerrar={() => setVerReglas(false)} />}
+      {verReglas && reglas && <HojaDeReglas reglas={reglas} onCerrar={() => cerrarReglas()} />}
     </main>
   )
 }

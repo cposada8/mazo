@@ -175,6 +175,8 @@ export function empezarPalabras(opciones: {
   encadenadas?: boolean
   /** «Cada uno pone una» (Phase 113): each player sets a word for the others. */
   puestas?: boolean
+  /** A word may be set aside and come back to (Phase 134). */
+  pasar?: boolean
 }): EstadoPalabras {
   const largo = opciones.largo ?? LARGO_POR_DEFECTO
   if (opciones.puestas) {

@@ -24,6 +24,7 @@ import {
   formatoDeTiempo as formatoDelReloj,
   PALABRA,
   Rivales,
+  TiraDePasar,
   Vidas,
   formatoDeTiempo,
 } from '@/components/carrera/comun'
@@ -37,6 +38,7 @@ import type {
 import {
   INTENTOS_POR_PALABRA,
 } from '@/lib/engine/palabras/opciones'
+import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
 import {
   type Escritura,
@@ -90,6 +92,8 @@ export type PropsDeTablero = {
   onEnviar: (palabra: string) => Promise<unknown>
   /** «Cada uno pone una» (Phase 113): your word for the others. */
   onPoner?: (palabra: string) => Promise<unknown>
+  /** Set the word in play aside, or go back to one (Phase 135). */
+  onPasar?: (hacia?: number) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
 }
@@ -103,6 +107,7 @@ export function TableroPalabras({
   ahora,
   onEnviar,
   onPoner,
+  onPasar,
   onCerrar,
   onSalir,
 }: PropsDeTablero) {
@@ -141,9 +146,13 @@ export function TableroPalabras({
     (propio?.terminoEn !== null && propio?.terminoEn !== undefined) ||
     vista.cerrada ||
     seAcaboElTiempo
-  const [verReglas, setVerReglas] = useState(false)
+  // The phone's back closes it, not the page (components/capa.ts).
+  const [capaReglas, abrirReglas, cerrarReglas] = useCapa<true>()
+  const verReglas = capaReglas !== null
   /** The finish table, opened mid-race (Phase 120). */
-  const [verTabla, setVerTabla] = useState(false)
+  // The phone's back closes it, not the page (components/capa.ts).
+  const [capaTabla, abrirTabla, cerrarTabla] = useCapa<true>()
+  const verTabla = capaTabla !== null
   const ocupado = enviando || volteando !== null || cierre !== null || verReglas || verTabla
   const puedeEscribir = poniendo
     ? Boolean(propio) && puestas.mia === null && !enviando && !verReglas
@@ -155,15 +164,17 @@ export function TableroPalabras({
     [cierre, propio?.intentos],
   )
   // A word in play counts; once this player is done there is no next one.
-  const numeroDePalabra = Math.max(
-    1,
-    Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), total),
-  )
+  const numeroDePalabra =
+    vista.pasar && propio && !cierre && !termine
+      ? propio.enJuego + 1
+      : Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), total))
   const resueltas = propio?.terminadas.filter((p) => p.acertada).length ?? 0
   // Every try so far, all words added up (Phase 97) — the chained ones too.
   const intentosPropios =
     (propio?.terminadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0) +
-    (propio?.intentos.length ?? 0)
+    (propio?.intentos.length ?? 0) +
+    // Those set aside count too (Phase 135).
+    (propio?.apartadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0)
 
   // The keyboard knows, per letter, the best colour earned on this word.
   const colorDeTecla = useMemo(() => {
@@ -289,7 +300,7 @@ export function TableroPalabras({
           </button>
           <button
             type="button"
-            onClick={() => setVerReglas(true)}
+            onClick={() => abrirReglas(true)}
             aria-label="Cómo se juega"
             className="text-muted-foreground hover:text-foreground p-1"
           >
@@ -298,7 +309,7 @@ export function TableroPalabras({
           {!poniendo && empezo && !termine && (
             <button
               type="button"
-              onClick={() => setVerTabla(true)}
+              onClick={() => abrirTabla(true)}
               aria-label="Ver la tabla"
               title="La tabla: tus palabras, y cómo les fue a los demás en las que ya terminaste"
               className="text-muted-foreground hover:text-foreground p-1"
@@ -345,6 +356,18 @@ export function TableroPalabras({
 
       {!poniendo && (
         <Rivales vista={vista} nombres={nombres} marcas={(rival) => <MarcasDeRival colores={rival.colores} largo={largo} />} />
+      )}
+
+      {!poniendo && empezo && !termine && onPasar && (
+        <TiraDePasar
+          vista={vista}
+          sustantivo={PALABRA}
+          activo={!ocupado}
+          onPasar={(hacia) => {
+            setEscritura(escrituraVacia(largo))
+            void onPasar(hacia)
+          }}
+        />
       )}
 
       <div className="relative flex flex-1 flex-col items-center justify-center">
@@ -422,7 +445,7 @@ export function TableroPalabras({
               <h2 className="text-2xl font-semibold tracking-tight">La tabla, hasta ahora</h2>
               <button
                 type="button"
-                onClick={() => setVerTabla(false)}
+                onClick={() => cerrarTabla()}
                 aria-label="Cerrar la tabla"
                 className="hover:bg-accent -mr-2 rounded-md p-2"
               >
@@ -442,7 +465,7 @@ export function TableroPalabras({
             />
             <button
               type="button"
-              onClick={() => setVerTabla(false)}
+              onClick={() => cerrarTabla()}
               className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium"
             >
               Volver a la carrera
@@ -458,7 +481,7 @@ export function TableroPalabras({
               <h2 className="text-2xl font-semibold tracking-tight">Cómo se juega</h2>
               <button
                 type="button"
-                onClick={() => setVerReglas(false)}
+                onClick={() => cerrarReglas()}
                 aria-label="Cerrar las reglas"
                 className="hover:bg-accent -mr-2 rounded-md p-2"
               >
@@ -468,7 +491,7 @@ export function TableroPalabras({
             <ComoSeJuegaPalabras />
             <button
               type="button"
-              onClick={() => setVerReglas(false)}
+              onClick={() => cerrarReglas()}
               className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium"
             >
               Volver a la carrera

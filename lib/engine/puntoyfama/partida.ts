@@ -68,6 +68,8 @@ export function empezarPuntoYFama(opciones: {
    * number. Everyone gets to finish: no wait after the first.
    */
   puestas?: boolean
+  /** A number may be set aside and come back to (Phase 134). */
+  pasar?: boolean
 }): EstadoPuntoYFama {
   if (opciones.puestas) {
     return empezarCarrera<IntentoPF>({

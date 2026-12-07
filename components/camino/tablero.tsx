@@ -11,13 +11,17 @@
  * is this player's view, built by the server.
  */
 
-import { CircleHelp, CornerUpLeft, Delete, LogOut, X } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
-import type { CaminoTerminado, VistaCamino } from '@/lib/engine/camino'
+import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ALTO_DE_TABLERO, CuentaAtras, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
+import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
+import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
+import { COLORES_DE_JUGADOR, type FormaDeGrafo, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
 
 const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
+/** What asks the server for a hint (the engine's `PISTA`): no word has a «?». */
+const PISTA = '?'
 /** How long an ended ladder stays on screen before the next comes in. */
 const MS_FIN_DE_CAMINO = 1_800
 
@@ -31,11 +35,33 @@ export function leerEscalera(secreto: string) {
 function caminoDe(inicio: string, intentos: readonly { palabra: string }[]): string[] {
   const camino = [inicio]
   for (const { palabra } of intentos) {
+    if (palabra === PISTA) continue
     const ya = camino.indexOf(palabra)
     if (ya >= 0) camino.length = ya + 1
     else camino.push(palabra)
   }
   return camino
+}
+
+/** Hints asked on a ladder (Phase 130). */
+function pistasDe(intentos: readonly { palabra: string }[]): number {
+  return intentos.filter((i) => i.palabra === PISTA).length
+}
+
+/** «+2 · 1 pista»: a score, and the hints in it when there were any. */
+function puntosYPistas(puntos: number, pistas: number): string {
+  return pistas === 0 ? textoDePuntos(puntos) : `${textoDePuntos(puntos)} · ${pistas} ${pistas === 1 ? 'pista' : 'pistas'}`
+}
+
+const ORDINALES = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta']
+
+/** What a hint says, in words. */
+export function textoDePista(pista: Pista): string {
+  if (pista.faltan === null) return 'Desde aquí no se llega a la meta: devuélvete.'
+  if (pista.siguiente) return `Prueba ${pista.siguiente}.`
+  if (pista.letra !== undefined) return `Cambia la ${ORDINALES[pista.letra]} letra.`
+  // A hint from before: only the steps left.
+  return `Te ${pista.faltan === 1 ? 'falta 1 paso' : `faltan ${pista.faltan} pasos`}.`
 }
 
 /** A score as golf says it: «par», «+2», «−1». */
@@ -53,6 +79,8 @@ export function mensajeDeCamino(code: string): string {
       return 'No está en el diccionario.'
     case 'LARGO':
       return 'Faltan letras.'
+    case 'SIN_PISTAS':
+      return 'Esta carrera es sin pistas.'
     default:
       return ''
   }
@@ -66,10 +94,14 @@ type Props = {
   error: { texto: string; code: string; vez: number } | null
   ahora: () => number
   onEnviar: (palabra: string) => Promise<unknown>
+  /** Set the ladder in play aside, or go back to one (Phase 135). */
+  onPasar?: (hacia?: number) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
   reglas: ReactNode
 }
+
+const CAMINO: Sustantivo = { uno: 'camino', varios: 'caminos', articulo: 'lo' }
 
 export function TableroCamino({
   vista,
@@ -79,6 +111,7 @@ export function TableroCamino({
   error,
   ahora,
   onEnviar,
+  onPasar,
   onCerrar,
   onSalir,
   reglas,
@@ -92,7 +125,9 @@ export function TableroCamino({
     return () => clearInterval(id)
   }, [ahora])
 
-  const [verReglas, setVerReglas] = useState(false)
+  // The phone's back closes it, not the page (components/capa.ts).
+  const [capaReglas, abrirReglas, cerrarReglas] = useCapa<true>()
+  const verReglas = capaReglas !== null
   /** A ladder just ended, held on screen for a moment. */
   const [cierre, setCierre] = useState<CaminoTerminado | null>(null)
   const empezo = reloj >= vista.inicio
@@ -174,7 +209,10 @@ export function TableroCamino({
     return () => window.removeEventListener('keydown', alPresionar)
   }, [])
 
-  const numero = Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
+  const numero =
+    vista.pasar && propio && !cierre && !termine
+      ? propio.enJuego + 1
+      : Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
   const tiempo = conTiempo
     ? Math.max(0, (vista.fin ?? reloj) - Math.max(reloj, vista.inicio))
     : propio?.terminoEn != null
@@ -203,7 +241,7 @@ export function TableroCamino({
           <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="text-muted-foreground hover:text-foreground p-1">
             <LogOut className="size-4" aria-hidden />
           </button>
-          <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
+          <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
             <CircleHelp className="size-4" aria-hidden />
           </button>
         </span>
@@ -225,6 +263,10 @@ export function TableroCamino({
 
       <RivalesDeCamino vista={vista} nombres={nombres} />
 
+      {empezo && !termine && onPasar && (
+        <TiraDePasar vista={vista} sustantivo={CAMINO} activo={puedeEscribir} onPasar={(hacia) => void onPasar(hacia)} />
+      )}
+
       <div className="relative flex min-h-0 flex-1 flex-col">
         {!empezo && <CuentaAtras restan={vista.inicio - reloj} />}
         {cierre ? (
@@ -241,6 +283,9 @@ export function TableroCamino({
             vez={error?.vez ?? 0}
             onVolver={(palabra) => puedeEscribir && void enviarPalabra(palabra)}
             onCursor={(cursor) => setFila((f) => ({ ...f, cursor }))}
+            conPistas={vista.conPistas}
+            pistas={actual.pistas}
+            onPista={() => puedeEscribir && void enviarPalabra(PISTA)}
           />
         ) : null}
       </div>
@@ -252,7 +297,7 @@ export function TableroCamino({
           <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Cómo se juega</h2>
-              <button type="button" onClick={() => setVerReglas(false)} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
+              <button type="button" onClick={() => cerrarReglas()} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
                 <X className="size-5" aria-hidden />
               </button>
             </div>
@@ -271,6 +316,7 @@ function Fichas({
   meta,
   tam = 'md',
   cursor,
+  marcada,
   onFicha,
 }: {
   palabra: string
@@ -278,6 +324,8 @@ function Fichas({
   meta?: string
   tam?: 'sm' | 'md'
   cursor?: number
+  /** The letter a hint says to change (Phase 130). */
+  marcada?: number
   onFicha?: (i: number) => void
 }) {
   const letras = [...palabra]
@@ -294,6 +342,7 @@ function Fichas({
           enSuSitio ? 'border-[oklch(0.6_0.12_148)] bg-[oklch(0.6_0.12_148)]/15' : 'border-border',
           cambio && 'ring-2 ring-amber-500 ring-offset-1 ring-offset-background',
           cursor === i && 'border-foreground border-2',
+          marcada === i && 'outline-2 outline-offset-2 outline-dashed outline-sky-500',
         )
         return onFicha ? (
           <button key={i} type="button" onClick={() => onFicha(i)} className={clase} aria-label={`Letra ${i + 1}: ${letra}`}>
@@ -320,6 +369,9 @@ function Escalera({
   vez,
   onVolver,
   onCursor,
+  conPistas,
+  pistas,
+  onPista,
 }: {
   inicio: string
   meta: string
@@ -331,18 +383,25 @@ function Escalera({
   vez: number
   onVolver: (palabra: string) => void
   onCursor: (i: number) => void
+  conPistas: boolean
+  pistas: readonly Pista[]
+  onPista: () => void
 }) {
   const pasos = camino.length - 1
+  const pista = pistas.at(-1)
+  // All a hint can say from here is said: the word itself, or that there is no way on.
+  const sinMas = pista !== undefined && (pista.siguiente !== undefined || pista.faltan === null)
   const final = useRef<HTMLDivElement>(null)
   useEffect(() => {
     final.current?.scrollIntoView({ block: 'nearest' })
-  }, [camino.length])
+  }, [camino.length, pistas.length])
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
       <p className="text-muted-foreground shrink-0 text-xs">
         De <span className="text-foreground font-mono font-semibold">{inicio}</span> a{' '}
-        <span className="text-foreground font-mono font-semibold">{meta}</span> · par {par} ·{' '}
-        <span className="text-foreground tabular-nums">{pasos}</span> {pasos === 1 ? 'paso' : 'pasos'}
+        <span className="text-foreground font-mono font-semibold">{meta}</span> · el más corto:{' '}
+        <span className="text-foreground tabular-nums">{par}</span> {par === 1 ? 'paso' : 'pasos'} · llevas{' '}
+        <span className="text-foreground tabular-nums">{pasos}</span>
       </p>
       {/* The ladder reads downward: the path, then the row you write in right under it. */}
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto py-1">
@@ -373,11 +432,34 @@ function Escalera({
         })}
       </ol>
 
-      <div key={aviso ? vez : 'fila'} className={cn('flex flex-col items-center gap-1 pt-1', aviso && 'palabras-sacude')}>
-        <Fichas palabra={fila.letras.join('')} anterior={fila.base} meta={meta} cursor={activo ? fila.cursor : undefined} onFicha={activo ? onCursor : undefined} />
+      <div key={aviso ? vez : 'fila'} className={cn('flex flex-col items-center gap-1 pt-1', aviso && 'palabras-sacudir')}>
+        <Fichas
+          palabra={fila.letras.join('')}
+          anterior={fila.base}
+          meta={meta}
+          cursor={activo ? fila.cursor : undefined}
+          marcada={pista?.letra}
+          onFicha={activo ? onCursor : undefined}
+        />
         <p className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
-          {aviso ?? (activo ? 'Toca una letra y escribe la nueva.' : '')}
+          {aviso ?? (activo && !pista ? 'Toca una letra y escribe la nueva.' : '')}
         </p>
+        {pista && (
+          <p className="text-sky-700 dark:text-sky-300 flex items-center gap-1.5 text-sm font-medium" aria-live="polite">
+            <Lightbulb className="size-4 shrink-0" aria-hidden />
+            {textoDePista(pista)}
+          </p>
+        )}
+        {conPistas && activo && !sinMas && (
+          <button
+            type="button"
+            onClick={onPista}
+            className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs"
+          >
+            <Lightbulb className="size-3.5" aria-hidden />
+            {pista ? 'Pista: la palabra' : 'Pista: la letra'} <span className="tabular-nums">(+1)</span>
+          </button>
+        )}
         <div ref={final} />
       </div>
       </div>
@@ -394,6 +476,7 @@ function FinDeCamino({ terminado }: { terminado: CaminoTerminado }) {
   const { inicio, meta, par } = leerEscalera(terminado.palabra)
   const camino = caminoDe(inicio, terminado.intentos)
   const puntos = terminado.puntos ?? camino.length - 1 - par
+  const pistas = pistasDe(terminado.intentos)
   return (
     <div className="animate-in fade-in flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-semibold">¡Llegaste!</p>
@@ -401,6 +484,11 @@ function FinDeCamino({ terminado }: { terminado: CaminoTerminado }) {
         {inicio} → {meta} en {camino.length - 1} {camino.length - 1 === 1 ? 'paso' : 'pasos'} · par {par}
       </p>
       <p className="text-3xl font-bold tabular-nums">{textoDePuntos(puntos)}</p>
+      {pistas > 0 && (
+        <p className="text-muted-foreground text-sm">
+          con {pistas} {pistas === 1 ? 'pista' : 'pistas'}
+        </p>
+      )}
     </div>
   )
 }
@@ -479,14 +567,22 @@ function Final({
   const mio = vista.clasificacion.find((p) => p.asiento === yo)
   const faltan = vista.clasificacion.filter((p) => !p.termino && !p.retirado).length
   const conTiempo = vista.modo === 'tiempo'
-  // Every ladder in view, in order, with each player's path on it.
-  const escaleras = (vista.propio?.terminadas ?? []).map((t, i) => ({
+  /** The ladder whose graph is open, by its place in the list. */
+  // The phone's back closes it and leaves you on the finish table (components/capa.ts).
+  const [grafo, abrirGrafo, cerrarGrafo] = useCapa<number>()
+  // Every ladder in view, in the list's order — with passing (Phase 134) not
+  // the order they were ended in — with each player's path on it.
+  const escaleras = (vista.propio?.terminadas ?? [])
+    .map((t, i) => ({ t, lugar: t.indice ?? i }))
+    .sort((a, b) => a.lugar - b.lugar)
+    .map(({ t }) => ({
     secreto: t.palabra,
     caminos: [
       { asiento: yo!, terminado: t },
       ...vista.rivales.flatMap((r) => {
-        const suyo = r.palabras?.[i]
-        return suyo && suyo.palabra === t.palabra ? [{ asiento: r.asiento, terminado: suyo }] : []
+        // By the ladder itself: with passing (Phase 134) each ends them in their own order.
+        const suyo = r.palabras?.find((p) => p.palabra === t.palabra)
+        return suyo ? [{ asiento: r.asiento, terminado: suyo }] : []
       }),
     ],
   }))
@@ -558,7 +654,9 @@ function Final({
                   <p key={asiento} className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
                     <span className={cn('w-14 shrink-0 truncate', asiento === yo && 'font-semibold')}>{nombre(asiento)}</span>
                     <span className="font-mono tracking-wide">{camino.join(' · ')}</span>
-                    <span className="text-muted-foreground tabular-nums">({textoDePuntos(terminado.puntos ?? camino.length - 1 - par)})</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      ({puntosYPistas(terminado.puntos ?? camino.length - 1 - par, pistasDe(terminado.intentos))})
+                    </span>
                   </p>
                 )
               })}
@@ -568,10 +666,31 @@ function Final({
                   <span className="font-mono tracking-wide">{corto.join(' · ')}</span>
                 </p>
               )}
+              {vista.distancias[secreto] && (
+                <button
+                  type="button"
+                  onClick={() => abrirGrafo(i)}
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1.5 self-start rounded-md border px-2.5 py-1 text-xs"
+                >
+                  <Network className="size-3.5" aria-hidden /> Ver el grafo
+                </button>
+              )}
             </article>
           )
         })}
       </section>
+
+      {grafo !== null && escaleras[grafo] && (
+        <GrafoDeEscalera
+          numero={grafo + 1}
+          secreto={escaleras[grafo].secreto}
+          caminos={escaleras[grafo].caminos}
+          yo={yo!}
+          vista={vista}
+          nombre={nombre}
+          onCerrar={cerrarGrafo}
+        />
+      )}
 
       {soyHost && !terminada && faltan > 0 && (
         <button type="button" onClick={onCerrar} className="border-input hover:bg-accent rounded-md border px-4 py-2.5 text-sm">
@@ -579,5 +698,168 @@ function Final({
         </button>
       )}
     </main>
+  )
+}
+
+/**
+ * One ladder's graph, over the finish table (Phases 132–133): yours first,
+ * and a chip for every player whose path on it you may see — they ended it,
+ * and so did you — and one for the shortest path. Up to three players at
+ * once, each in the colour they were given when chosen; a colour stays with
+ * its player while they are shown.
+ */
+function GrafoDeEscalera({
+  numero,
+  secreto,
+  caminos,
+  yo,
+  vista,
+  nombre,
+  onCerrar,
+}: {
+  numero: number
+  secreto: string
+  caminos: readonly { asiento: number; terminado: CaminoTerminado }[]
+  yo: number
+  vista: VistaCamino
+  nombre: (asiento: number) => string
+  onCerrar: () => void
+}) {
+  const { inicio, meta, par } = leerEscalera(secreto)
+  /** Seat → colour slot, for the players shown. You first. */
+  const [colorDe, setColorDe] = useState<ReadonlyMap<number, number>>(() => new Map([[yo, 0]]))
+  const [verCorto, setVerCorto] = useState(true)
+  const [verCallejones, setVerCallejones] = useState(true)
+  const [forma, setForma] = useState<FormaDeGrafo>('filas')
+  const lleno = colorDe.size >= MAX_A_LA_VEZ
+  const alternar = (asiento: number) =>
+    setColorDe((antes) => {
+      const despues = new Map(antes)
+      if (despues.has(asiento)) despues.delete(asiento)
+      else {
+        if (despues.size >= MAX_A_LA_VEZ) return antes
+        const libre = COLORES_DE_JUGADOR.findIndex((_, i) => ![...despues.values()].includes(i))
+        despues.set(asiento, libre)
+      }
+      return despues
+    })
+  const andados = useMemo(
+    () =>
+      caminos
+        .filter(({ asiento }) => colorDe.has(asiento))
+        .map(({ asiento, terminado }) => ({
+          asiento,
+          nombre: nombre(asiento),
+          intentos: terminado.intentos,
+          color: COLORES_DE_JUGADOR[colorDe.get(asiento)!],
+        })),
+    // `nombre` is rebuilt on every render of the table; the names it gives are not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [caminos, colorDe],
+  )
+  const corto = vista.soluciones[secreto] ?? []
+  const varios = caminos.length > 1
+  return (
+    <VentanaDelGrafo
+      titulo={
+        <>
+          <span className="text-muted-foreground tabular-nums">{numero}.</span> <span className="font-mono">{inicio}</span> →{' '}
+          <span className="font-mono">{meta}</span> <span className="text-muted-foreground text-sm font-normal">· par {par}</span>
+        </>
+      }
+      onCerrar={onCerrar}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-muted-foreground text-xs">
+          {forma === 'filas'
+            ? 'Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo.'
+            : 'Todas las conexiones por igual; cada camino es su color. El inicio arriba, la meta abajo.'}{' '}
+          Toca una palabra para ver más.
+        </p>
+        <div className="flex shrink-0 rounded-md border p-0.5 text-xs" role="group" aria-label="Cómo dibujarlo">
+          {(['filas', 'red'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={forma === f}
+              onClick={() => setForma(f)}
+              className={cn('rounded px-2 py-0.5', forma === f ? 'bg-accent text-foreground' : 'text-muted-foreground')}
+            >
+              {f === 'filas' ? 'Filas' : 'Red'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué caminos ver">
+        {varios &&
+          caminos.map(({ asiento, terminado }) => {
+            const activo = colorDe.has(asiento)
+            const pasos = caminoDe(inicio, terminado.intentos).length - 1
+            return (
+              <button
+                key={asiento}
+                type="button"
+                aria-pressed={activo}
+                disabled={!activo && lleno}
+                onClick={() => alternar(asiento)}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors disabled:opacity-40',
+                  activo ? 'border-foreground/40 bg-accent' : 'text-muted-foreground hover:bg-accent',
+                )}
+              >
+                <span
+                  className="size-2.5 rounded-full border"
+                  style={activo ? { background: COLORES_DE_JUGADOR[colorDe.get(asiento)!], borderColor: 'transparent' } : undefined}
+                  aria-hidden
+                />
+                {nombre(asiento)}
+                <span className="text-muted-foreground tabular-nums">
+                  {pasos} · {puntosYPistas(terminado.puntos ?? pasos - par, pistasDe(terminado.intentos))}
+                </span>
+              </button>
+            )
+          })}
+        <button
+          type="button"
+          aria-pressed={verCorto}
+          onClick={() => setVerCorto((v) => !v)}
+          className={cn(
+            'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+            verCorto ? 'border-foreground/40 bg-accent' : 'text-muted-foreground hover:bg-accent',
+          )}
+        >
+          <span className="h-1.5 w-3.5 rounded-full" style={{ background: verCorto ? VERDE_DEL_CORTO : undefined, opacity: 0.7 }} aria-hidden />
+          El corto <span className="text-muted-foreground tabular-nums">{par}</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={verCallejones}
+          onClick={() => setVerCallejones((v) => !v)}
+          className={cn(
+            'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+            verCallejones ? 'border-foreground/40 bg-accent' : 'text-muted-foreground hover:bg-accent',
+          )}
+        >
+          Callejones ✗
+        </button>
+      </div>
+      {varios && lleno && (
+        <p className="text-muted-foreground -mt-1 text-[11px]">
+          Hasta {MAX_A_LA_VEZ} a la vez, para que los colores se distingan: quita uno para ver otro.
+        </p>
+      )}
+      <LeyendaDelGrafo tinta={varios ? undefined : COLORES_DE_JUGADOR[0]} conCallejones={verCallejones} conCorto={verCorto} />
+      <GrafoDeCamino
+        inicio={inicio}
+        meta={meta}
+        par={par}
+        andados={andados}
+        corto={corto}
+        distancias={vista.distancias[secreto] ?? {}}
+        verCorto={verCorto}
+        verCallejones={verCallejones}
+        forma={forma}
+      />
+    </VentanaDelGrafo>
   )
 }

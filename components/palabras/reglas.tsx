@@ -128,6 +128,14 @@ export function ComoSeJuegaPalabras() {
         </p>
       </Seccion>
 
+      <Seccion titulo="Pasar">
+        <p>
+          Si el host lo deja, puedes <b>pasar</b> una palabra que se te trabó: queda a un lado con sus
+          intentos (y los que te quedan), sigues con la siguiente y vuelves a ella cuando quieras desde la
+          tira de arriba. Terminas cuando terminas todas. No se puede en Tiempo límite ni con Encadenadas.
+        </p>
+      </Seccion>
+
       <Seccion titulo="Los demás">
         <p>
           Mientras juegas ves de cada rival <b>en qué palabra va y sus

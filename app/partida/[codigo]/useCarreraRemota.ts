@@ -35,6 +35,10 @@ export function mensajeDeCarrera(code: string): string {
       return 'Hubo un choque: inténtalo otra vez.'
     case 'NO_ERES_EL_HOST':
       return 'Solo el host puede cerrar la carrera.'
+    case 'SIN_PASAR':
+      return 'En esta carrera no se puede pasar.'
+    case 'NADA_MAS':
+      return 'No queda otra a la cual pasar.'
     default:
       return 'No se pudo enviar.'
   }
@@ -111,6 +115,11 @@ export function useCarreraRemota<V>(opciones: {
     [mutacion, campo],
   )
   const cerrar = useCallback(() => mutacion.mutate({ cerrar: true }), [mutacion])
+  /** Set the secret in play aside, or go back to one set aside (Phase 134). */
+  const pasar = useCallback(
+    (hacia?: number) => mutacion.mutateAsync({ pasar: true, ...(hacia !== undefined ? { hacia } : {}) }),
+    [mutacion],
+  )
   const ahora = useCallback(() => Date.now() + desfase.current, [])
 
   return {
@@ -121,6 +130,7 @@ export function useCarreraRemota<V>(opciones: {
     enviar,
     poner,
     cerrar,
+    pasar,
     /** The server's clock, as best this phone can tell. */
     ahora,
   }

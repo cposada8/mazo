@@ -323,6 +323,7 @@ function CarreraDelServidor({ codigo, onSalir }: { codigo: string; onSalir: () =
       ahora={remota.ahora}
       onEnviar={remota.enviar}
       onPoner={remota.poner}
+      onPasar={remota.pasar}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
     />
@@ -371,6 +372,7 @@ function MesaPuntoYFama({ codigo, onSalir }: { codigo: string; onSalir: () => vo
       ahora={remota.ahora}
       onEnviar={remota.enviar}
       onPoner={remota.poner}
+      onPasar={remota.pasar}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
       reglas={<ComoSeJuegaPuntoYFama />}
@@ -418,6 +420,7 @@ function MesaCamino({ codigo, onSalir }: { codigo: string; onSalir: () => void }
       error={remota.error}
       ahora={remota.ahora}
       onEnviar={remota.enviar}
+      onPasar={remota.pasar}
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
       reglas={<ComoSeJuegaCamino />}

@@ -52,6 +52,18 @@ export type Terminada<I extends IntentoBase> = {
   readonly autor?: number
   /** A game's score for it, lower better (Camino de palabras: steps over par). */
   readonly puntos?: number
+  /**
+   * Its place in this player's list, 0-based (Phase 134). With passing, the
+   * secrets are ended out of order; absent in races before: its place among
+   * the ended ones is its place in the list.
+   */
+  readonly indice?: number
+}
+
+/** A secret set aside (Phase 134), with the tries it had. */
+export type Apartada<I extends IntentoBase> = {
+  readonly indice: number
+  readonly intentos: readonly I[]
 }
 
 /** One player's secret for the others in «cada uno pone uno»; null until set. */
@@ -70,6 +82,15 @@ export type TableroDe<I extends IntentoBase> = {
   readonly terminoEn: number | null
   /** Left on purpose: ranked with what they finished, waited for by nobody. */
   readonly retirado: boolean
+  /**
+   * Passing (Phase 134). The secret in play, by its place in the list —
+   * absent: the one after the ended ones, as before there was passing; the
+   * ones set aside, with their tries; and how many of the list have been
+   * opened, so the next new one is known.
+   */
+  readonly enJuego?: number
+  readonly apartadas?: readonly Apartada<I>[]
+  readonly abiertas?: number
 }
 
 export type EstadoCarrera<I extends IntentoBase> = {
@@ -106,6 +127,11 @@ export type EstadoCarrera<I extends IntentoBase> = {
    * the lowest score in all, then time (`'puntos'`, Camino de palabras).
    */
   readonly orden?: Orden
+  /**
+   * May a player set a secret aside and come back to it (Phase 134) — the
+   * host's choice, off by default; never against the clock nor chained.
+   */
+  readonly pasar?: boolean
 }
 
 export type Orden = 'intentos' | 'puntos'
@@ -121,8 +147,11 @@ export type Regla<I extends IntentoBase> = {
     estado: EstadoCarrera<I>,
     enJuego?: { readonly tablero: TableroDe<I>; readonly secreto: string },
   ) => { readonly ok: true; readonly palabra: string } | { readonly ok: false; readonly code: string }
-  /** A try scored against its secret. */
-  readonly intento: (palabra: string, secreto: string) => I
+  /**
+   * A try scored against its secret. `en` is when it was made, ms from the
+   * race's start — kept by the games that replay a path (Camino, Phase 131).
+   */
+  readonly intento: (palabra: string, secreto: string, en?: number) => I
   /** Tries a secret allows before it counts as missed; null for no limit. */
   readonly maxIntentos: number | null
   /**
@@ -141,6 +170,8 @@ export type ErrorDeCarrera =
   | 'CERRADA'
   | 'YA_PUSISTE'
   | 'NO_SE_PONE'
+  | 'SIN_PASAR'
+  | 'NADA_MAS'
 
 export type ResultadoDeIntentoEn<I extends IntentoBase> =
   | {
@@ -183,6 +214,8 @@ export function empezarCarrera<I extends IntentoBase>(opciones: {
   /** Characters per secret; needed when the players set them. */
   largo?: number
   orden?: Orden
+  /** Passing on (Phase 134); ignored against the clock and when chained. */
+  pasar?: boolean
 }): EstadoCarrera<I> {
   const puestas = opciones.puestas === true
   const conTiempo = opciones.modo === 'tiempo' && !puestas
@@ -199,6 +232,7 @@ export function empezarCarrera<I extends IntentoBase>(opciones: {
       : {}),
     ...(opciones.largo !== undefined ? { largo: opciones.largo } : {}),
     ...(opciones.orden ? { orden: opciones.orden } : {}),
+    ...(opciones.pasar && !conTiempo && !opciones.encadenadas ? { pasar: true } : {}),
     ...(conTiempo
       ? {
           modo: 'tiempo' as const,
@@ -273,6 +307,26 @@ export function tableroDe<I extends IntentoBase>(
   return estado.tableros.find((t) => t.asiento === asiento) ?? null
 }
 
+/** The place in the list of the secret this player is on (Phase 134). */
+export function indiceEnJuego(tablero: TableroDe<IntentoBase>): number {
+  return tablero.enJuego ?? tablero.terminadas.length
+}
+
+/** How many of the list this player has opened: every new one before the next. */
+export function abiertasDe(tablero: TableroDe<IntentoBase>): number {
+  return tablero.abiertas ?? tablero.terminadas.length + 1
+}
+
+/** Where each ended secret sits in the list: its own `indice`, or its place among them. */
+export function indiceDe(terminada: { readonly indice?: number }, posicion: number): number {
+  return terminada.indice ?? posicion
+}
+
+/** May a secret be set aside in this race (Phase 134). */
+export function sePuedePasar(estado: EstadoCarrera<IntentoBase>): boolean {
+  return estado.pasar === true && modoDe(estado) !== 'tiempo' && !estado.encadenadas
+}
+
 export function termino(tablero: TableroDe<IntentoBase>): boolean {
   return tablero.terminoEn !== null
 }
@@ -296,7 +350,9 @@ export function acertadasDe(tablero: TableroDe<IntentoBase>): number {
 
 export function intentosTotales(tablero: TableroDe<IntentoBase>): number {
   return (
-    tablero.terminadas.reduce((suma, p) => suma + p.intentos.length, 0) + tablero.intentos.length
+    tablero.terminadas.reduce((suma, p) => suma + p.intentos.length, 0) +
+    tablero.intentos.length +
+    (tablero.apartadas ?? []).reduce((suma, p) => suma + p.intentos.length, 0)
   )
 }
 
@@ -439,12 +495,13 @@ export function intentarEn<I extends IntentoBase>(
 
   const bolsa = bolsaDe(estado, asiento)
   const autores = autoresDe(estado, asiento)
-  const secreto = bolsa[tablero.terminadas.length]
+  const enJuego = indiceEnJuego(tablero)
+  const secreto = bolsa[enJuego]
   const leido = regla.validar(texto, estado, { tablero, secreto })
   if (!leido.ok) return leido
   const { palabra } = leido
 
-  const intento = regla.intento(palabra, secreto)
+  const intento = regla.intento(palabra, secreto, ahora - estado.inicio)
   const intentos = [...tablero.intentos, intento]
   const acerto = palabra === (regla.meta ? regla.meta(secreto) : secreto)
   const fin = acerto || (regla.maxIntentos !== null && intentos.length >= regla.maxIntentos)
@@ -452,12 +509,13 @@ export function intentarEn<I extends IntentoBase>(
   let nuevo: TableroDe<I> = { ...tablero, intentos }
   let terminada: Terminada<I> | null = null
   if (fin) {
-    const autor = autores[tablero.terminadas.length]
+    const autor = autores[enJuego]
     terminada = {
       palabra: secreto,
       acertada: acerto,
       intentos,
       en: ahora - estado.inicio,
+      indice: enJuego,
       ...(autor !== undefined ? { autor } : {}),
       ...(regla.puntos ? { puntos: regla.puntos(intentos, secreto) } : {}),
     }
@@ -468,11 +526,15 @@ export function intentarEn<I extends IntentoBase>(
       intentos: [],
       terminoEn: terminadas.length === bolsa.length ? ahora - estado.inicio : null,
     }
+    // Passing (Phase 134): the next new one, or — every one seen — the first set aside.
+    if (sePuedePasar(estado) && nuevo.terminoEn === null) {
+      nuevo = abrirSiguiente({ ...nuevo, abiertas: abiertasDe(tablero) }, bolsa.length)
+    }
     // The last life gone: this player's race is over, with what they got.
     if (vidasDe(estado, nuevo) === 0) nuevo = { ...nuevo, terminoEn: ahora - estado.inicio }
     // Chained: the next secret opens with this one already played — solved
     // or missed — scored against the new one. Never the answer, since a list
-    // never repeats.
+    // never repeats. (Never with passing: chained races do not pass.)
     const siguiente = bolsa[terminadas.length]
     if (estado.encadenadas && nuevo.terminoEn === null && siguiente) {
       nuevo = { ...nuevo, intentos: [{ ...regla.intento(secreto, siguiente), encadenado: true }] }
@@ -488,6 +550,57 @@ export function intentarEn<I extends IntentoBase>(
     intento,
     termino: terminada,
   }
+}
+
+/**
+ * The next secret a board opens once the one in play is ended or set aside
+ * (Phase 134): the next one never opened, or — every one opened — the first
+ * set aside, with its tries back.
+ */
+function abrirSiguiente<I extends IntentoBase>(tablero: TableroDe<I>, total: number): TableroDe<I> {
+  const abiertas = abiertasDe(tablero)
+  if (abiertas < total) return { ...tablero, enJuego: abiertas, abiertas: abiertas + 1, intentos: [] }
+  const [primera, ...resto] = tablero.apartadas ?? []
+  if (!primera) return tablero
+  return { ...tablero, enJuego: primera.indice, apartadas: resto, intentos: primera.intentos }
+}
+
+/**
+ * Pass (Phase 134): set the secret in play aside, its tries kept, and open
+ * the next — a new one, or the first set aside — or, with `hacia`, the one
+ * set aside at that place in the list. Refused in a race without passing,
+ * and when there is nothing else to open.
+ */
+export function pasarEn<I extends IntentoBase>(
+  estado: EstadoCarrera<I>,
+  asiento: number,
+  ahora: number,
+  hacia?: number,
+): { readonly ok: true; readonly estado: EstadoCarrera<I> } | { readonly ok: false; readonly code: string } {
+  const tablero = tableroDe(estado, asiento)
+  if (!tablero || tablero.retirado) return { ok: false, code: 'NO_JUEGAS' }
+  if (porPoner(estado) || ahora < estado.inicio) return { ok: false, code: 'NO_EMPEZO' }
+  if (termino(tablero)) return { ok: false, code: 'YA_TERMINASTE' }
+  if (cerrada(estado, ahora)) return { ok: false, code: 'CERRADA' }
+  if (!sePuedePasar(estado)) return { ok: false, code: 'SIN_PASAR' }
+  const total = bolsaDe(estado, asiento).length
+  const actual = indiceEnJuego(tablero)
+  const apartadas = tablero.apartadas ?? []
+  if (hacia !== undefined && !apartadas.some((a) => a.indice === hacia)) return { ok: false, code: 'NADA_MAS' }
+  if (hacia === undefined && abiertasDe(tablero) >= total && apartadas.length === 0) {
+    return { ok: false, code: 'NADA_MAS' }
+  }
+  const aparte: TableroDe<I> = {
+    ...tablero,
+    abiertas: abiertasDe(tablero),
+    apartadas: [...apartadas, { indice: actual, intentos: tablero.intentos }],
+  }
+  let nuevo: TableroDe<I>
+  if (hacia !== undefined) {
+    const elegida = apartadas.find((a) => a.indice === hacia)!
+    nuevo = { ...aparte, enJuego: hacia, intentos: elegida.intentos, apartadas: aparte.apartadas!.filter((a) => a.indice !== hacia) }
+  } else nuevo = abrirSiguiente(aparte, total)
+  return { ok: true, estado: { ...estado, tableros: estado.tableros.map((t) => (t.asiento === asiento ? nuevo : t)) } }
 }
 
 // ---------------------------------------------------------------- ranking

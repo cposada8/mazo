@@ -18,6 +18,7 @@ import {
   type IntentoBase,
   cerrada,
   cerrar,
+  pasarEn,
   retirarJugador,
 } from '@/lib/engine/comun/carrera'
 import { limpiarCodigo } from '@/lib/codigo'
@@ -192,7 +193,15 @@ export function arbitroDeCarrera<I extends IntentoBase, V>(juego: {
     return { ok: false, code: 'OCUPADA' }
   }
 
-  return { leer, intentar, poner, cerrar: cerrarLa }
+  /**
+   * Set the secret in play aside (Phase 134) and open the next — or, with
+   * `hacia`, the one set aside at that place in the list.
+   */
+  function pasar(codigo: string, secreto: string, hacia?: number, ahora = Date.now()) {
+    return cambiar(codigo, secreto, ahora, (estado, asiento) => pasarEn(estado, asiento, ahora, hacia))
+  }
+
+  return { leer, intentar, poner, pasar, cerrar: cerrarLa }
 }
 
 /** Leaving on purpose: ranked with what they finished, waited for by nobody. */

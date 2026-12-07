@@ -104,6 +104,8 @@ async function ejecutar(
           espera: accion.espera,
           encadenadas: accion.encadenadas,
           dificultad: accion.dificultad,
+          pistas: accion.pistas,
+          pasar: accion.pasar,
           verDescarte: accion.verDescarte,
           verHistorial: accion.verHistorial,
         }),

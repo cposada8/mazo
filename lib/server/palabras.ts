@@ -46,5 +46,7 @@ export const intentarEnCarrera = arbitro.intentar
 export const ponerEnCarrera = arbitro.poner
 /** The host ends the race: everybody's standing is final as it is. */
 export const cerrarCarrera = arbitro.cerrar
+/** Set the word in play aside, or go back to one (Phase 134). */
+export const pasarEnCarrera = arbitro.pasar
 
 export type { Color }

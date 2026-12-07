@@ -7,7 +7,7 @@
  */
 
 import type { NextRequest } from 'next/server'
-import { cerrarCarrera, intentarEnCarrera, leerCarrera, ponerEnCarrera } from '@/lib/server/palabras'
+import { cerrarCarrera, intentarEnCarrera, leerCarrera, pasarEnCarrera, ponerEnCarrera } from '@/lib/server/palabras'
 
 export async function GET(
   request: NextRequest,
@@ -29,12 +29,17 @@ export async function POST(
     palabra?: string
     poner?: boolean
     cerrar?: boolean
+    /** Set the word in play aside (Phase 134); with `hacia`, go back to that one. */
+    pasar?: boolean
+    hacia?: number
   }
-  if (!cuerpo.secreto || (!cuerpo.cerrar && typeof cuerpo.palabra !== 'string')) {
+  if (!cuerpo.secreto || (!cuerpo.cerrar && !cuerpo.pasar && typeof cuerpo.palabra !== 'string')) {
     return Response.json({ error: 'falta la identidad o la palabra' }, { status: 400 })
   }
   const resultado = cuerpo.cerrar
     ? await cerrarCarrera(codigo, cuerpo.secreto)
+    : cuerpo.pasar
+      ? await pasarEnCarrera(codigo, cuerpo.secreto, Number.isInteger(cuerpo.hacia) ? cuerpo.hacia : undefined)
     : cuerpo.poner
       ? await ponerEnCarrera(codigo, cuerpo.secreto, cuerpo.palabra!.slice(0, 16))
       : await intentarEnCarrera(codigo, cuerpo.secreto, cuerpo.palabra!.slice(0, 16))

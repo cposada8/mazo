@@ -195,7 +195,7 @@ describe('the race (Phase 83)', () => {
     jugar(0, estado.bolsa[1])
     const vista = vistaPalabras(estado, 0, EN_CARRERA + 2000)
     expect(vista.rivales[0].palabras).toEqual([
-      { palabra: estado.bolsa[0], acertada: true, en: 1000, intentos: [expect.objectContaining({ palabra: estado.bolsa[0] })] },
+      { palabra: estado.bolsa[0], acertada: true, en: 1000, indice: 0, intentos: [expect.objectContaining({ palabra: estado.bolsa[0] })] },
     ])
     // Seat 1's word in play stays colours only.
     expect(JSON.stringify(vista.rivales[0].palabras)).not.toContain(tanteo)
