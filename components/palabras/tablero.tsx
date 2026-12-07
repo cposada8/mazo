@@ -16,7 +16,7 @@
 import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
 import Link from 'next/link'
 import { TablaDeLlegada } from '@/components/carrera/tabla'
-import { Estrella } from '@/components/palabras/interes'
+import { Estrella } from '@/components/interes'
 import { ComoSeJuegaPalabras } from './reglas'
 import {
   CuentaAtras,

@@ -2,13 +2,13 @@
  * Palabras de interés (Phase 123): words a signed-in player starred to come
  * back to and learn. A star toggles: starred again, the word is let go.
  *
- * Only real words are kept — any length Palabras plays. Which words a
+ * Only real words are kept — any length of the shared dictionary: Palabras'
+ * five to eight letters, and Camino's four too. Which words a
  * player has *seen* is the screens' business: a star is only drawn on a
  * word already revealed, and starring one you typed yourself reveals nothing.
  */
 
-import { aceptadasDe } from '@/lib/engine/palabras/listas'
-import { esLargo } from '@/lib/engine/palabras/opciones'
+import { LARGOS_DEL_DICCIONARIO, aceptadasDe } from '@/lib/engine/comun/diccionario/listas'
 import { prisma } from './db'
 
 export type Origen = 'partida' | 'estadisticas'
@@ -21,12 +21,12 @@ export type PalabraDeInteres = {
   readonly en: number
 }
 
-/** The play form of what was sent, or null if it is not a word Palabras knows. */
+/** The play form of what was sent, or null if it is not a word the games know. */
 export function palabraValida(texto: unknown): string | null {
   if (typeof texto !== 'string') return null
   const palabra = texto.trim().toUpperCase()
   const largo = [...palabra].length
-  if (!/^[A-ZÑ]+$/.test(palabra) || !esLargo(largo)) return null
+  if (!/^[A-ZÑ]+$/.test(palabra) || !(LARGOS_DEL_DICCIONARIO as readonly number[]).includes(largo)) return null
   return aceptadasDe(largo).has(palabra) ? palabra : null
 }
 
