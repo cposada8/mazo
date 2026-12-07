@@ -179,6 +179,7 @@ export function Lobby({
             ...(accion.espera !== undefined ? { espera: accion.espera } : {}),
             ...(accion.encadenadas !== undefined ? { encadenadas: accion.encadenadas } : {}),
             ...(accion.pistas !== undefined ? { pistas: accion.pistas } : {}),
+            ...(accion.pasar !== undefined ? { pasar: accion.pasar } : {}),
             ...(accion.verDescarte !== undefined
               ? { verDescarte: accion.verDescarte }
               : {}),
@@ -555,6 +556,24 @@ export function Lobby({
         />
       ) : (
         <ResumenDeAjustes partida={partida} />
+      )}
+
+      {/* Passing and coming back (Phase 135): the three races, never against the clock, chained or in a duel. */}
+      {esDeAdivinar(juego) && sePuedePasarEn(partida) && (
+        soyHost ? (
+          <Interruptor
+            titulo="Pasar"
+            detalle={
+              partida.pasar
+                ? 'Cada uno puede dejar una a un lado, seguir con la siguiente y volver a ella cuando quiera, con sus intentos.'
+                : 'Sin pasar: cada una se juega en orden, hasta terminarla.'
+            }
+            activo={partida.pasar}
+            onCambiar={(pasar) => ajustar({ pasar })}
+          />
+        ) : partida.pasar ? (
+          <p className="text-muted-foreground -mb-2 text-sm">Se puede pasar y volver.</p>
+        ) : null
       )}
 
       {aviso && <p className="text-sm text-red-600 dark:text-red-400">{aviso}</p>}
@@ -1469,3 +1488,9 @@ function NoExiste({ mensaje }: { mensaje: string }) {
     </main>
   )
 }
+
+/** Where «Pasar» is offered (Phase 135): not against the clock, not chained, not in a duel. */
+function sePuedePasarEn(partida: { modo: string; encadenadas: boolean; juego: string }): boolean {
+  return partida.modo !== 'tiempo' && partida.modo !== 'duelo' && !(partida.juego === 'palabras' && partida.encadenadas)
+}
+

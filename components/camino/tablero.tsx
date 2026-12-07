@@ -13,7 +13,7 @@
 
 import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
+import { ALTO_DE_TABLERO, CuentaAtras, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { cn } from '@/lib/utils'
 import { COLORES_DE_JUGADOR, type FormaDeGrafo, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
@@ -93,10 +93,14 @@ type Props = {
   error: { texto: string; code: string; vez: number } | null
   ahora: () => number
   onEnviar: (palabra: string) => Promise<unknown>
+  /** Set the ladder in play aside, or go back to one (Phase 135). */
+  onPasar?: (hacia?: number) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
   reglas: ReactNode
 }
+
+const CAMINO: Sustantivo = { uno: 'camino', varios: 'caminos', articulo: 'lo' }
 
 export function TableroCamino({
   vista,
@@ -106,6 +110,7 @@ export function TableroCamino({
   error,
   ahora,
   onEnviar,
+  onPasar,
   onCerrar,
   onSalir,
   reglas,
@@ -201,7 +206,10 @@ export function TableroCamino({
     return () => window.removeEventListener('keydown', alPresionar)
   }, [])
 
-  const numero = Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
+  const numero =
+    vista.pasar && propio && !cierre && !termine
+      ? propio.enJuego + 1
+      : Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
   const tiempo = conTiempo
     ? Math.max(0, (vista.fin ?? reloj) - Math.max(reloj, vista.inicio))
     : propio?.terminoEn != null
@@ -251,6 +259,10 @@ export function TableroCamino({
       </header>
 
       <RivalesDeCamino vista={vista} nombres={nombres} />
+
+      {empezo && !termine && onPasar && (
+        <TiraDePasar vista={vista} sustantivo={CAMINO} activo={puedeEscribir} onPasar={(hacia) => void onPasar(hacia)} />
+      )}
 
       <div className="relative flex min-h-0 flex-1 flex-col">
         {!empezo && <CuentaAtras restan={vista.inicio - reloj} />}

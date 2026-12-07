@@ -24,6 +24,7 @@ import {
   formatoDeTiempo as formatoDelReloj,
   PALABRA,
   Rivales,
+  TiraDePasar,
   Vidas,
   formatoDeTiempo,
 } from '@/components/carrera/comun'
@@ -90,6 +91,8 @@ export type PropsDeTablero = {
   onEnviar: (palabra: string) => Promise<unknown>
   /** «Cada uno pone una» (Phase 113): your word for the others. */
   onPoner?: (palabra: string) => Promise<unknown>
+  /** Set the word in play aside, or go back to one (Phase 135). */
+  onPasar?: (hacia?: number) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
 }
@@ -103,6 +106,7 @@ export function TableroPalabras({
   ahora,
   onEnviar,
   onPoner,
+  onPasar,
   onCerrar,
   onSalir,
 }: PropsDeTablero) {
@@ -155,15 +159,17 @@ export function TableroPalabras({
     [cierre, propio?.intentos],
   )
   // A word in play counts; once this player is done there is no next one.
-  const numeroDePalabra = Math.max(
-    1,
-    Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), total),
-  )
+  const numeroDePalabra =
+    vista.pasar && propio && !cierre && !termine
+      ? propio.enJuego + 1
+      : Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), total))
   const resueltas = propio?.terminadas.filter((p) => p.acertada).length ?? 0
   // Every try so far, all words added up (Phase 97) — the chained ones too.
   const intentosPropios =
     (propio?.terminadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0) +
-    (propio?.intentos.length ?? 0)
+    (propio?.intentos.length ?? 0) +
+    // Those set aside count too (Phase 135).
+    (propio?.apartadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0)
 
   // The keyboard knows, per letter, the best colour earned on this word.
   const colorDeTecla = useMemo(() => {
@@ -345,6 +351,18 @@ export function TableroPalabras({
 
       {!poniendo && (
         <Rivales vista={vista} nombres={nombres} marcas={(rival) => <MarcasDeRival colores={rival.colores} largo={largo} />} />
+      )}
+
+      {!poniendo && empezo && !termine && onPasar && (
+        <TiraDePasar
+          vista={vista}
+          sustantivo={PALABRA}
+          activo={!ocupado}
+          onPasar={(hacia) => {
+            setEscritura(escrituraVacia(largo))
+            void onPasar(hacia)
+          }}
+        />
       )}
 
       <div className="relative flex flex-1 flex-col items-center justify-center">

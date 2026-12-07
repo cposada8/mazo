@@ -4936,7 +4936,7 @@ and chained; what a rival's view shows; the finish table by place; a
 word still aside at the close never ended; on the server, the lobby
 switch and the statistics kept at their places.
 
-### Phase 135 — Pasar y volver: en la mesa
+### Phase 135 — Pasar y volver: en la mesa ✅
 The lobby's **«Pasar: sí / no»** for the three games (hidden, and off, in
 Tiempo límite and with encadenadas). The button and the strip, only when
 it is sí: **«Pasar»** on each board; above it a row of
@@ -4948,6 +4948,21 @@ three games say how.
 aside and come back to from the strip, and with no neither button nor
 strip — at 390 wide, with the keyboard still in place
 (Phase 128).
+
+**Done.** The lobby's **«Pasar»** switch, under each race's settings, for
+the three games — hidden against the clock, in the duel and with
+encadenadas; a player who is not the host reads «Se puede pasar y
+volver». On the boards, under the rivals, **`TiraDePasar`**
+(`components/carrera/comun.tsx`): a square per secret — ended ✓, set aside
+amber (tap it to go back), the one in play outlined, those to come dashed
+— and «Pasar», greyed when there is nothing else to open. The header's
+«2/10» is the place of the one in play; the try count adds those set
+aside; Punto y Fama's marks and note stay with their number (keyed by
+its place). The rules pages of the three games say how. In the browser
+at 390×780: Palabras — PERRO tried on the first, «Pasar» to the second
+(the first amber), back to the first from the strip with PERRO there;
+Punto y Fama — 1234 on the first, passed, back with its try; Camino —
+passed and back. With the switch off, no strip.
 
 ## After
 

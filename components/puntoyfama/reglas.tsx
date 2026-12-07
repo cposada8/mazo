@@ -64,6 +64,14 @@ export function ComoSeJuegaPuntoYFama() {
         </p>
       </Seccion>
 
+      <Seccion titulo="Pasar">
+        <p>
+          Si el host lo deja, puedes <b>pasar</b> un número que se te trabó: queda a un lado con sus
+          intentos y tus apuntes, sigues con el siguiente y vuelves a él cuando quieras desde la tira de
+          arriba. Terminas cuando terminas todos. No se puede en Tiempo límite ni en duelo.
+        </p>
+      </Seccion>
+
       <Seccion titulo="Los demás">
         <p>
           En las carreras ves de cada rival <b>en qué número va y sus respuestas</b>, nunca sus cifras. Al

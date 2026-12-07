@@ -19,6 +19,7 @@ import {
   Llegada,
   NUMERO,
   Rivales,
+  TiraDePasar,
   formatoDeTiempo,
 } from '@/components/carrera/comun'
 import {
@@ -66,6 +67,8 @@ export type PropsDeTableroPF = {
   onEnviar: (numero: string) => Promise<unknown>
   /** «Cada uno pone uno» (Phase 114): your number for the others. */
   onPoner?: (numero: string) => Promise<unknown>
+  /** Set the number in play aside, or go back to one (Phase 135). */
+  onPasar?: (hacia?: number) => Promise<unknown>
   onCerrar: () => void
   onSalir: () => void
   /** The rules, opened over the board (Phase 106). */
@@ -83,6 +86,7 @@ export function TableroPuntoYFama({
   ahora,
   onEnviar,
   onPoner,
+  onPasar,
   onCerrar,
   onSalir,
   reglas,
@@ -104,7 +108,8 @@ export function TableroPuntoYFama({
   const reloj = tic.reloj
   const lista = useRef<HTMLOListElement>(null)
   // The number in play's own marks and note: the next number starts clean.
-  const notas = useApuntes(apuntes && propio ? `${apuntes}:${propio.terminadas.length}` : null)
+  // Marks and the note belong to a number: by its place in the list (with passing, not the count ended).
+  const notas = useApuntes(apuntes && propio ? `${apuntes}:${vista.pasar ? propio.enJuego : propio.terminadas.length}` : null)
   const { marcar } = notas
 
   useEffect(() => {
@@ -134,14 +139,16 @@ export function TableroPuntoYFama({
     () => (cierre ? cierre.intentos : (propio?.intentos ?? [])),
     [cierre, propio?.intentos],
   )
-  const numeroEnJuego = Math.max(
-    1,
-    Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total),
-  )
+  const numeroEnJuego =
+    vista.pasar && propio && !cierre && !termine
+      ? propio.enJuego + 1
+      : Math.max(1, Math.min((propio?.terminadas.length ?? 0) + (cierre || termine ? 0 : 1), vista.total))
   const resueltos = propio?.terminadas.filter((p) => p.acertada).length ?? 0
   const intentosPropios =
     (propio?.terminadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0) +
-    (propio?.intentos.length ?? 0)
+    (propio?.intentos.length ?? 0) +
+    // Those set aside count too (Phase 135).
+    (propio?.apartadas.reduce((suma, p) => suma + p.intentos.length, 0) ?? 0)
 
   // The newest guess in view.
   useEffect(() => {
@@ -269,6 +276,18 @@ export function TableroPuntoYFama({
 
       {!poniendo && (
         <Rivales vista={vista} nombres={nombres} marcas={(rival) => <RespuestasDeRival respuestas={rival.colores} />} />
+      )}
+
+      {!poniendo && empezo && !termine && onPasar && (
+        <TiraDePasar
+          vista={vista}
+          sustantivo={NUMERO}
+          activo={puedeEscribir}
+          onPasar={(hacia) => {
+            setEscritura(escrituraVacia(digitos))
+            void onPasar(hacia)
+          }}
+        />
       )}
 
       <div className="relative flex min-h-0 flex-1 flex-col">

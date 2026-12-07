@@ -70,6 +70,14 @@ export function ComoSeJuegaCamino() {
         </p>
       </Seccion>
 
+      <Seccion titulo="Pasar">
+        <p>
+          Si el host lo deja, puedes <b>pasar</b> un camino que se te trabó: queda a un lado con lo que
+          llevabas, sigues con el siguiente y vuelves a él cuando quieras desde la tira de arriba. No se
+          puede en Tiempo límite.
+        </p>
+      </Seccion>
+
       <Seccion titulo="La carrera">
         <ul className="list-disc space-y-1 pl-5">
           <li>
