@@ -4866,6 +4866,18 @@ FULA, GULA, GALA, GANA (+1): all three in their colours, the links
 RUGA–PUGA and RANA–PANA–GANA faint, «Callejones» off leaving the finished
 paths, the replay caught with Ana home and Leo on FULA.
 
+**Also asked on the way** (the owner, 2026-12-07, with a picture of a
+social network as the idea: «no necesariamente debe haber líneas por
+intentos… con ver un color y contar cuántos nodos tiene un camino ya
+sabría los intentos»): a second way to draw it, **«Filas · Red»**. As a
+network (`disponerComoRed`, forces from the rows' layout: linked words
+pull, every pair pushes, the start held alone on top and the goal alone
+at the bottom, pills never overlapping), every link is the same thin
+line — dead-end steps included — and each path is only its colour: its
+words ringed and the links of its final path drawn in it. Counting a
+colour's words gives its steps. Rows stay the default, since they show
+how far each word is from the goal.
+
 ### Phase 134 — Pasar y volver: la carrera
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
 the owner's example.* The shared race today plays secret *k* while *k*

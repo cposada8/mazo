@@ -16,7 +16,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ALTO_DE_TABLERO, CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { cn } from '@/lib/utils'
-import { COLORES_DE_JUGADOR, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
+import { COLORES_DE_JUGADOR, type FormaDeGrafo, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
 
 const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
 /** What asks the server for a hint (the engine's `PISTA`): no word has a «?». */
@@ -708,6 +708,7 @@ function GrafoDeEscalera({
   const [colorDe, setColorDe] = useState<ReadonlyMap<number, number>>(() => new Map([[yo, 0]]))
   const [verCorto, setVerCorto] = useState(true)
   const [verCallejones, setVerCallejones] = useState(true)
+  const [forma, setForma] = useState<FormaDeGrafo>('filas')
   const lleno = colorDe.size >= MAX_A_LA_VEZ
   const alternar = (asiento: number) =>
     setColorDe((antes) => {
@@ -746,9 +747,27 @@ function GrafoDeEscalera({
       }
       onCerrar={onCerrar}
     >
-      <p className="text-muted-foreground text-xs">
-        Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo. Toca una palabra para ver más.
-      </p>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-muted-foreground text-xs">
+          {forma === 'filas'
+            ? 'Cada fila es cuántos pasos faltan para la meta: el inicio arriba, la meta abajo.'
+            : 'Todas las conexiones por igual; cada camino es su color. El inicio arriba, la meta abajo.'}{' '}
+          Toca una palabra para ver más.
+        </p>
+        <div className="flex shrink-0 rounded-md border p-0.5 text-xs" role="group" aria-label="Cómo dibujarlo">
+          {(['filas', 'red'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={forma === f}
+              onClick={() => setForma(f)}
+              className={cn('rounded px-2 py-0.5', forma === f ? 'bg-accent text-foreground' : 'text-muted-foreground')}
+            >
+              {f === 'filas' ? 'Filas' : 'Red'}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué caminos ver">
         {varios &&
           caminos.map(({ asiento, terminado }) => {
@@ -817,6 +836,7 @@ function GrafoDeEscalera({
         distancias={vista.distancias[secreto] ?? {}}
         verCorto={verCorto}
         verCallejones={verCallejones}
+        forma={forma}
       />
     </VentanaDelGrafo>
   )

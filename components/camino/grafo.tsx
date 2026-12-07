@@ -17,7 +17,7 @@
 import { ExternalLink, Lightbulb, Pause, Play, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { IntentoCamino } from '@/lib/engine/camino'
-import { type AristaRecorrido, type EventoRecorrido, disponer, recorridoDe } from '@/lib/engine/camino/recorrido'
+import { type AristaRecorrido, type EventoRecorrido, disponer, disponerComoRed, recorridoDe } from '@/lib/engine/camino/recorrido'
 import { cn } from '@/lib/utils'
 
 /** The shortest path's colour: the board's «already in place» green. */
@@ -34,6 +34,15 @@ const ALTO_DE_FILA = 54
 const ALTO_DE_FICHA = 26
 const MARGEN = 18
 const MARGEN_IZQUIERDO = 30
+/** The network view's width: a phone's, less the margins. */
+const ANCHO_DE_RED = 360
+
+/**
+ * Two ways to draw it: by rows of distance to the goal (Phase 132), or as a
+ * network (the owner, 2026-12-07) — every link alike, each path told by its
+ * colour on the words and the links it ends with, not a line per try.
+ */
+export type FormaDeGrafo = 'filas' | 'red'
 /** Room above the top row for a step within it to arc into. */
 const ARRIBA = 28
 
@@ -63,6 +72,7 @@ export function GrafoDeCamino({
   distancias,
   verCorto = true,
   verCallejones = true,
+  forma = 'filas',
 }: {
   inicio: string
   meta: string
@@ -72,13 +82,16 @@ export function GrafoDeCamino({
   distancias: Readonly<Record<string, number>>
   verCorto?: boolean
   verCallejones?: boolean
+  forma?: FormaDeGrafo
 }) {
+  const red = forma === 'red'
   // The whole graph, for the layout: every player drawn, and the shortest path.
   const completo = useMemo(
     () => recorridoDe({ inicio, meta, andados, corto, distancias }),
     [inicio, meta, andados, corto, distancias],
   )
   const lugares = useMemo(() => disponer(completo), [completo])
+  const comoRed = useMemo(() => (red ? disponerComoRed(completo, ANCHO_DE_RED) : null), [red, completo])
   const eventos = useMemo(() => ordenDeEventos(completo.eventos), [completo])
   const total = eventos.length
 
@@ -118,9 +131,10 @@ export function GrafoDeCamino({
 
   const color = new Map(andados.map((a) => [a.asiento, a.color]))
   const anchoMaximo = Math.max(1, ...[...lugares.values()].map((l) => l.ancho))
-  const ancho = Math.max(300, MARGEN_IZQUIERDO + anchoMaximo * ANCHO_DE_COLUMNA + MARGEN)
-  const alto = (completo.alto + 1) * ALTO_DE_FILA + MARGEN + ARRIBA
+  const ancho = comoRed ? ANCHO_DE_RED : Math.max(300, MARGEN_IZQUIERDO + anchoMaximo * ANCHO_DE_COLUMNA + MARGEN)
+  const alto = comoRed ? comoRed.alto : (completo.alto + 1) * ALTO_DE_FILA + MARGEN + ARRIBA
   const centro = (palabra: string) => {
+    if (comoRed) return comoRed.lugares.get(palabra) ?? null
     const l = lugares.get(palabra)
     if (!l) return null
     const libre = ancho - MARGEN_IZQUIERDO - MARGEN
@@ -141,7 +155,8 @@ export function GrafoDeCamino({
   }
 
   // Edges: the shortest path under, then the dead ends, then the final paths on top.
-  const aristas = ahora.aristas.filter((a) => a.quien === 'corto' || verCallejones || a.final)
+  // As a network, a step into a dead end is just one more link: drawn with them, uncoloured.
+  const aristas = ahora.aristas.filter((a) => a.quien === 'corto' || a.final || (verCallejones && !red))
   const capa = (a: AristaRecorrido) => (a.quien === 'corto' ? 0 : a.final ? 2 : 1)
   // Players' lines on the same pair run side by side.
   const porPar = new Map<string, number[]>()
@@ -169,7 +184,7 @@ export function GrafoDeCamino({
           aria-label={`El grafo de ${inicio} a ${meta}, par ${par}`}
         >
           {/* The rows: steps left to the goal. */}
-          {Array.from({ length: completo.alto + 1 }, (_, i) => {
+          {!red && Array.from({ length: completo.alto + 1 }, (_, i) => {
             const y = (completo.alto - i) * ALTO_DE_FILA + ALTO_DE_FILA / 2 + MARGEN / 2 + ARRIBA
             return (
               <g key={i}>
@@ -182,17 +197,31 @@ export function GrafoDeCamino({
           })}
 
           {/* Every other one-letter link between the words shown, faint, under all the walks. */}
-          {ahora.conexiones.map(({ de: p, a: q }) => {
+          {[
+            ...ahora.conexiones,
+            ...(red ? ahora.aristas.filter((a) => a.quien !== 'corto' && !a.final) : []),
+          ]
+            .filter(({ de: p, a: q }, i, todas) => todas.findIndex((o) => o.de === p && o.a === q) === i)
+            .map(({ de: p, a: q }) => {
             const de = centro(p)
             const hasta = centro(q)
             if (!de || !hasta || !visibles.has(p) || !visibles.has(q)) return null
-            const enFila = Math.abs(hasta.y - de.y) < 1
+            const enFila = !red && Math.abs(hasta.y - de.y) < 1
             // Within a row they arc below it; the steps walked arc above.
             const curva = enFila ? Math.min(19, 7 + Math.abs(hasta.x - de.x) / 10) : 0
             const d = enFila
               ? `M ${de.x} ${de.y} Q ${(de.x + hasta.x) / 2} ${de.y + curva * 2} ${hasta.x} ${hasta.y}`
               : `M ${de.x} ${de.y} L ${hasta.x} ${hasta.y}`
-            return <path key={`c:${p}>${q}`} d={d} fill="none" stroke="var(--muted-foreground)" strokeWidth={1} strokeOpacity={0.45} />
+            return (
+              <path
+                key={`c:${p}>${q}`}
+                d={d}
+                fill="none"
+                stroke="var(--muted-foreground)"
+                strokeWidth={red ? 1.25 : 1}
+                strokeOpacity={red ? 0.6 : 0.45}
+              />
+            )
           })}
 
           {[...aristas].sort((a, b) => capa(a) - capa(b)).map((a) => {
@@ -216,7 +245,7 @@ export function GrafoDeCamino({
             // A dead end keeps its player's colour, dashed and fainter.
             const trazo = a.quien === 'corto' ? VERDE : color.get(a.quien)
             // A step within a row arcs over the words between, never through them.
-            const enFila = Math.abs(hasta.y - de.y) < 1
+            const enFila = !red && Math.abs(hasta.y - de.y) < 1
             const curva = enFila ? Math.min(26, 10 + Math.abs(hasta.x - de.x) / 8) : 0
             const d = enFila
               ? `M ${de.x + dx} ${de.y + dy} Q ${(de.x + hasta.x) / 2 + dx} ${de.y + dy - curva * 2} ${hasta.x + dx} ${hasta.y + dy}`
@@ -227,7 +256,7 @@ export function GrafoDeCamino({
                 d={d}
                 fill="none"
                 stroke={trazo}
-                strokeWidth={a.quien === 'corto' ? 7 : a.final ? 2.5 : 1.5}
+                strokeWidth={a.quien === 'corto' ? 7 : a.final ? (red ? 3 : 2.5) : 1.5}
                 strokeOpacity={a.quien === 'corto' ? 0.45 : a.final ? 1 : 0.6}
                 strokeLinecap="round"
                 strokeDasharray={!nueva && a.quien !== 'corto' && !a.final ? '4 4' : nueva ? '1' : undefined}

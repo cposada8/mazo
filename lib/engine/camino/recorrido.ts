@@ -268,3 +268,113 @@ export function disponer(recorrido: Recorrido): Map<string, Lugar> {
   for (const [f, fila] of filas) fila.forEach((p, columna) => lugares.set(p, { fila: f, columna, ancho: fila.length }))
   return lugares
 }
+
+/** A word's place in the network view, in pixels. */
+export type Punto = { readonly x: number; readonly y: number }
+
+/**
+ * The network view (the owner, 2026-12-07, with a picture of a social
+ * network as the idea): every link the same thin line, the words placed by
+ * forces — linked words pull together, every pair pushes apart — with the
+ * start held at the top and the goal at the bottom. It starts from the rows
+ * of `disponer`, so the same graph always lands the same way.
+ */
+export function disponerComoRed(recorrido: Recorrido, ancho: number): { lugares: Map<string, Punto>; alto: number } {
+  const palabras = recorrido.nodos.map((n) => n.palabra)
+  const n = palabras.length
+  const alto = Math.max(320, Math.round(Math.sqrt(n) * 120))
+  const filas = disponer(recorrido)
+  const margenX = 50
+  const margenY = 28
+  const x = new Map<string, number>()
+  const y = new Map<string, number>()
+  for (const p of palabras) {
+    const l = filas.get(p)!
+    x.set(p, margenX + ((l.columna + 0.5) / l.ancho) * (ancho - 2 * margenX))
+    y.set(p, margenY + (recorrido.alto === 0 ? 0.5 : 1 - l.fila / recorrido.alto) * (alto - 2 * margenY))
+  }
+  // The start alone on top, the goal alone at the bottom; everything else between.
+  const arriba = margenY + 44
+  const abajo = alto - margenY - 44
+  const entre = (v: number) => Math.min(abajo, Math.max(arriba, v))
+  for (const p of palabras) {
+    if (p === recorrido.inicio) y.set(p, margenY)
+    else if (p === recorrido.meta) y.set(p, alto - margenY)
+    else y.set(p, entre(y.get(p)!))
+  }
+  const lazos = new Set<string>()
+  for (const { de, a } of [...recorrido.aristas, ...recorrido.conexiones]) lazos.add([de, a].sort().join('>'))
+  const pares = [...lazos].map((c) => c.split('>') as [string, string])
+  const k = Math.sqrt(((ancho - 2 * margenX) * (alto - 2 * margenY)) / Math.max(1, n)) * 0.9
+  const fijo = (p: string) => p === recorrido.inicio || p === recorrido.meta
+  let temperatura = ancho / 8
+  for (let vuelta = 0; vuelta < 250; vuelta++) {
+    const dx = new Map(palabras.map((p) => [p, 0]))
+    const dy = new Map(palabras.map((p) => [p, 0]))
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const [p, q] = [palabras[i], palabras[j]]
+        let ex = x.get(p)! - x.get(q)!
+        let ey = y.get(p)! - y.get(q)!
+        let d = Math.hypot(ex, ey)
+        if (d < 0.01) {
+          ex = 0.01 * (i - j)
+          ey = 0.01
+          d = Math.hypot(ex, ey)
+        }
+        const f = (k * k) / d
+        dx.set(p, dx.get(p)! + (ex / d) * f)
+        dy.set(p, dy.get(p)! + (ey / d) * f)
+        dx.set(q, dx.get(q)! - (ex / d) * f)
+        dy.set(q, dy.get(q)! - (ey / d) * f)
+      }
+    }
+    for (const [p, q] of pares) {
+      const ex = x.get(p)! - x.get(q)!
+      const ey = y.get(p)! - y.get(q)!
+      const d = Math.max(0.01, Math.hypot(ex, ey))
+      const f = (d * d) / k
+      dx.set(p, dx.get(p)! - (ex / d) * f)
+      dy.set(p, dy.get(p)! - (ey / d) * f)
+      dx.set(q, dx.get(q)! + (ex / d) * f)
+      dy.set(q, dy.get(q)! + (ey / d) * f)
+    }
+    for (const p of palabras) {
+      const mx = dx.get(p)!
+      const my = dy.get(p)!
+      const d = Math.max(0.01, Math.hypot(mx, my))
+      const paso = Math.min(d, temperatura)
+      x.set(p, Math.min(ancho - margenX, Math.max(margenX, x.get(p)! + (mx / d) * paso)))
+      // The start stays on top and the goal at the bottom; they slide sideways only.
+      if (!fijo(p)) y.set(p, entre(y.get(p)! + (my / d) * paso))
+    }
+    temperatura = Math.max(1, temperatura * 0.97)
+  }
+  // Last, no two words on top of each other: push apart any pair closer than a pill.
+  for (let vuelta = 0; vuelta < 60; vuelta++) {
+    let movio = false
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const [p, q] = [palabras[i], palabras[j]]
+        const ex = x.get(q)! - x.get(p)!
+        const ey = y.get(q)! - y.get(p)!
+        const solapeX = 76 - Math.abs(ex)
+        const solapeY = 34 - Math.abs(ey)
+        if (solapeX > 0 && solapeY > 0) {
+          movio = true
+          if (solapeX < solapeY * 2) {
+            const s = (ex >= 0 ? 1 : -1) * (solapeX / 2 + 0.5)
+            x.set(p, Math.min(ancho - margenX, Math.max(margenX, x.get(p)! - s)))
+            x.set(q, Math.min(ancho - margenX, Math.max(margenX, x.get(q)! + s)))
+          } else {
+            const s = (ey >= 0 ? 1 : -1) * (solapeY / 2 + 0.5)
+            if (!fijo(p)) y.set(p, entre(y.get(p)! - s))
+            if (!fijo(q)) y.set(q, entre(y.get(q)! + s))
+          }
+        }
+      }
+    }
+    if (!movio) break
+  }
+  return { lugares: new Map(palabras.map((p) => [p, { x: x.get(p)!, y: y.get(p)! }])), alto }
+}
