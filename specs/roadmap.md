@@ -4623,6 +4623,173 @@ parts don't shrink. In the browser at 390×780: twelve steps on a difícil
 ladder, the page exactly the screen's height, the latest step and the row
 to write in in view above the keyboard.
 
+## Asked for after v2.8.0
+
+*The owner, 2026-12-07, after finding shorter paths than Camino's par:
+four things. (1) The shortest path by a real breadth-first search, «para
+poder ver un verdadero camino más corto». (2) Hints, to be designed. (3)
+Passing on a secret — «como un examen, pasar a otra y luego volver si se
+quiere a repasar la que se quedó trabada». (4) A graph of a ladder: the
+path walked, every dead end tried («si uso MAPO y MAPE… y al final me
+devuelvo, quiero que sean graficadas») and the ideal path.*
+
+*Measured 2026-12-07, 300 ladders per length and level: a path shorter
+than par exists in 88 / 257 / 293 of 300 at four letters (fácil / media /
+difícil), 66 / 137 / 235 at five, 25 / 42 / 60 at six. MAPA → FUGA was par
+8 through TAPO, YOGO and FUGO; MAPA, MAGA, MUGA, FUGA is 3. The «known
+words» par was meant to be a path a person finds; it is neither the
+shortest nor, with the other-gender rule letting TAPO and YOGO in, one a
+person finds.*
+
+*The order matters: hints and the graph both stand on the real distance
+to the goal, so the par comes first. Passing changes the race every game
+shares, so it goes last and alone.*
+
+### Phase 129 — El par es el camino más corto
+- **Par is the breadth-first distance through every accepted word** — the
+  same words a player may step on. Nobody finishes under par any more; a
+  ladder's score is 0 or more.
+- **The path shown at the end** is a shortest one, chosen among all the
+  shortest as the one with **the most common words** (not, as now, the
+  first common word at each step): a count over the search's layers, so
+  it reads as well as a shortest path can.
+- **Dealing:** difficulty is the real par — fácil 3–4, media 5–6, difícil
+  7–9. A pair is dealt only when its shortest path has **at most two words
+  that are not common** — the ladder is short *and* walkable without the
+  dictionary. Measure how many pairs this leaves per length and level
+  before fixing the number.
+- **The «known words» set goes**, other-gender rule and all; the common
+  words do its job in dealing.
+- Ladders already dealt keep the par they were dealt with (it is stored
+  in `INICIO>META>PAR`).
+
+**Done when:** over many seeds at every length and level, the dealt par
+equals the unrestricted breadth-first distance; the path shown is never
+longer than par and never has fewer common words than another shortest
+path; `camino-rules.md` says so.
+
+### Phase 130 — Pistas en Camino
+*Designed for Camino, where the graph makes a hint exact. Palabras and
+Punto y Fama could have theirs (a letter in its place; a digit that is
+in the number) — the owner's call, after this one is played.*
+
+A **«Pista»** button beside the keyboard. Each press on the same ladder
+says a little more, always **from the word you are on**, never from the
+start:
+
+1. **«Te faltan 4»** — the steps from here to the goal. Asked again after
+   a wrong turn, it says whether you are getting closer.
+2. **«Cambia la tercera letra»** — that letter's box ringed in the row you
+   write in; any shortest path from here goes through a change there.
+3. **«Prueba PALO»** — the next word of a shortest path from here, the
+   most common one when several tie.
+
+- **Cost: one point each** (Mazo's call), added to the ladder's score
+  beside its steps over par: «+2 · 1 pista». The ranking stays the same
+  sum.
+- **The host chooses** in the lobby: Pistas sí / no, sí by default. In a
+  race, rivals see how many hints each one took — after the ladder, never
+  which.
+- The server answers a hint (the graph is server-only) through the
+  Camino route, as a new action; it is stored on the board with the
+  ladder, so a reload, the end screen and the score all see it.
+
+**Done when:** in the browser, the three hints come in order on one
+ladder, each from the word you are on (go into a dead end, ask, come
+back, ask: the count changes); the score adds them; with Pistas: no the
+button is not there and the server refuses one.
+
+### Phase 131 — El grafo de un camino: los datos
+Every word a player typed is already kept, in order — going back is a try
+too — so the graph is rebuilt from what is stored, with no new column.
+
+- **Nodes:** every word you stood on, the goal, and the words of the
+  shortest path. **Edges:** each step you took, from the word you were on
+  to the one you typed (going back is a jump, not an edge), and the
+  shortest path's steps.
+- Each node is marked: on your final path, a **dead end** (left by going
+  back — MAPO and MAPE off MAPA), on the shortest path, or both. Each of
+  your edges keeps its order, for the replay.
+- **Its row is its distance to the goal** (Phase 129's search, one run
+  from the goal): the start sits at par, the goal at 0, and a step that
+  went away from the goal visibly climbs. Within a row, words are ordered
+  to cross as few edges as can be (each placed at the average place of its
+  neighbours above, twice down and up).
+- A pure function in the engine (`recorridoDe`), the distances from the
+  server's view, sent only for a ladder already ended.
+
+**Done when:** the MAPA example — MAPO and MAPE tried, back to MAPA, then
+on — gives both as dead ends hanging from MAPA; a path walked exactly
+along the shortest one is a single line with both marks; tested.
+
+### Phase 132 — Ver el grafo
+**«Ver el grafo»** on each ladder of the end screen and the finish table
+— yours, and in a race any player's once that ladder is ended for you.
+
+- Drawn in SVG, top to bottom: the start above, the goal below, the
+  rows numbered by steps left. **Your final path** in ink, solid; **dead
+  ends** grey and dashed, ending in ✗; **the shortest path** green — where
+  it is yours too, one line in both; its words you never stood on, hollow
+  green.
+- **Replay** (in the table's own way: a move is told, not shown at once):
+  your steps drawn one by one in the order you took them, dead ends and
+  goings-back included; a slider to go to any step.
+- On a phone: words as pills; a row wider than the screen scrolls; tap a
+  word for its row and, for a common one, a link to the RAE as in
+  Palabras de interés.
+
+**Done when:** in the browser at 390 wide, a ladder with two dead ends and
+a path over par shows all three kinds of line, the replay walks it step by
+step, and a ladder at par is one green-and-ink line.
+
+### Phase 133 — Pasar y volver: la carrera
+*For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
+the owner's example.* The shared race today plays secret *k* while *k*
+are ended; that rule is the one that changes.
+
+- **A setting of the race** (the owner, 2026-12-07: «un parámetro… que si
+  uno le da que sí, se pueda y si le da que no, pues que no se pueda»): the
+  host picks **Pasar: sí / no** in the lobby, before the race starts — **no**
+  by default, so a race plays as today unless asked. With no, the server
+  refuses a pass and the board has no button. Stored with the partida (a
+  new column, a new SQL file), fixed once the race starts.
+- **Pasar** puts the secret in play aside **with its tries kept** — rows
+  in Palabras, rows in Punto y Fama, the path in Camino — and opens the
+  next one you have not seen. A secret set aside is still yours to finish;
+  its tries and its limit (six in Palabras) carry on where they were.
+- **Coming back:** any secret set aside can be opened again at any time
+  (the one in play is then set aside in its place). Once every new one is
+  seen, the next one to open is the first set aside.
+- **You are done** when every secret is ended. A secret still set aside
+  when the race closes counts as never ended, like the one in play does
+  today, and is not recorded in the statistics.
+- **Not offered** (Mazo's call, the owner may correct): in **Tiempo
+  límite**, where passing would skip every hard secret for the easy ones;
+  and with **encadenadas**, where each secret opens with the one before.
+- Rivals see ended secrets as today («3/5»); the ranking does not change.
+- The engine: a board keeps which secret is in play and the tries of each
+  one set aside; old boards, without either, read as today. Tested on all
+  three games, the views (a secret never seen still never leaks), joining
+  late and the statistics.
+
+**Done when:** in each game, set aside secret 2 with tries on it, end 3,
+4 and 5, come back to 2 with its tries there, end it: the race is done and
+recorded; a race closed with one set aside records it nowhere; with Pasar:
+no, a pass is refused.
+
+### Phase 134 — Pasar y volver: en la mesa
+The lobby's **«Pasar: sí / no»** for the three games (hidden, and off, in
+Tiempo límite and with encadenadas). The button and the strip, only when
+it is sí: **«Pasar»** on each board; above it a row of
+the secrets — ended ✓, set aside (amber), the one in play, those to come —
+where a set-aside one is tapped to go back to it. Rules pages for the
+three games say how.
+
+**Done when:** in the browser, in each game, with Pasar: sí a secret set
+aside and come back to from the strip, and with no neither button nor
+strip — at 390 wide, with the keyboard still in place
+(Phase 128).
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:
@@ -4635,5 +4802,7 @@ Not scheduled, and not to be started before Milestone 3 — online play:
 - Private leaderboards among friends.
 - A Palabras bot with a level — slower, more tries — to race alone against.
 - A daily Palabras bag, the same for everyone that day.
-- Camino de palabras: a hint — the next word of a shortest path from where you are,
-  at a cost of steps; a daily ladder; its statistics.
+- Camino de palabras: a daily ladder; its statistics. (Its hint and its
+  graph are Phases 130–132.)
+- Hints in Palabras and Punto y Fama, if Camino's are liked (Phase 130).
+- Passing in Tiempo límite, if the owner wants it there too (Phase 133).
