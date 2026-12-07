@@ -4728,6 +4728,15 @@ finish table says «(+4 · 4 pistas)». In the browser: PANEL → YACER, par
 one hint from there (3 steps), PACES, PACER, YACER: «+4 · 4 pistas»; with
 the switch off, no button.
 
+**Changed after** (the owner, 2026-12-07: «a veces apreto en pista y me
+dice: te faltan n pasos. Pero no me dice pista»): **two levels, not
+three** — the first hint is the letter to change, the second the word.
+The steps left are no longer a hint; how long the shortest path is shows
+above the ladder all along, as information: «De LEJOS a LIMAR · el más
+corto: 4 pasos · llevas 0». The button says what it gives: «Pista: la
+letra (+1)», then «Pista: la palabra (+1)», then it goes. Hints stored in
+races before still read («Te faltan n pasos»).
+
 ### Phase 131 — El grafo de un camino: los datos ✅
 Every word a player typed is already kept, in order — going back is a try
 too — so the graph is rebuilt from what is stored, with no new column.

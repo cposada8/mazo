@@ -53,10 +53,9 @@ export function ComoSeJuegaCamino() {
 
       <Seccion titulo="Pistas">
         <p>
-          Si el anfitrión las deja, puedes pedir una <b>pista</b> desde la palabra en la que estás. Cada vez
-          que la pides ahí dice un poco más: <b>cuántos pasos te faltan</b>, luego <b>qué letra cambiar</b>, y
-          al final <b>qué palabra probar</b>. Cada pista suma <b>1</b> a tu puntaje. Al avanzar, la siguiente
-          vuelve a empezar por cuántos te faltan.
+          Si el anfitrión las deja, puedes pedir una <b>pista</b> desde la palabra en la que estás: la
+          primera te dice <b>qué letra cambiar</b> y la segunda <b>qué palabra probar</b>. Cada pista suma{' '}
+          <b>1</b> a tu puntaje. Al avanzar, vuelve a empezar por la letra.
         </p>
       </Seccion>
 

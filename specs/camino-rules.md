@@ -68,12 +68,12 @@ scored like golf — steps over par.
 
 - **The host chooses** in the lobby: hints on or off — on by default
   (the owner, 2026-12-07: «una opción que se activa o se desactiva»).
-- A hint is asked **from the word you are on**. Each one asked there says
-  more: (1) how many steps are left to the goal — asked again after a
-  wrong turn, it tells whether you are getting closer; (2) which letter to
-  change; (3) the next word of a shortest path, the most common one when
+- A hint is asked **from the word you are on**: (1) which letter to
+  change; (2) the next word of a shortest path, the most common one when
   several tie. After a step, the next hint starts again at (1). From a
-  word the goal cannot be reached from, it says so.
+  word the goal cannot be reached from, it says so. (The steps left are no
+  hint — the owner, 2026-12-07; how long the shortest path is shows above
+  the ladder all along: «el más corto: n pasos».)
 - **Each hint adds 1** to the ladder's score (Mazo's call). In a race,
   rivals see how many hints a path took once the ladder is ended — never
   which.

@@ -270,7 +270,7 @@ describe('hints (Phase 130)', () => {
     return { escalera, camino, estado: { ...estado, pistas } as EstadoCamino }
   }
 
-  it('says more each time from the same word: steps left, the letter, the word', () => {
+  it('from the same word, first the letter to change, then the word (the owner, 2026-12-07)', () => {
     const { escalera, camino, estado: e0 } = conPistas()
     let estado = e0
     const dichas = []
@@ -278,12 +278,14 @@ describe('hints (Phase 130)', () => {
       estado = paso(estado, 0, PISTA).estado as EstadoCamino
       dichas.push(vistaCamino(estado, 0, T + 10).actual!.pistas.at(-1)!)
     }
-    expect(dichas.map((p) => p.nivel)).toEqual([1, 2, 3])
-    expect(dichas.every((p) => p.desde === escalera.inicio && p.faltan === escalera.par)).toBe(true)
-    const siguiente = dichas[2].siguiente!
+    // A third ask says the word again: there is nothing more to say.
+    expect(dichas.map((p) => p.nivel)).toEqual([1, 2, 2])
+    expect(dichas[0].siguiente).toBeUndefined()
+    expect(dichas.every((p) => p.desde === escalera.inicio)).toBe(true)
+    const siguiente = dichas[1].siguiente!
     expect(esPaso(escalera.inicio, siguiente)).toBe(true)
     expect(distanciasDesde(grafo, siguiente).get(escalera.meta)).toBe(escalera.par - 1)
-    expect([...escalera.inicio][dichas[1].letra!]).not.toBe([...siguiente][dichas[1].letra!])
+    expect([...escalera.inicio][dichas[0].letra!]).not.toBe([...siguiente][dichas[0].letra!])
     // Hints are not steps.
     expect(caminoDe(estado.bolsa[0], estado.tableros[0].intentos)).toEqual([escalera.inicio])
     expect(camino.length - 1).toBe(escalera.par)

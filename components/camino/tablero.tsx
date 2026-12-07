@@ -58,10 +58,10 @@ const ORDINALES = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta']
 /** What a hint says, in words. */
 export function textoDePista(pista: Pista): string {
   if (pista.faltan === null) return 'Desde aquí no se llega a la meta: devuélvete.'
-  const faltan = `Te ${pista.faltan === 1 ? 'falta 1 paso' : `faltan ${pista.faltan} pasos`}`
-  if (pista.nivel === 1 || pista.letra === undefined) return `${faltan}.`
-  if (pista.nivel === 2) return `${faltan}: cambia la ${ORDINALES[pista.letra]} letra.`
-  return `${faltan}: prueba ${pista.siguiente}.`
+  if (pista.siguiente) return `Prueba ${pista.siguiente}.`
+  if (pista.letra !== undefined) return `Cambia la ${ORDINALES[pista.letra]} letra.`
+  // A hint from before: only the steps left.
+  return `Te ${pista.faltan === 1 ? 'falta 1 paso' : `faltan ${pista.faltan} pasos`}.`
 }
 
 /** A score as golf says it: «par», «+2», «−1». */
@@ -390,7 +390,7 @@ function Escalera({
   const pasos = camino.length - 1
   const pista = pistas.at(-1)
   // All a hint can say from here is said: the word itself, or that there is no way on.
-  const sinMas = pista !== undefined && (pista.nivel === 3 || pista.faltan === null)
+  const sinMas = pista !== undefined && (pista.siguiente !== undefined || pista.faltan === null)
   const final = useRef<HTMLDivElement>(null)
   useEffect(() => {
     final.current?.scrollIntoView({ block: 'nearest' })
@@ -399,8 +399,9 @@ function Escalera({
     <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
       <p className="text-muted-foreground shrink-0 text-xs">
         De <span className="text-foreground font-mono font-semibold">{inicio}</span> a{' '}
-        <span className="text-foreground font-mono font-semibold">{meta}</span> · par {par} ·{' '}
-        <span className="text-foreground tabular-nums">{pasos}</span> {pasos === 1 ? 'paso' : 'pasos'}
+        <span className="text-foreground font-mono font-semibold">{meta}</span> · el más corto:{' '}
+        <span className="text-foreground tabular-nums">{par}</span> {par === 1 ? 'paso' : 'pasos'} · llevas{' '}
+        <span className="text-foreground tabular-nums">{pasos}</span>
       </p>
       {/* The ladder reads downward: the path, then the row you write in right under it. */}
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto py-1">
@@ -437,7 +438,7 @@ function Escalera({
           anterior={fila.base}
           meta={meta}
           cursor={activo ? fila.cursor : undefined}
-          marcada={pista && pista.nivel >= 2 ? pista.letra : undefined}
+          marcada={pista?.letra}
           onFicha={activo ? onCursor : undefined}
         />
         <p className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
@@ -456,7 +457,7 @@ function Escalera({
             className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs"
           >
             <Lightbulb className="size-3.5" aria-hidden />
-            {pista ? 'Otra pista' : 'Pista'} <span className="tabular-nums">(+1)</span>
+            {pista ? 'Pista: la palabra' : 'Pista: la letra'} <span className="tabular-nums">(+1)</span>
           </button>
         )}
         <div ref={final} />

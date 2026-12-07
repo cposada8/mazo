@@ -33,8 +33,10 @@ import { type Dificultad, PAR_DE } from './opciones'
 import { caminoMasCorto, comunesPorElCamino, distanciasDesde, esPaso, grafoDe } from './grafo'
 
 /**
- * A hint (Phase 130), asked from the word you are on. Each one asked there
- * says more: the steps left, then the letter to change, then the word.
+ * A hint (Phase 130), asked from the word you are on: first the letter to
+ * change, then the word itself (the owner, 2026-12-07 — «te faltan n pasos»
+ * was no hint; how long the shortest path is shows anyway, as par).
+ * Level 3 is only in races dealt before, when level 1 was the steps left.
  */
 export type Pista = {
   readonly nivel: 1 | 2 | 3
@@ -42,9 +44,9 @@ export type Pista = {
   readonly desde: string
   /** Steps from there to the goal; null when the goal cannot be reached from there. */
   readonly faltan: number | null
-  /** Level 2 on: the letter to change, 0-based. */
+  /** The letter to change, 0-based. */
   readonly letra?: number
-  /** Level 3: the next word of a shortest path. */
+  /** Level 2: the next word of a shortest path. */
   readonly siguiente?: string
 }
 
@@ -223,14 +225,13 @@ export function pistaPara(secreto: string, intentos: readonly IntentoCamino[], l
   const { meta } = leerEscalera(secreto)
   const camino = caminoDe(secreto, intentos)
   const desde = camino[camino.length - 1]
-  const nivel = Math.min(3, pistasAqui(intentos).length + 1) as 1 | 2 | 3
+  const nivel = Math.min(2, pistasAqui(intentos).length + 1) as 1 | 2
   const corto = caminoMasCorto(grafo, desde, meta)
   if (!corto) return { nivel: 1, desde, faltan: null }
   const faltan = corto.length - 1
-  if (nivel === 1) return { nivel, desde, faltan }
   const siguiente = corto[1]
   const letra = [...desde].findIndex((l, i) => [...siguiente][i] !== l)
-  return nivel === 2 ? { nivel, desde, faltan, letra } : { nivel, desde, faltan, letra, siguiente }
+  return nivel === 1 ? { nivel, desde, faltan, letra } : { nivel, desde, faltan, letra, siguiente }
 }
 
 /**
