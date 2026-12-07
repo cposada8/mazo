@@ -40,9 +40,10 @@ export function ComoSeJuegaCamino() {
 
       <Seccion titulo="El par">
         <p>
-          Cada camino tiene un <b>par</b>: los pasos del camino más corto, con palabras conocidas. Se
-          cuenta como en el golf: <b>par</b> es hacerlo en esos pasos, <b>+2</b> son dos de más, y si
-          encuentras un atajo por una palabra rara quedas <b>bajo par</b>.
+          Cada camino tiene un <b>par</b>: los pasos del camino más corto que existe, contando todas las
+          palabras. Se cuenta como en el golf: <b>par</b> es hacerlo en esos pasos y <b>+2</b> son dos de
+          más. Al final ves un camino más corto: el que tiene más palabras comunes, y nunca más de dos
+          raras.
         </p>
         <p>
           Dificultad: fácil, de {PAR_DE.facil[0]} a {PAR_DE.facil[1]} pasos; media, de {PAR_DE.media[0]} a{' '}

@@ -21,7 +21,7 @@ export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
   } | null
   /** Steps on each rival's path on the ladder they are on, by seat. */
   readonly pasos: Readonly<Record<number, number>>
-  /** The par path — shortest through known words — for every ladder ended in view. */
+  /** A shortest path — the one with the most common words — for every ladder ended in view. */
   readonly soluciones: Readonly<Record<string, readonly string[]>>
 }
 
@@ -56,7 +56,7 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
   const soluciones: Record<string, readonly string[]> = {}
   for (const secreto of vistas) {
     const { inicio, meta } = leerEscalera(secreto)
-    soluciones[secreto] = caminoMasCorto(grafo, inicio, meta, true) ?? [inicio, meta]
+    soluciones[secreto] = caminoMasCorto(grafo, inicio, meta) ?? [inicio, meta]
   }
 
   return { ...base, actual, pasos, soluciones }

@@ -44,7 +44,7 @@ describe('a race of ladders', () => {
     const grafo = grafoDe(5)
     const caminos = estado.bolsa.map((s) => {
       const { inicio, meta } = leerEscalera(s)
-      return caminoMasCorto(grafo, inicio, meta, true)!
+      return caminoMasCorto(grafo, inicio, meta)!
     })
     for (const c of caminos) for (const palabra of c.slice(1)) expect((await camino.pasoEnCamino(codigo, 'leo', palabra, t)).ok).toBe(true)
     // Ana takes one step on the first ladder.

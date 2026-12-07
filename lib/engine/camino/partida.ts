@@ -24,7 +24,7 @@ import {
 import { createRng } from '../comun/random'
 import { normalizar } from '../comun/diccionario/listas'
 import { type Dificultad, PAR_DE } from './opciones'
-import { distanciasDesde, esPaso, grafoDe } from './grafo'
+import { comunesPorElCamino, distanciasDesde, esPaso, grafoDe } from './grafo'
 
 /** A step: the word it reaches. `palabra` because the race calls every try that. */
 export type IntentoCamino = { readonly palabra: string; readonly encadenado?: boolean }
@@ -80,8 +80,9 @@ export const REGLA_CAMINO: Regla<IntentoCamino> = {
   intento: (palabra) => ({ palabra }),
   maxIntentos: null,
   meta: (secreto) => leerEscalera(secreto).meta,
-  // Golf: steps over par — under it, for a shortcut through a rare word.
-  // Dead ends walked back out of cost time, not steps.
+  // Golf: steps over par. Par is the real shortest path (Phase 129), so
+  // never under it — but in ladders dealt before, through «known» words
+  // only, a shortcut could be. Dead ends walked back out of cost time, not steps.
   puntos: (intentos, secreto) => pasosDe(secreto, intentos) - leerEscalera(secreto).par,
 }
 
@@ -90,11 +91,15 @@ export const REGLA_CAMINO: Regla<IntentoCamino> = {
 /** Ladders for a race against the clock: far more than anyone gets through. */
 const CAMINOS_CONTRA_RELOJ = 40
 
+/** Words on a dealt ladder's best shortest path that are not common, at most (Phase 129). */
+export const MAX_RARAS = 2
+
 /**
  * n ladders from the seed at the difficulty asked: each start a common word
- * with neighbours, each goal a common word whose shortest path from it
- * through known words is within the difficulty's par. No word starts or
- * ends two ladders.
+ * with neighbours, each goal a common word whose shortest path from it —
+ * through every word — is within the difficulty's par, and whose best
+ * shortest path has at most `MAX_RARAS` words that are not common: short,
+ * and walkable without the dictionary. No word starts or ends two ladders.
  */
 export function repartirEscaleras(opciones: {
   seed: string
@@ -111,11 +116,12 @@ export function repartirEscaleras(opciones: {
   for (let vuelta = 0; escaleras.length < opciones.cuantas && vuelta < opciones.cuantas * 50; vuelta++) {
     const inicio = comunes[rng.nextInt(comunes.length)]
     if (usadas.has(inicio) || grafo.vecinos(inicio).length === 0) continue
-    // Par through known words: a path a person could find.
-    const distancia = distanciasDesde(grafo, inicio, maximo, true)
+    const distancia = distanciasDesde(grafo, inicio, maximo)
+    const porElCamino = comunesPorElCamino(grafo, distancia)
     const metas = comunes.filter((p) => {
       const d = distancia.get(p)
-      return d !== undefined && d >= minimo && d <= maximo && !usadas.has(p)
+      // The path's words after the start are d; the common ones among them, at best, porElCamino.
+      return d !== undefined && d >= minimo && d <= maximo && !usadas.has(p) && d - porElCamino.get(p)! <= MAX_RARAS
     })
     if (metas.length === 0) continue
     const meta = metas[rng.nextInt(metas.length)]

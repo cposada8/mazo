@@ -4645,7 +4645,7 @@ person finds.*
 to the goal, so the par comes first. Passing changes the race every game
 shares, so it goes last and alone.*
 
-### Phase 129 — El par es el camino más corto
+### Phase 129 — El par es el camino más corto ✅
 - **Par is the breadth-first distance through every accepted word** — the
   same words a player may step on. Nobody finishes under par any more; a
   ladder's score is 0 or more.
@@ -4667,6 +4667,20 @@ shares, so it goes last and alone.*
 equals the unrestricted breadth-first distance; the path shown is never
 longer than par and never has fewer common words than another shortest
 path; `camino-rules.md` says so.
+
+**Done.** `grafo.ts` lost its «known words»: `distanciasDesde` walks every
+word, `comunesPorElCamino` counts, layer by layer, the most common words a
+shortest path to each word can hold, and `caminoMasCorto` follows it.
+The dealer keeps a pair only when that best path has at most
+`MAX_RARAS = 2` words that are not common — measured over every pair, the
+scarcest case (four letters, difícil) still has 964. The rules page and
+`camino-rules.md` say par is the real shortest. Tested: par equals the
+plain breadth-first distance over every level and length; the path shown
+has as many common words as the best of all shortest paths (checked by
+brute force); MAPA → FUGA is 3. In the browser: four letters, difícil,
+RABO → ODIO dealt at par 7 — the real distance — with RAMO walked into and
+back out of, then RATO, RUTO, AUTO, APTO, APIO, ADIO, ODIO at par, the
+same path shown as «El corto».
 
 ### Phase 130 — Pistas en Camino
 *Designed for Camino, where the graph makes a hint exact. Palabras and

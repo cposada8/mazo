@@ -51,15 +51,16 @@ scored like golf — steps over par.
 ## Par, and the score
 
 - **Par** is the number of steps of the shortest path from start to goal,
-  found by breadth-first search **through known words only** (Mazo's
-  call): the common words, plurals (ending in a vowel and S), infinitives
-  (-AR, -ER, -IR), and the other gender of a common word (GATA beside
-  GATO). Measured on
-  Mazo's lists, a shortest path through every real word often needs words
-  nobody knows («deñar», «aupes»); par must be a path a person could find.
+  found by breadth-first search **through every real word** — the same
+  words a step may land on (the owner, 2026-12-07: «un verdadero camino
+  más corto»). Nobody can finish under it.
+- **The path shown at the end** is one shortest path: of all of them, the
+  one with **the most common words**, so it reads as well as one can.
+- **Only walkable ladders are dealt** (Mazo's call): that best shortest
+  path has **at most two words that are not common**.
 - **A ladder's score** is your steps minus par: 0 is par, +2 is two over.
-  A player who finds a shortcut through a rare word finishes **under
-  par** — a negative score, and a good one.
+  (Ladders dealt before 2026-12-07 kept a par counted through «known»
+  words only, which a shortcut could beat.)
 - **Difficulty is par** (Mazo's call): fácil 3–4 steps, media 5–6, difícil
   7–9. Only pairs with a path at that par are dealt — never a dead pair.
 
@@ -84,8 +85,7 @@ Camino stands on the same race as Palabras and Punto y Fama (Mazo's call):
 - Of a rival, mid-race: which ladder they are on and **how many steps
   their path has** — never their words, which would give the way away.
 - Once a ladder is ended: every path on it you are allowed to see, and
-  **one shortest path** (the par path), preferring common words when
-  several tie, so it reads well.
+  **one shortest path** — the one with the most common words.
 
 ## Later
 
