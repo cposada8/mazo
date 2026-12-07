@@ -4742,7 +4742,37 @@ along the shortest one is a single line with both marks; tested.
 a path over par shows all three kinds of line, the replay walks it step by
 step, and a ladder at par is one green-and-ink line.
 
-### Phase 133 — Pasar y volver: la carrera
+### Phase 133 — El grafo de todos
+*The owner, 2026-12-07: when playing with others, one view of the paths
+several players walked and the ideal one, choosing which to see.*
+
+- **One graph per ladder for the whole table**, from the finish table:
+  the same rows (distance to the goal), with every player's words and
+  steps on it at once. A word two players stood on is one node.
+- **A selector above it**: a chip per player and one for **«El corto»**,
+  each turned on or off; **you and El corto** are on when it opens. A
+  switch **«Callejones»** shows or hides the dead ends, so four players'
+  paths stay readable.
+- **Each player has a colour** — the same in the chips, the lines and the
+  replay — from a fixed palette checked for colour blindness; green stays
+  El corto's alone. Where two players took the same step, their lines run
+  side by side; a node shows a dot of each colour that stood on it.
+- **The replay** (Phase 132) plays the chosen players together on the
+  race's own clock — each step drawn when it was taken — so who went where
+  first is seen.
+- **What may be seen** is the finish table's rule: a rival's path on a
+  ladder only once that ladder is ended for you; El corto only once it is
+  ended for you too. Mid-race, nothing of a rival's.
+- On a phone: the chips wrap above the graph, the graph scrolls; tapping
+  a node says who stood on it and at which step.
+
+**Done when:** in the browser, a race of three on one ladder — two with
+dead ends, one at par — shows all three paths and El corto; turning a
+chip off removes only that player's lines; «Callejones» off leaves only
+the final paths; a rival's chip is not offered for a ladder you have not
+ended.
+
+### Phase 134 — Pasar y volver: la carrera
 *For the three races — Palabras, Punto y Fama, Camino — in «n límite»,
 the owner's example.* The shared race today plays secret *k* while *k*
 are ended; that rule is the one that changes.
@@ -4777,7 +4807,7 @@ are ended; that rule is the one that changes.
 recorded; a race closed with one set aside records it nowhere; with Pasar:
 no, a pass is refused.
 
-### Phase 134 — Pasar y volver: en la mesa
+### Phase 135 — Pasar y volver: en la mesa
 The lobby's **«Pasar: sí / no»** for the three games (hidden, and off, in
 Tiempo límite and with encadenadas). The button and the strip, only when
 it is sí: **«Pasar»** on each board; above it a row of
@@ -4803,6 +4833,6 @@ Not scheduled, and not to be started before Milestone 3 — online play:
 - A Palabras bot with a level — slower, more tries — to race alone against.
 - A daily Palabras bag, the same for everyone that day.
 - Camino de palabras: a daily ladder; its statistics. (Its hint and its
-  graph are Phases 130–132.)
+  graph are Phases 130–133.)
 - Hints in Palabras and Punto y Fama, if Camino's are liked (Phase 130).
-- Passing in Tiempo límite, if the owner wants it there too (Phase 133).
+- Passing in Tiempo límite, if the owner wants it there too (Phase 134).
