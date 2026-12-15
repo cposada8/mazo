@@ -128,6 +128,10 @@ export function Panel({
           Quién entró
           <span className="text-muted-foreground"> — cada persona que pasó por la puerta, y cuándo</span>
         </Link>
+        <Link href="/panel/camino" className="w-fit underline underline-offset-2">
+          Buscar un camino
+          <span className="text-muted-foreground"> — la búsqueda en anchura entre dos palabras, paso a paso</span>
+        </Link>
         <Link href="/panel/comodines" className="w-fit underline underline-offset-2">
           Los comodines
           <span className="text-muted-foreground"> — subir y borrar fotos de la galería</span>
