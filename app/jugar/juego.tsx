@@ -1151,7 +1151,7 @@ function FinDeRonda({
           type="button"
           onClick={onSiguiente}
           autoFocus
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium"
+          className="boton"
         >
           {seAcabo ? 'Ver el resultado' : 'Siguiente reparto'}
         </button>
@@ -1280,7 +1280,7 @@ function MesaFinal({
           type="button"
           onClick={onSeguir}
           autoFocus
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium"
+          className="boton"
         >
           Ver el puntaje
         </button>
@@ -1327,7 +1327,7 @@ function FinDePartida({
         <button
           type="button"
           onClick={onOtra}
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium"
+          className="boton"
         >
           Otra partida
         </button>

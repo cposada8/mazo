@@ -333,7 +333,7 @@ export function MesaMentiroso({
             <button
               type="button"
               onClick={onMentiroso}
-              className="w-full max-w-[16rem] rounded-xl bg-red-600 px-6 py-[1.3dvh] text-lg font-bold tracking-wide text-white shadow-lg shadow-black/40 transition active:scale-95"
+              className="boton boton-rojo min-h-[max(3rem,6dvh)] w-full max-w-[16rem] text-lg font-extrabold tracking-wide"
             >
               ¡Mentiroso!
             </button>
@@ -1016,7 +1016,7 @@ function Ganador({
               type="button"
               onClick={onOtra}
               autoFocus
-              className="bg-primary text-primary-foreground rounded-md px-4 py-2.5 text-sm font-medium"
+              className="boton"
             >
               Otra
             </button>

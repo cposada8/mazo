@@ -88,7 +88,7 @@ export function BotQueAdivina() {
               ))}
             </div>
           </div>
-          <button type="button" onClick={empezar} className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium">
+          <button type="button" onClick={empezar} className="boton">
             Ya lo pensé
           </button>
         </section>
@@ -145,7 +145,7 @@ export function BotQueAdivina() {
                     onCambiar={setFamas}
                   />
                 </div>
-                <button type="button" onClick={contestar} className="bg-primary text-primary-foreground w-full rounded-md px-4 py-3.5 text-sm font-medium">
+                <button type="button" onClick={contestar} className="boton w-full">
                   {famas === digitos ? '¡Esa es!' : 'Responder'}
                 </button>
               </div>

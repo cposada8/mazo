@@ -10,11 +10,12 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import { CornerUpLeft, Loader2, LogIn, Spline } from 'lucide-react'
+import { CornerUpLeft, Loader2, LogIn } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useIdentidad } from '@/components/identidad'
+import { Ilustracion } from '@/components/ilustraciones'
 import { CONFIG_POR_DEFECTO } from '@/lib/engine'
 import { LARGO_DE_CODIGO } from '@/lib/codigo'
 import { DESCRIPCION_DE_JUEGO, JUEGOS, type Juego, NOMBRE_DE_JUEGO } from '@/lib/juegos'
@@ -91,7 +92,7 @@ export function Puerta() {
 
       {/* Phase 78: one button per game — the choice is the button, so
           creating stays one tap. Since the redesign each one is a card
-          lying on the felt, with its mark in the corner. */}
+          lying on the felt, with the game drawn in its own pieces. */}
       <div className="flex flex-col gap-3">
         <h2 className="rotulo">Crear una partida</h2>
         <div className="grid grid-cols-2 gap-3">
@@ -103,19 +104,19 @@ export function Puerta() {
               disabled={!identidad || creando !== null}
               aria-busy={creando === juego}
               className={cn(
-                'naipe group flex min-h-36 flex-col justify-between gap-6 rounded-xl p-4 text-left disabled:opacity-60',
+                'naipe group flex min-h-44 flex-col justify-between gap-4 overflow-hidden rounded-2xl p-4 text-left disabled:opacity-60',
                 // An odd one out takes the whole row rather than leaving a hole.
                 JUEGOS.length % 2 === 1 && i === JUEGOS.length - 1 && 'col-span-2 min-h-0',
               )}
             >
-              <span className="flex items-start justify-between">
+              <span className="flex items-end justify-between">
                 {creando === juego ? (
-                  <>
-                    <Loader2 className="size-6 animate-spin" aria-hidden />
+                  <span className="flex h-[4.75rem] items-center">
+                    <Loader2 className="size-7 animate-spin" aria-hidden />
                     <span className="sr-only">Creando la partida…</span>
-                  </>
+                  </span>
                 ) : (
-                  <Marca juego={juego} />
+                  <Ilustracion juego={juego} />
                 )}
               </span>
               <span className="flex flex-col gap-1">
@@ -152,7 +153,7 @@ export function Puerta() {
         />
         <button
           type="submit"
-          className="bg-primary text-primary-foreground flex items-center gap-2 rounded-lg px-5 py-3 font-semibold transition-[filter] hover:brightness-110"
+          className="boton flex items-center gap-2"
         >
           <LogIn className="size-4" aria-hidden />
           Unirme
@@ -167,35 +168,4 @@ export function Puerta() {
       )}
     </section>
   )
-}
-
-/**
- * Each game's mark, in the card's corner the way a suit sits there. The two
- * card games wear a suit; the word games and the numbers wear what they are
- * played with.
- */
-function Marca({ juego }: { juego: Juego }) {
-  switch (juego) {
-    case 'carioca':
-      return <span className="naipe-rojo text-3xl leading-none" aria-hidden>♦</span>
-    case 'mentiroso':
-      return <span className="text-3xl leading-none" aria-hidden>♠</span>
-    case 'palabras':
-      return (
-        <span
-          className="flex size-8 items-center justify-center rounded-md border-2 border-current text-lg leading-none font-bold"
-          aria-hidden
-        >
-          Ñ
-        </span>
-      )
-    case 'puntoyfama':
-      return (
-        <span className="text-2xl leading-none font-bold tracking-tight tabular-nums" aria-hidden>
-          4·7
-        </span>
-      )
-    case 'camino':
-      return <Spline className="size-7" strokeWidth={1.75} aria-hidden />
-  }
 }

@@ -56,7 +56,7 @@ export function EntradaDeInvitado({ volver }: { volver: string }) {
         <button
           type="submit"
           disabled={entrando}
-          className="bg-primary text-primary-foreground flex items-center gap-2 rounded-md px-4 py-3 text-sm font-medium disabled:opacity-50"
+          className="boton flex items-center gap-2"
         >
           {entrando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LogIn className="size-4" aria-hidden />}
           Entrar

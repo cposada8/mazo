@@ -20,11 +20,11 @@ import {
   Loader2,
   Play,
   Plus,
-  UserRound,
   X,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Ficha } from '@/components/carrera/comun'
 import { useIdentidad } from '@/components/identidad'
 import { BOTS, NOMBRE_DE_NIVEL, type Nivel, botPorId } from '@/lib/bots'
 import { botDeJuego, botPorDefecto, botsDeJuego } from '@/lib/bots-de-juego'
@@ -290,12 +290,14 @@ export function Lobby({
         <button
           type="button"
           onClick={onSalir}
-          className="text-muted-foreground hover:text-foreground -ml-1 flex w-fit items-center gap-1 text-sm"
+          className="text-muted-foreground hover:text-foreground -ml-1 flex w-fit items-center gap-1.5 text-sm font-medium"
         >
-          <ChevronLeft className="size-4" aria-hidden />
+          <span className="boton-hud size-8">
+            <ChevronLeft className="size-4" aria-hidden />
+          </span>
           Salir de la partida
         </button>
-        <h1 className="titulo text-3xl">
+        <h1 className="titulo text-4xl">
           La mesa de {NOMBRE_CORTO_DE_JUEGO[juego]}
         </h1>
         {juego === 'puntoyfama' && (
@@ -353,21 +355,32 @@ export function Lobby({
             setCopiado(true)
             setTimeout(() => setCopiado(false), 1500)
           }}
-          className="border-input hover:bg-accent flex items-center justify-between gap-3 rounded-lg border px-4 py-3 transition-colors"
+          className="naipe mt-1 flex flex-col items-center gap-3 rounded-2xl px-4 pt-4 pb-3.5"
         >
-          <span className="flex flex-col items-start gap-0.5">
-            <span className="text-muted-foreground text-xs">
-              Código para invitar
-            </span>
-            <span className="text-3xl font-semibold tracking-[0.3em] tabular-nums">
-              {partida.codigo}
-            </span>
+          <span className="naipe-tenue text-xs font-semibold">Código para invitar</span>
+          <span className="flex gap-1.5" aria-label={partida.codigo}>
+            {[...partida.codigo].map((letra, i) => (
+              <span
+                key={i}
+                aria-hidden
+                className="ficha sube flex h-14 w-11 items-center justify-center font-mono text-3xl font-bold"
+                style={{ animationDelay: `${i * 60}ms` }}
+              >
+                {letra}
+              </span>
+            ))}
           </span>
-          {copiado ? (
-            <Check className="size-4 shrink-0" aria-hidden />
-          ) : (
-            <Copy className="text-muted-foreground size-4 shrink-0" aria-hidden />
-          )}
+          <span className="naipe-tenue flex items-center gap-1.5 text-xs font-medium">
+            {copiado ? (
+              <>
+                <Check className="size-3.5 shrink-0" aria-hidden /> Copiado
+              </>
+            ) : (
+              <>
+                <Copy className="size-3.5 shrink-0" aria-hidden /> Toca para copiar
+              </>
+            )}
+          </span>
           <span className="sr-only">Copiar el código</span>
         </button>
       </header>
@@ -376,20 +389,20 @@ export function Lobby({
         <h2 className="rotulo">
           En la mesa · {partida.asientos.length}
         </h2>
-        <ul className="flex flex-col gap-px overflow-hidden rounded-lg border">
+        <ul className="flex flex-col gap-2">
           {partida.asientos.map((asiento) => (
             <li
               key={asiento.indice}
-              className="bg-card flex items-center gap-3 px-4 py-3 text-sm"
+              className="bg-card sube flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-sm"
             >
-              {asiento.esBot ? (
-                <Bot className="text-muted-foreground size-4 shrink-0" aria-hidden />
-              ) : (
-                <UserRound
-                  className="text-muted-foreground size-4 shrink-0"
-                  aria-hidden
-                />
-              )}
+              <span className="relative shrink-0">
+                <Ficha asiento={asiento.indice} nombre={asiento.alias} className="size-10 text-sm" />
+                {asiento.esBot && (
+                  <span className="bg-background text-muted-foreground absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border">
+                    <Bot className="size-3" aria-hidden />
+                  </span>
+                )}
+              </span>
               {asiento.esBot ? (
                 <QuienJuega
                   juego={juego}
@@ -422,13 +435,26 @@ export function Lobby({
               )}
             </li>
           ))}
+          {Array.from(
+            { length: Math.max(0, Math.min(asientosDelJuego.max, 6) - partida.asientos.length) },
+            (_, i) => (
+              <li
+                key={`libre-${i}`}
+                aria-hidden
+                className="text-muted-foreground/70 flex items-center gap-3 rounded-2xl border border-dashed px-3 py-2.5 text-sm"
+              >
+                <span className="size-10 shrink-0 rounded-full border-2 border-dashed" />
+                Asiento libre
+              </li>
+            ),
+          )}
         </ul>
 
         {soyHost && tieneBots(juego) && partida.asientos.length < asientosDelJuego.max && (
           <button
             type="button"
             onClick={() => mutacion.mutate({ tipo: 'bot', bot: botPorDefecto(juego).id })}
-            className="border-input hover:bg-accent flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm transition-colors"
+            className="boton boton-suave min-h-11 text-sm"
           >
             <Plus className="size-4" aria-hidden />
             Agregar un bot
@@ -583,16 +609,16 @@ export function Lobby({
       )}
 
       {soyHost ? (
-        <div className="flex flex-col gap-2">
+        <div className="sticky bottom-0 -mx-6 mt-auto flex flex-col gap-2 bg-linear-to-t from-background from-70% to-transparent px-6 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             disabled={!puedeEmpezar || mutacion.isPending}
             onClick={() =>
               mutacion.mutate({ tipo: 'empezar', seed: semillaAleatoria() })
             }
-            className="bg-primary text-primary-foreground flex items-center justify-center gap-2 rounded-md px-4 py-3.5 text-sm font-medium disabled:opacity-50"
+            className="boton flex items-center justify-center gap-2 text-lg"
           >
-            <Play className="size-4" aria-hidden />
+            <Play className="size-5 fill-current" aria-hidden />
             {esDuelo ? 'Empezar el duelo' : esDeAdivinar(juego) ? 'Empezar la carrera' : 'Repartir'}
           </button>
           {esDuelo ? (
@@ -1485,7 +1511,7 @@ function NoExiste({ mensaje }: { mensaje: string }) {
       <h1 className="titulo text-2xl">{mensaje}</h1>
       <Link
         href="/"
-        className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-center text-sm font-medium"
+        className="boton text-center"
       >
         Volver al inicio
       </Link>

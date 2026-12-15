@@ -97,13 +97,10 @@ export function BotonDeNota({ abierta, onCambiar, conNota }: { abierta: boolean;
       onClick={onCambiar}
       aria-label={abierta ? 'Ocultar tu nota' : 'Mostrar tu nota'}
       aria-pressed={abierta}
-      className={cn(
-        'relative rounded-md p-1',
-        abierta ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground',
-      )}
+      className="boton-hud relative"
     >
-      <NotebookPen className="size-4" aria-hidden />
-      {conNota && !abierta && <span className="bg-foreground absolute top-0.5 right-0.5 size-1.5 rounded-full" aria-hidden />}
+      <NotebookPen className="size-[18px]" aria-hidden />
+      {conNota && !abierta && <span className="bg-foreground absolute top-1.5 right-1.5 size-2 rounded-full" aria-hidden />}
     </button>
   )
 }
@@ -211,8 +208,8 @@ export function NotaAlLado({
 
 /** How a marked key looks on the pad. */
 export function estiloDeMarca(marca: Marca | undefined): string | undefined {
-  if (marca === 'esta') return 'bg-[oklch(0.52_0.15_255)] text-white hover:bg-[oklch(0.56_0.15_255)]'
-  if (marca === 'noesta') return 'bg-[oklch(0.3_0_0)] text-white/35 line-through hover:bg-[oklch(0.33_0_0)]'
+  if (marca === 'esta') return 'bg-[oklch(0.52_0.15_255)] text-white'
+  if (marca === 'noesta') return 'bg-[oklch(0.3_0_0)] text-white/35 line-through'
   return undefined
 }
 

@@ -48,7 +48,7 @@ export function Entrada({
         <button
           type="submit"
           disabled={enviando}
-          className="bg-primary text-primary-foreground rounded-md px-4 py-2.5 text-sm font-medium disabled:opacity-50"
+          className="boton"
         >
           Entrar
         </button>

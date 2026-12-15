@@ -14,14 +14,19 @@
  */
 
 import { enUnCampo } from '@/lib/teclas'
+import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
 import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
 import Link from 'next/link'
 import { TablaDeLlegada } from '@/components/carrera/tabla'
 import { Estrella } from '@/components/interes'
 import { ComoSeJuegaPalabras } from './reglas'
 import {
+  ALTO_DE_TABLERO,
   CuentaAtras,
+  Hud,
   Llegada,
+  Progreso,
+  Reloj,
   formatoDeTiempo as formatoDelReloj,
   PALABRA,
   Rivales,
@@ -75,7 +80,7 @@ const RANGO: Record<Color, number> = { gris: 0, amarillo: 1, verde: 2 }
  * The keyboard's own colours (the owner, 2026-11-15): a key not tried yet is
  * grey, a letter tried and not in the word goes black — in both themes.
  */
-const TECLA_SIN_USAR = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
+const TECLA_SIN_USAR = 'bg-[var(--tecla)] text-white'
 const TECLA: Record<Color, string> = {
   verde: FONDO.verde,
   amarillo: FONDO.amarillo,
@@ -133,6 +138,9 @@ export function TableroPalabras({
   const avisoDelServidor = error && tic.local - error.vez < 1800 ? error.texto : null
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
+  useEffect(() => {
+    if (haySacudida) vibrar(VIBRA_NO)
+  }, [sacudida, haySacudida])
 
   // «Cada uno pone una»: until every word is in, there is no race to show —
   // only your word to write, and who is still writing theirs.
@@ -219,6 +227,7 @@ export function TableroPalabras({
     const terminada =
       despues && despues.terminadas.length > antes ? despues.terminadas[antes] : null
     if (terminada) setCierre(terminada)
+    if (terminada?.acertada) setTimeout(() => vibrar(VIBRA_SI), largo * MS_POR_FICHA)
     setVolteando(fila)
     setTimeout(() => setVolteando(null), largo * MS_POR_FICHA + 350)
     if (terminada) {
@@ -288,72 +297,55 @@ export function TableroPalabras({
   const quedaPoco = conTiempo && empezo && !termine && tiempoPropio <= 30_000
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-3 px-4 pt-1 pb-3">
-      <header className="flex items-center justify-between gap-3">
-        <span className="-ml-1 flex items-center gap-1">
-          <button
-            type="button"
-            onClick={onSalir}
-            aria-label="Salir de la carrera"
-            className="text-muted-foreground hover:text-foreground p-1"
-          >
-            <LogOut className="size-4" aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => abrirReglas(true)}
-            aria-label="Cómo se juega"
-            className="text-muted-foreground hover:text-foreground p-1"
-          >
-            <CircleHelp className="size-4" aria-hidden />
-          </button>
-          {!poniendo && empezo && !termine && (
-            <button
-              type="button"
-              onClick={() => abrirTabla(true)}
-              aria-label="Ver la tabla"
-              title="La tabla: tus palabras, y cómo les fue a los demás en las que ya terminaste"
-              className="text-muted-foreground hover:text-foreground p-1"
-            >
-              <Table2 className="size-4" aria-hidden />
+    <main className={ALTO_DE_TABLERO}>
+      <Hud
+        izquierda={
+          <>
+            <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="boton-hud">
+              <LogOut className="size-[18px]" aria-hidden />
             </button>
-          )}
-        </span>
-        <div className="flex flex-col items-center leading-tight">
-          <span className="rotulo">Palabra</span>
-          <span className="text-lg font-semibold tabular-nums">
-            {numeroDePalabra}
-            {!conTiempo && <span className="text-muted-foreground">/{total}</span>}
-          </span>
-          {vista.vidasIniciales !== null && propio && (
-            <Vidas quedan={propio.vidas ?? 0} de={vista.vidasIniciales} />
-          )}
-        </div>
-        <div className="flex flex-col items-end leading-tight">
-          <span
-            className={cn(
-              'font-mono text-lg tabular-nums',
-              quedaPoco && 'text-red-600 dark:text-red-400',
+            <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="boton-hud">
+              <CircleHelp className="size-[18px]" aria-hidden />
+            </button>
+            {!poniendo && empezo && !termine && (
+              <button
+                type="button"
+                onClick={() => abrirTabla(true)}
+                aria-label="Ver la tabla"
+                title="La tabla: tus palabras, y cómo les fue a los demás en las que ya terminaste"
+                className="boton-hud"
+              >
+                <Table2 className="size-[18px]" aria-hidden />
+              </button>
             )}
-          >
-            {formatoDeTiempo(tiempoPropio)}
-          </span>
-          {conTiempo ? (
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {resueltas} {resueltas === 1 ? 'resuelta' : 'resueltas'}
+          </>
+        }
+        centro={
+          <>
+            <Progreso
+              rotulo="Palabra"
+              n={numeroDePalabra}
+              total={conTiempo ? null : total}
+              hechas={propio?.terminadas.length}
+            />
+            {vista.vidasIniciales !== null && propio && (
+              <Vidas quedan={propio.vidas ?? 0} de={vista.vidasIniciales} />
+            )}
+          </>
+        }
+        derecha={
+          <>
+            <Reloj ms={tiempoPropio} poco={quedaPoco} />
+            <span className="text-muted-foreground pr-1 text-[11px] tabular-nums">
+              {conTiempo
+                ? `${resueltas} ${resueltas === 1 ? 'resuelta' : 'resueltas'}`
+                : fallos > 0
+                  ? <span className="text-destructive">+{formatoDeTiempo(fallos * vista.msCastigo)} de castigo</span>
+                  : `${intentosPropios} ${intentosPropios === 1 ? 'intento' : 'intentos'}`}
             </span>
-          ) : (
-            fallos > 0 && (
-              <span className="text-xs text-red-600 tabular-nums dark:text-red-400">
-                +{formatoDeTiempo(fallos * vista.msCastigo)} de castigo
-              </span>
-            )
-          )}
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {intentosPropios} {intentosPropios === 1 ? 'intento' : 'intentos'}
-          </span>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {!poniendo && (
         <Rivales vista={vista} nombres={nombres} marcas={(rival) => <MarcasDeRival colores={rival.colores} largo={largo} />} />
@@ -371,7 +363,7 @@ export function TableroPalabras({
         />
       )}
 
-      <div className="relative flex flex-1 flex-col items-center justify-center">
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center">
         {!poniendo && !empezo && <CuentaAtras restan={vista.inicio - reloj} />}
         {poniendo ? (
           <PonerPalabra
@@ -416,15 +408,15 @@ export function TableroPalabras({
         )}
         <div className="pointer-events-none absolute inset-x-0 top-1 flex justify-center">
           {(aviso ?? avisoDelServidor) && (
-            <span className="bg-foreground text-background rounded-md px-3 py-1.5 text-sm font-medium shadow">
+            <span className="aviso-juego bg-foreground text-background">
               {aviso ?? avisoDelServidor}
             </span>
           )}
           {cierre && volteando === null && (
             <span
               className={cn(
-                'animate-in fade-in zoom-in-95 rounded-md px-3 py-1.5 text-sm font-semibold shadow',
-                cierre.acertada ? 'bg-foreground text-background' : 'bg-red-600 text-white',
+                'aviso-juego',
+                cierre.acertada ? 'bg-primary text-primary-foreground' : 'bg-rojo-naipe text-white',
               )}
             >
               {cierre.acertada
@@ -440,7 +432,7 @@ export function TableroPalabras({
       </div>
 
       {verTabla && (
-        <div className="bg-background fixed inset-0 z-50 overflow-y-auto">
+        <div className="bg-background animate-in fade-in fixed inset-0 z-50 overflow-y-auto">
           <div className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-semibold tracking-tight">La tabla, hasta ahora</h2>
@@ -467,7 +459,7 @@ export function TableroPalabras({
             <button
               type="button"
               onClick={() => cerrarTabla()}
-              className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium"
+              className="boton"
             >
               Volver a la carrera
             </button>
@@ -476,7 +468,7 @@ export function TableroPalabras({
       )}
 
       {verReglas && (
-        <div className="bg-background fixed inset-0 z-50 overflow-y-auto">
+        <div className="bg-background animate-in fade-in fixed inset-0 z-50 overflow-y-auto">
           <div className="mx-auto flex max-w-md flex-col gap-6 px-6 py-8">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-semibold tracking-tight">Cómo se juega</h2>
@@ -493,7 +485,7 @@ export function TableroPalabras({
             <button
               type="button"
               onClick={() => cerrarReglas()}
-              className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium"
+              className="boton"
             >
               Volver a la carrera
             </button>
@@ -537,7 +529,7 @@ function Grilla({
 
   return (
     <div
-      className="grid gap-1.5"
+      className="grid gap-2"
       style={{ width: ancho, gridTemplateRows: `repeat(${INTENTOS_POR_PALABRA}, 1fr)` }}
     >
       {Array.from({ length: INTENTOS_POR_PALABRA }, (_, fila) => {
@@ -548,7 +540,7 @@ function Grilla({
         return (
           <div
             key={esActual ? `actual-${sacudida}` : fila}
-            className={cn('grid gap-1.5', esActual && sacudida && 'palabras-sacudir')}
+            className={cn('grid gap-2', esActual && sacudida && 'palabras-sacudir')}
             style={{ gridTemplateColumns: `repeat(${largo}, 1fr)` }}
           >
             {Array.from({ length: largo }, (_, i) => {
@@ -573,16 +565,15 @@ function Grilla({
                       }
                     : {})}
                   className={cn(
-                    'flex aspect-square items-center justify-center rounded-sm border-2 font-bold uppercase select-none',
+                    'flex aspect-square items-center justify-center font-extrabold uppercase select-none',
                     tocable && 'cursor-pointer',
                     largo >= 7 ? 'text-xl' : 'text-2xl sm:text-3xl',
-                    color && !voltea && FONDO[color],
-                    !color && (letra ? 'border-muted-foreground/60' : 'border-border'),
+                    // A hollow, a tile of card stock in it, or the tile painted.
+                    color && !voltea ? ['ficha-pintada', FONDO[color]] : letra ? 'ficha' : 'hueco',
                     !intento && letra && 'palabras-cae',
                     voltea && 'palabras-voltea',
                     gano && 'palabras-salta',
-                    // Last, so it wins over the empty tile's border.
-                    enCursor && 'border-foreground ring-foreground/25 ring-2',
+                    enCursor && 'ficha-cursor',
                   )}
                   style={
                     voltea
@@ -616,14 +607,14 @@ function Teclado({
   onTecla: (valor: string) => void
 }) {
   return (
-    <div data-teclado className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div data-teclado className={cn('flex shrink-0 flex-col gap-2 transition-opacity', !activo && 'opacity-60')}>
       {FILAS_DE_TECLADO.map((fila, n) => (
         <div key={fila} className="flex gap-1">
           {n === 2 && (
             <button
               type="button"
               onClick={() => onTecla('ENVIAR')}
-              className={cn(TECLA_SIN_USAR, 'h-13 flex-[1.6] rounded-md text-xs font-bold')}
+              className="tecla bg-primary text-primary-foreground h-14 flex-[1.6] text-xs font-extrabold"
             >
               ENVIAR
             </button>
@@ -636,7 +627,7 @@ function Teclado({
                 type="button"
                 onClick={() => onTecla(letra)}
                 className={cn(
-                  'h-13 min-w-0 flex-1 rounded-md text-sm font-bold transition-colors',
+                  'tecla h-14 min-w-0 flex-1 text-base font-bold',
                   color ? TECLA[color] : TECLA_SIN_USAR,
                 )}
               >
@@ -649,7 +640,7 @@ function Teclado({
               type="button"
               onClick={() => onTecla('BORRAR')}
               aria-label="Borrar"
-              className={cn(TECLA_SIN_USAR, 'flex h-13 flex-[1.6] items-center justify-center rounded-md')}
+              className={cn(TECLA_SIN_USAR, 'tecla flex h-14 flex-[1.6] items-center justify-center')}
             >
               <Delete className="size-5" aria-hidden />
             </button>
@@ -739,7 +730,7 @@ function PonerPalabra({
   return (
     <div className="flex w-full flex-col items-center gap-5 text-center">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold">
+        <h2 className="titulo text-3xl">
           {mia ? 'Tu palabra para los demás' : 'Escribe una palabra para los demás'}
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -750,7 +741,7 @@ function PonerPalabra({
       </div>
       <div
         key={mia ? 'puesta' : `poner-${sacudida}`}
-        className={cn('grid gap-1.5', !mia && sacudida && 'palabras-sacudir')}
+        className={cn('grid gap-2', !mia && sacudida && 'palabras-sacudir')}
         style={{ width: ancho, gridTemplateColumns: `repeat(${largo}, 1fr)` }}
       >
         {Array.from({ length: largo }, (_, i) => {
@@ -764,13 +755,9 @@ function PonerPalabra({
               onClick={() => onTocar(i)}
               aria-label={`Casilla ${i + 1}${letra ? `, ${letra}` : ', vacía'}`}
               className={cn(
-                'flex aspect-square items-center justify-center rounded-sm border-2 text-2xl font-bold uppercase select-none',
-                mia
-                  ? 'bg-foreground text-background border-foreground palabras-cae'
-                  : letra
-                    ? 'border-muted-foreground/60 palabras-cae'
-                    : 'border-border',
-                enCursor && 'border-foreground ring-foreground/25 ring-2',
+                'flex aspect-square items-center justify-center text-2xl font-extrabold uppercase select-none',
+                mia ? 'ficha palabras-cae' : letra ? 'ficha palabras-cae' : 'hueco',
+                enCursor && 'ficha-cursor',
               )}
               style={mia ? { animationDelay: `${i * 60}ms` } : undefined}
             >

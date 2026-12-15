@@ -3,14 +3,18 @@ import { ETIQUETA_DE_VERSION } from "@/lib/version";
 import { BookOpen, ChevronRight, Images, LayoutList } from "lucide-react";
 import { AliasEditable } from "@/components/identidad";
 import { Puerta } from "@/components/puerta";
+import { AbanicoDelTitulo } from "@/components/ilustraciones";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-6 pb-10">
       <header className="flex flex-col gap-4">
-        <h1 className="titulo text-[4.5rem] leading-[0.9]" translate="no">
-          Mazo
-        </h1>
+        <div className="flex items-end justify-between gap-4">
+          <h1 className="titulo text-[4.5rem] leading-[0.9]" translate="no">
+            Mazo
+          </h1>
+          <AbanicoDelTitulo />
+        </div>
         <p className="text-muted-foreground max-w-[34ch] text-lg leading-snug">
           Juegos de mesa para jugar entre amigos, cada uno desde su teléfono.
         </p>
