@@ -73,13 +73,11 @@ describe('la guía en la mesa', () => {
     expect(screen.getByText('Roba: toca el mazo o el descarte.')).toBeTruthy()
   })
 
-  it('keeps the ronda’s contract where no grupo can cover it (Phase 46; the second redesign)', () => {
+  it('keeps the ronda’s contract where no grupo can cover it (Phase 46)', () => {
     render(<Pantalla />)
-    // On the felt, as the ronda's goal, while nobody is down: the mesa is
-    // empty, so nothing can lie over it. It moves over the piles after.
-    expect(screen.getByText(/^Ronda 1 de \d+$/)).toBeTruthy()
-    // And the menu still names it, for whoever cannot see the felt.
+    // On the menu button, not printed on the felt under the mesa.
     const menu = screen.getByLabelText(/^Menú de la partida/)
+    expect(menu.textContent).toMatch(/Ronda 1 de \d+/)
     expect(menu.getAttribute('aria-label')).toMatch(/Ronda 1 de \d+: \S/)
   })
 

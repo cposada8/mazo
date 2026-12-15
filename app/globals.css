@@ -372,10 +372,6 @@
     --ficha: clamp(2rem, 11.5cqh, 3.25rem);
     /* Seat names, pile counts, the relato: legible, never dominant. */
     --texto-mesa: clamp(0.6875rem, 4cqh, 0.875rem);
-    /* The two piles in the middle of the table (Carioca, phase 1 of the
-       second redesign): as large as a card in your hand, upright; a little
-       smaller lying down, where the mesa's lane is short. */
-    --carta-pila: calc(var(--carta-md) * 0.92);
     /* A seat on the far edge, and a narrower one at the sides. */
     --ancho-asiento: clamp(5rem, 17cqw, 8rem);
     --ancho-lado: clamp(4.5rem, 14.5cqw, 6.5rem);
@@ -391,11 +387,7 @@
     /* The far edge's seats: a ficha and a name under it. */
     --banda-arriba: calc(var(--ficha) + var(--texto-mesa) * 1.5 + 1.35rem);
   }
-  @container (orientation: landscape) {
-    .cancha > * {
-      --carta-pila: var(--carta-sm);
-    }
-  }
+
 
   /*
    * The felt (Phase 46). A green baize under a lamp — lighter at the middle,
@@ -457,25 +449,9 @@
    */
   .carril-mesa {
     top: var(--banda-arriba);
-    bottom: 0.5rem;
+    bottom: calc(var(--linea-relato) + 0.25rem);
     left: 5cqw;
     right: 5cqw;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  /* Upright, the grupos gather just over the piles, so the table's middle
-     is one cluster — not grupos up top and piles down low. */
-  .grupos-en-mesa[data-llena] {
-    align-content: safe end;
-  }
-  @container (orientation: landscape) {
-    .carril-mesa {
-      flex-direction: row-reverse;
-    }
-    .grupos-en-mesa[data-llena] {
-      align-content: safe center;
-    }
   }
   .con-lados .carril-mesa {
     left: calc(var(--ancho-lado) + 2.5cqw);

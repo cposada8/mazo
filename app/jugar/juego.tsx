@@ -365,11 +365,17 @@ export function Tablero({
           onClick={() => setVerMenu(true)}
           aria-label={`Menú de la partida. Ronda ${partida.indiceContrato + 1} de ${partida.config.contratos.length}: ${ronda.contrato.nombre}`}
           aria-expanded={verMenu}
-          className="absolute top-[calc(env(safe-area-inset-top)+0.5rem)] left-[calc(env(safe-area-inset-left)+0.5rem)] z-20 flex size-10 items-center justify-center rounded-full bg-black/45 text-tinta-suave shadow-[0_2px_6px_rgba(0,0,0,0.5)] ring-1 ring-white/10 transition-transform hover:text-tinta active:scale-90"
+          className="absolute top-[calc(env(safe-area-inset-top)+0.375rem)] left-[calc(env(safe-area-inset-left)+0.375rem)] z-20 flex max-w-[max(8rem,calc(22cqw-0.75rem))] items-center gap-2 rounded-2xl bg-black/55 py-1.5 pr-3 pl-2 text-left text-tinta-suave shadow-[0_2px_6px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
         >
-          {/* The contract itself is on the felt now (the second redesign):
-              large while the mesa is empty, over the piles after. */}
-          <Menu className="size-[18px]" aria-hidden />
+          <Menu className="size-4 shrink-0" aria-hidden />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="text-[9px] tracking-wide text-tinta-tenue uppercase tabular-nums">
+              Ronda {partida.indiceContrato + 1} de {partida.config.contratos.length}
+            </span>
+            <span className="text-[11px] font-semibold text-tinta">
+              {ronda.contrato.nombre}
+            </span>
+          </span>
         </button>
 
         {verMenu && (

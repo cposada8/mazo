@@ -1025,7 +1025,7 @@ export function Mesa({
   /**
    * The ronda's contract, drawn on the felt (the second redesign): large in
    * the middle while nobody is down — the goal of the ronda is the first
-   * thing on the table — and small over the piles once grupos fill it.
+   * thing on the table. Once grupos fill it, the menu's pill carries it.
    */
   contrato?: { readonly ronda: number; readonly de: number; readonly nombre: string }
   /** When given, a button in the info strip opens the whole descarte. */
@@ -1133,70 +1133,39 @@ export function Mesa({
           the cards are sized to it — so eighteen grupos land inside it whole,
           and three land at a size worth looking at.
         */}
-        <div className="carril-mesa absolute">
-          {/* The grupos: whatever the centre leaves, measured, the cards sized to it. */}
-          <div ref={carril} className="relative min-h-0 min-w-0 flex-1">
-            <div
-              className="grupos-en-mesa relative"
-              data-llena={enMesa.length > 0 ? '' : undefined}
-              style={
-                {
-                  '--carta-xs': `${alturaDeCarta}px`,
-                  '--solapa': PROPORCION_DE_CARTA - ASOMA,
-                  gap: `${alturaDeCarta * HUECO}px`,
-                } as React.CSSProperties
-              }
-            >
-              {enMesa.length === 0 ? (
-                contrato ? (
-                  <ContratoEnLaMesa key={contrato.ronda} contrato={contrato} />
-                ) : (
-                  <span className="sr-only">Nadie se ha bajado todavía.</span>
-                )
+        <div ref={carril} className="carril-mesa absolute">
+          <div
+            className="grupos-en-mesa relative"
+            style={
+              {
+                '--carta-xs': `${alturaDeCarta}px`,
+                '--solapa': PROPORCION_DE_CARTA - ASOMA,
+                gap: `${alturaDeCarta * HUECO}px`,
+              } as React.CSSProperties
+            }
+          >
+            {enMesa.length === 0 ? (
+              // The ronda's goal on the felt while it is empty (the second
+              // redesign): it takes no room from any grupo, because there is
+              // none yet, and the first bajada clears it.
+              contrato ? (
+                <ContratoEnLaMesa key={contrato.ronda} contrato={contrato} />
               ) : (
-                enMesa.map(({ grupo, seat, grupoIndex }) => (
-                  <GrupoEnMesa
-                    key={`${seat}-${grupoIndex}`}
-                    destino={`${seat}-${grupoIndex}`}
-                    grupo={grupo}
-                    doradas={doradas}
-                    ocultas={ocultas}
-                    ajustado
-                    onClick={onGrupo ? () => onGrupo(seat, grupoIndex) : undefined}
-                  />
-                ))
-              )}
-            </div>
-          </div>
-
-          {/*
-            The middle of the table (the second redesign): the mazo and the
-            descarte, where every turn begins, large and in reach of the eye
-            — they used to sit small in the bottom corner, beside the hand.
-            The contract over them once the mesa has grupos, and the table's
-            voice under them, in small type and no box: a note beside the
-            piles, not a banner across the felt (the owner's call, Phase 46).
-          */}
-          <div className="flex shrink-0 flex-col items-center justify-center gap-[0.4rem]">
-            {contrato && enMesa.length > 0 && <ContratoChico contrato={contrato} />}
-            <div className="flex items-center gap-2" style={{ '--carta-sm': 'var(--carta-pila)' } as React.CSSProperties}>
-              <Pilas state={state} onRobar={onRobar} />
-              {onVerDescarte && state.descarte.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onVerDescarte}
-                  title="Ver todas las cartas del descarte"
-                  className="flex items-center gap-1 rounded-full bg-black/45 py-1 pr-2 pl-1.5 text-[var(--texto-mesa,0.75rem)] text-tinta-suave ring-1 ring-white/10 hover:bg-black/60"
-                >
-                  <Layers className="size-[1.1em] shrink-0" aria-hidden />
-                  <span>Ver</span>
-                  <span className="sr-only">las {state.descarte.length} cartas del descarte</span>
-                </button>
-              )}
-            </div>
-            <div className="pointer-events-none flex min-h-[var(--linea-relato)] max-w-[min(20rem,70cqw)] items-start justify-center landscape:max-w-[30cqw]">
-              <Relato guia={guia} relatoLinea={relatoLinea} onVerHistorial={onVerHistorial} />
-            </div>
+                <span className="sr-only">Nadie se ha bajado todavía.</span>
+              )
+            ) : (
+              enMesa.map(({ grupo, seat, grupoIndex }) => (
+                <GrupoEnMesa
+                  key={`${seat}-${grupoIndex}`}
+                  destino={`${seat}-${grupoIndex}`}
+                  grupo={grupo}
+                  doradas={doradas}
+                  ocultas={ocultas}
+                  ajustado
+                  onClick={onGrupo ? () => onGrupo(seat, grupoIndex) : undefined}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -1204,10 +1173,27 @@ export function Mesa({
       {viaje && <CartaViajera key={viaje.clave} viaje={viaje} />}
 
       {/*
+        Your side of the table: the piles on the left, your hand, and the
+        turn's buttons under the right thumb. No panel of its own — the
+        cards lie on the felt's near edge, which is where a hand is held.
+      */}
+      {/*
+        The table's voice (Phase 46): what to do now, or what just happened.
+        A note in the margin — small, bottom-left, over your piles — and not
+        a banner across the middle of the felt, where the eye is busy with
+        the mesa. The owner's call, after a pill in the centre «ensucia la
+        vista».
+      */}
+      <div className="linea-relato pointer-events-none absolute left-[3cqw] flex max-w-[34cqw] items-end">
+        <Relato guia={guia} relatoLinea={relatoLinea} onVerHistorial={onVerHistorial} />
+      </div>
+
+      {/*
         Your side of the table, in three clusters, each holding what belongs
         to it (Phase 46):
-        - (where you draw — the mazo and the descarte — moved to the middle
-          of the table in the second redesign);
+        - where you draw: the mazo, the descarte, and the peek at the
+          descarte right above the pile it opens — above it, not on it, so
+          reaching for a look never draws a card;
         - your hand, with its count and the arranging controls sitting on
           the hand's own top-left corner, however wide the hand is;
         - the turn's buttons, under the right thumb.
@@ -1216,6 +1202,24 @@ export function Mesa({
         data-destino={asiento}
         className="zona-mano absolute inset-x-0 bottom-0 flex items-end gap-[2.5cqw] px-[2.5cqw] pb-[1.5cqh]"
       >
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          {onVerDescarte && state.descarte.length > 0 && (
+            <button
+              type="button"
+              onClick={onVerDescarte}
+              title="Ver todas las cartas del descarte"
+              className="flex items-center gap-1 rounded-full bg-black/45 py-0.5 pr-2 pl-1.5 text-[var(--texto-mesa,0.75rem)] text-tinta-suave ring-1 ring-white/10 hover:bg-black/60"
+            >
+              <Layers className="size-[1.1em] shrink-0" aria-hidden />
+              <span>Ver</span>
+              <span className="sr-only">
+                las {state.descarte.length} cartas del descarte
+              </span>
+            </button>
+          )}
+          <Pilas state={state} onRobar={onRobar} />
+        </div>
+
         <div ref={columnaDeMano} className="flex min-w-0 flex-1 justify-center">
           {/*
             The cards alone decide where the hand sits. The line above hangs
@@ -1275,18 +1279,6 @@ function ContratoEnLaMesa({ contrato }: { contrato: NonNullable<Parameters<typeo
   )
 }
 
-/** The same contract, small, over the piles once grupos fill the mesa. */
-function ContratoChico({ contrato }: { contrato: NonNullable<Parameters<typeof Mesa>[0]['contrato']> }) {
-  return (
-    <span className="flex items-baseline gap-1.5 rounded-full bg-black/35 px-2.5 py-0.5 text-[calc(var(--texto-mesa)*0.92)] leading-tight ring-1 ring-white/10">
-      <span className="text-tinta-tenue tabular-nums">
-        {contrato.ronda}/{contrato.de}
-      </span>
-      <span className="font-semibold text-tinta">{contrato.nombre}</span>
-    </span>
-  )
-}
-
 /**
  * The line over your hand that talks: the guide while it is your turn
  * (Phase 45), and otherwise the last public move, which opens the ronda's
@@ -1302,7 +1294,7 @@ function Relato({
   onVerHistorial?: () => void
 }) {
   const texto =
-    'pointer-events-auto line-clamp-2 min-w-0 text-center text-[calc(var(--texto-mesa,0.75rem)*0.92)] leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]'
+    'pointer-events-auto line-clamp-2 min-w-0 text-left text-[calc(var(--texto-mesa,0.75rem)*0.88)] leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]'
 
   if (guia) {
     // In the amber the table uses for *this is you, and it is now*. Text and
