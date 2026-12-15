@@ -5020,6 +5020,45 @@ leaves you where you were; its own ✕ goes back too. In the browser: back
 on a graph returns to the finish table; back on the rules mid-race
 returns to the board; back with nothing open leaves the page as before.
 
+## Asked for after v2.11.1
+
+*The owner, 2026-12-15, on learning the app finds a shortest path but only
+between words it picks: a window to give it two words, «que se pueda ver
+el bfs en acción… cómo se va abriendo hasta que llega y resalta el primer
+camino encontrado», with every word involved visible.*
+
+### Phase 136 — Buscar un camino ✅
+- **«Buscar un camino»** (`/camino/buscar`, from the home page): two words
+  of the same length, 4–6 letters, both in the accepted list.
+- **The plain breadth-first search**, kept in order: a queue, each word's
+  neighbours alphabetically, stopping the moment the goal is discovered.
+  The path shown is **the first one found** — the goal's parents back to
+  the start: always a shortest path, not always the one Camino shows
+  (that one prefers common words).
+- **Told, not shown at once:** the start in the middle, a ring per level;
+  each word appears as it is discovered, the word being expanded marked;
+  the goal turns up, then the path draws itself back to the start. Play,
+  pause, ×4, a slider to any moment, the end.
+- **Every word there:** a search can see thousands (median ~1 900 at four
+  letters, ~6 600 at five, ~13 600 at six — measured), so words are dots
+  and get their names when zoomed in; tap one for its level and its chain
+  to the start; all of them by level, below.
+
+**Done when:** at 412 wide, POCO → MAMA and PERRO → GATOS play from the
+start to the path; a word tapped shows its chain; tested.
+
+**Done.** `lib/engine/camino/busqueda.ts` (`buscarCamino`,
+`caminoEncontrado`, `nivelesDe`), tested; `GET /api/camino/buscar` sends
+the words as one string and the parents as indexes; the page
+(`components/camino/busqueda.tsx`) draws on a canvas — a radial tree, each
+word in its parent's slice, rings sized by the words they hold so the
+density stays even; the camera follows the level being discovered until
+you pan or pinch, «seguir» gives it back. Names are drawn without overlap
+when at most 400 words are on screen. In the browser at 412×892: PERRO →
+GATOS, level 6 after 5 532 of 10 836 words, path PERRO PARRO PARAO PARAS
+GARAS GAROS GATOS; FERRO picked from level 1's list, centred with its
+chain.
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:
