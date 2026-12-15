@@ -52,7 +52,7 @@ function Mesa() {
 const cartas = () =>
   Array.from(
     document.querySelectorAll<HTMLButtonElement>(
-      'button[aria-pressed]:not([aria-label])',
+      'button[data-carta-de-la-mano]',
     ),
   )
 

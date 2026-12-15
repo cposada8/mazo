@@ -208,6 +208,30 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /*
+   * Fast taps are how these games are played (the audit, 2026-12): without
+   * this, two quick taps on the same key or card zoom the page on iOS.
+   */
+  button,
+  a,
+  [role="button"],
+  .cancha {
+    touch-action: manipulation;
+  }
+  /*
+   * Reduced motion reaches the library's entrances too (tw-animate's
+   * animate-in/out and Tailwind's pulse), which no block below covered. The
+   * timers that carry time left (.badge-agota, .reloj-arco, .ventana-agota)
+   * are information, not decoration, and keep running.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-in,
+    .animate-out,
+    .animate-pulse,
+    .grafo-aqui {
+      animation: none !important;
+    }
+  }
 }
 
 @layer components {

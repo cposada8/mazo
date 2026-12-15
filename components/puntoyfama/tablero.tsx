@@ -11,6 +11,7 @@
  * guess shakes; a number got is said, then the next one opens.
  */
 
+import { enUnCampo } from '@/lib/teclas'
 import Link from 'next/link'
 import { CircleHelp, Delete, LogOut, Pencil, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -459,6 +460,7 @@ export function Marcas({
   return (
     <span
       className={cn(apiladas ? 'grid grid-flow-col grid-rows-2 gap-0.5' : 'flex items-center gap-1')}
+      role="img"
       aria-label={`${respuesta.puntos} puntos, ${respuesta.famas} famas`}>
       {marcas.map((tipo, i) => (
         <span
@@ -560,7 +562,7 @@ export function TecladoNumerico({
 }) {
   const tecla = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
   return (
-    <div className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div data-teclado className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
       {lapiz && <p className="text-muted-foreground animate-in fade-in text-center text-xs">{AYUDA_DEL_LAPIZ}</p>}
       <div className={cn('flex flex-col gap-1.5 rounded-lg', lapiz && 'ring-[oklch(0.52_0.15_255)] ring-2 ring-offset-4 ring-offset-background')}>
         {FILAS_DEL_TECLADO.map((fila) => (
@@ -609,9 +611,7 @@ export function TecladoNumerico({
 }
 
 /** Whether a key press belongs to a field being written in (the note), not to the board. */
-export function enUnCampo(evento: KeyboardEvent): boolean {
-  return evento.target instanceof HTMLElement && evento.target.closest('textarea, input, [contenteditable]') !== null
-}
+export { enUnCampo } from '@/lib/teclas'
 
 /** A rival's answers on the number they are on — the last few, marks only. */
 function RespuestasDeRival({ respuestas }: { respuestas: readonly Respuesta[] }) {

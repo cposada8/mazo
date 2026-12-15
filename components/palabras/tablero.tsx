@@ -13,6 +13,7 @@
  * player's view, which the server built.
  */
 
+import { enUnCampo } from '@/lib/teclas'
 import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
 import Link from 'next/link'
 import { TablaDeLlegada } from '@/components/carrera/tabla'
@@ -253,7 +254,7 @@ export function TableroPalabras({
   }, [tecla])
   useEffect(() => {
     const alPresionar = (evento: KeyboardEvent) => {
-      if (evento.metaKey || evento.ctrlKey || evento.altKey) return
+      if (evento.metaKey || evento.ctrlKey || evento.altKey || enUnCampo(evento)) return
       if (evento.key === 'Enter') teclaRef.current('ENVIAR')
       else if (evento.key === 'Backspace') teclaRef.current('BORRAR')
       else if (evento.key === 'ArrowLeft') teclaRef.current('IZQUIERDA')
@@ -615,7 +616,7 @@ function Teclado({
   onTecla: (valor: string) => void
 }) {
   return (
-    <div className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div data-teclado className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
       {FILAS_DE_TECLADO.map((fila, n) => (
         <div key={fila} className="flex gap-1">
           {n === 2 && (

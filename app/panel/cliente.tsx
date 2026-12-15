@@ -52,7 +52,11 @@ export function Entrada({
         >
           Entrar
         </button>
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {error && (
+          <p className="text-destructive text-sm" role="alert">
+            {error}
+          </p>
+        )}
       </form>
     </main>
   )

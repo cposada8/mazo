@@ -43,7 +43,7 @@ export function formatoDeTiempo(ms: number): string {
 /** Lives left as hearts (Phase 90): full for each left, outlined for each lost. */
 export function Vidas({ quedan, de }: { quedan: number; de: number }) {
   return (
-    <span className="mt-0.5 flex gap-0.5" aria-label={`${quedan} de ${de} vidas`}>
+    <span className="mt-0.5 flex gap-0.5" role="img" aria-label={`${quedan} de ${de} vidas`}>
       {Array.from({ length: de }, (_, i) => (
         <Heart
           key={`${i}-${i < quedan}`}

@@ -54,7 +54,7 @@ function Pantalla() {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} align="end" className="z-50">
-          <Popover.Popup className="bg-popover text-popover-foreground flex w-64 origin-[var(--transform-origin)] flex-col gap-4 rounded-xl border p-4 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)] transition-[scale,opacity] duration-150 ease-out outline-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+          <Popover.Popup className="bg-popover text-popover-foreground flex w-64 origin-[var(--transform-origin)] flex-col gap-4 rounded-xl border p-4 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)] transition-[scale,opacity] duration-150 ease-out outline-none motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
             <div className="flex flex-col gap-2">
               <Popover.Title className="rotulo">Tema</Popover.Title>
               <SelectorDeTema conEtiquetas />

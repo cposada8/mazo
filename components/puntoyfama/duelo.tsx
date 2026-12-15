@@ -232,7 +232,7 @@ export function TableroDuelo({
       )}
 
       {(aviso ?? avisoDelServidor) && (
-        <p className="text-center text-sm font-medium text-red-600 dark:text-red-400">{aviso ?? avisoDelServidor}</p>
+        <p className="text-center text-sm font-medium text-red-600 dark:text-red-400" role="alert">{aviso ?? avisoDelServidor}</p>
       )}
 
       {!fin && !esperandoAlOtro && !lotengo && (

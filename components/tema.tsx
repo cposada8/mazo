@@ -2,7 +2,7 @@
 
 import { ThemeProvider, useTheme } from 'next-themes'
 import { Monitor, Moon, Sun } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -15,9 +15,29 @@ import { cn } from '@/lib/utils'
 export function ProveedorDeTema({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ColorDeLaBarra />
       {children}
     </ThemeProvider>
   )
+}
+
+/**
+ * The phone's status bar follows the theme you chose (the audit, 2026-12).
+ * The layout's theme-color answers only the phone's own setting; picking
+ * «Claro» or «Oscuro» by hand left the bar the other colour.
+ */
+const COLOR_DE_LA_BARRA = { light: '#fbfcfb', dark: '#0e1a15' } as const
+
+function ColorDeLaBarra() {
+  const { resolvedTheme } = useTheme()
+  useEffect(() => {
+    if (resolvedTheme !== 'light' && resolvedTheme !== 'dark') return
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.removeAttribute('media')
+      meta.content = COLOR_DE_LA_BARRA[resolvedTheme]
+    }
+  }, [resolvedTheme])
+  return null
 }
 
 const OPCIONES = [

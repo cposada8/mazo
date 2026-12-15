@@ -99,7 +99,9 @@ export function EditorDeComodines({
         />
       </label>
       {(errorLocal ?? error) && (
-        <p className="text-sm text-red-600 dark:text-red-400">{errorLocal ?? error}</p>
+        <p className="text-destructive text-sm" role="alert">
+          {errorLocal ?? error}
+        </p>
       )}
 
       {comodines.length === 0 ? (

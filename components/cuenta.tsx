@@ -81,7 +81,7 @@ function SalirComoInvitado() {
       onClick={salirInvitado}
       aria-label="Salir"
       title="Salir: vuelves a la entrada, donde puedes iniciar sesión"
-      className="hover:text-foreground hover:bg-accent rounded-full p-2 transition-colors"
+      className="hover:text-foreground hover:bg-accent flex size-9 items-center justify-center rounded-full transition-colors"
     >
       <LogOut className="size-3.5" aria-hidden />
     </button>
@@ -102,7 +102,7 @@ function SalirDeLaCuenta() {
       type="button"
       onClick={() => void clerk.signOut({ redirectUrl: '/entrar' })}
       aria-label="Cerrar sesión"
-      className="hover:text-foreground hover:bg-accent rounded-full p-2 transition-colors"
+      className="hover:text-foreground hover:bg-accent flex size-9 items-center justify-center rounded-full transition-colors"
     >
       <LogOut className="size-3.5" aria-hidden />
     </button>

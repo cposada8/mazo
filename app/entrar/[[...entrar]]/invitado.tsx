@@ -65,7 +65,11 @@ export function EntradaDeInvitado({ volver }: { volver: string }) {
       <p className="text-muted-foreground text-xs">
         Solo un nombre: es el que verán en la mesa. Con cuenta, además, se guardan tus estadísticas.
       </p>
-      {aviso && <p className="text-sm text-red-600 dark:text-red-400">{aviso}</p>}
+      {aviso && (
+        <p className="text-destructive text-sm" role="alert">
+          {aviso}
+        </p>
+      )}
     </form>
   )
 }

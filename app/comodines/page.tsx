@@ -45,7 +45,7 @@ export default async function Comodines() {
       <footer className="mt-4 flex flex-col gap-3">
         <Link
           href="/"
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-center text-sm font-medium"
+          className="bg-primary text-primary-foreground rounded-lg px-4 py-3.5 text-center font-semibold transition-[filter] hover:brightness-110"
         >
           Jugar
         </Link>

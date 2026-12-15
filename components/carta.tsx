@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { type Card, type Rank, type Suit, isComodin } from '@/lib/engine'
+import { type Card, type Rank, type Suit, isComodin, isNormal } from '@/lib/engine'
 import { useCaraDeComodin } from '@/components/caras'
 import { cn } from '@/lib/utils'
 
@@ -193,4 +193,17 @@ export function CartaBocaAbajo({
       aria-label="Carta boca abajo"
     />
   )
+}
+
+const NOMBRE_DE_PINTA: Record<Suit, string> = {
+  spades: 'picas',
+  hearts: 'corazones',
+  diamonds: 'diamantes',
+  clubs: 'tréboles',
+}
+
+/** A card said in words, for a screen reader: «7 de corazones», «Comodín». */
+export function describirCarta(carta: Card): string {
+  if (!isNormal(carta)) return 'Comodín'
+  return `${carta.rank} de ${NOMBRE_DE_PINTA[carta.suit]}`
 }

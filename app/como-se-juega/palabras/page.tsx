@@ -33,10 +33,14 @@ export default function ReglasPalabras() {
           del{' '}
           <Link href="/como-se-juega/mentiroso" className="text-foreground underline underline-offset-2">
             Mentiroso
-          </Link>{' '}
-          y de{' '}
+          </Link>
+          , de{' '}
           <Link href="/como-se-juega/punto-y-fama" className="text-foreground underline underline-offset-2">
             Punto y Fama
+          </Link>{' '}
+          y de{' '}
+          <Link href="/como-se-juega/camino" className="text-foreground underline underline-offset-2">
+            Camino de palabras
           </Link>
           .
         </p>
@@ -47,7 +51,7 @@ export default function ReglasPalabras() {
       <footer className="mt-4 flex flex-col gap-3">
         <Link
           href="/"
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-center text-sm font-medium"
+          className="bg-primary text-primary-foreground rounded-lg px-4 py-3.5 text-center font-semibold transition-[filter] hover:brightness-110"
         >
           Jugar
         </Link>

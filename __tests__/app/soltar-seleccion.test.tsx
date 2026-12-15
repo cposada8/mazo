@@ -36,7 +36,7 @@ function Mesa() {
 /** The cards in your hand: pressable, and without a label of their own. */
 const cartas = () =>
   Array.from(
-    document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]:not([aria-label])'),
+    document.querySelectorAll<HTMLButtonElement>('button[data-carta-de-la-mano]'),
   )
 const elegidas = () => cartas().filter((carta) => carta.getAttribute('aria-pressed') === 'true')
 

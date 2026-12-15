@@ -23,7 +23,7 @@ export default async function Estadisticas({ searchParams }: PageProps<'/estadis
           Como invitado no se guarda nada. Inicia sesión con una cuenta y desde tu próxima partida de
           Palabras o Punto y Fama empiezan a contar: cada palabra, cada número y en cuántos intentos.
         </p>
-        <Link href="/entrar?volver=%2Festadisticas" className="bg-primary text-primary-foreground rounded-md px-4 py-2.5 text-sm font-medium">
+        <Link href="/entrar?volver=%2Festadisticas" className="bg-primary text-primary-foreground rounded-md px-4 py-2.5 text-sm font-medium transition-[filter] hover:brightness-110">
           Iniciar sesión
         </Link>
         <Link href="/" className="text-muted-foreground hover:text-foreground text-sm">

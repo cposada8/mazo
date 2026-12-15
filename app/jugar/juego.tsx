@@ -317,7 +317,11 @@ export function Tablero({
             // have explained, and the hint a new player needs is Phase 45's to
             // design — somewhere that is not this row.
             <div className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              {aviso && <span className="font-medium text-red-400">{aviso}</span>}
+              {aviso && (
+                <span className="font-medium text-red-400" role="alert">
+                  {aviso}
+                </span>
+              )}
               <Apartadas juego={juego} mano={ronda.mano} />
             </div>
           }

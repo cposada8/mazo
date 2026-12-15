@@ -27,7 +27,7 @@
 import { Check, Layers, Lightbulb, Lock } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Arrastre, useArrastre } from '@/components/arrastre'
-import { Carta, CartaBocaAbajo } from '@/components/carta'
+import { Carta, CartaBocaAbajo, describirCarta } from '@/components/carta'
 import {
   ASOMA,
   HUECO,
@@ -460,6 +460,7 @@ export function Pilas({
         data-pila="stock"
         disabled={!activo}
         onClick={() => onRobar?.('stock')}
+        aria-label={`Robar del mazo (${state.stock})`}
         className="relative cursor-default enabled:cursor-pointer"
       >
         <CartaBocaAbajo size="sm" className={estiloPila} />
@@ -471,6 +472,7 @@ export function Pilas({
           type="button"
           disabled={!activo || !arriba}
           onClick={() => onRobar?.('descarte')}
+          aria-label={arriba ? `Robar el ${describirCarta(arriba)} del descarte` : 'Descarte vacío'}
           className="cursor-default enabled:cursor-pointer"
         >
           {arriba ? (
@@ -728,6 +730,8 @@ export function Mano({
                       type="button"
                       onClick={() => onCarta(card.id)}
                       aria-pressed={elegida}
+                      aria-label={describirCarta(card)}
+                      data-carta-de-la-mano
                       data-arrastrable={arrastrable ? card.id : undefined}
                       onPointerDown={arrastrable ? (e) => empezar(e, card.id) : undefined}
                       // A held finger is a pick-up here, not a request for

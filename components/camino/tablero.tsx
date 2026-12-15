@@ -11,6 +11,7 @@
  * is this player's view, built by the server.
  */
 
+import { enUnCampo } from '@/lib/teclas'
 import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
@@ -193,7 +194,7 @@ export function TableroCamino({
   }, [tecla])
   useEffect(() => {
     const alPresionar = (evento: KeyboardEvent) => {
-      if (evento.metaKey || evento.ctrlKey || evento.altKey) return
+      if (evento.metaKey || evento.ctrlKey || evento.altKey || enUnCampo(evento)) return
       if (evento.key === 'Enter') teclaRef.current('ENVIAR')
       else if (evento.key === 'Backspace' || evento.key === 'Escape') teclaRef.current('BORRAR')
       else if (evento.key === 'ArrowLeft') teclaRef.current('IZQUIERDA')
@@ -462,7 +463,7 @@ function Escalera({
           marcada={pista?.letra}
           onFicha={activo ? onCursor : undefined}
         />
-        <p className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
+        <p aria-live="polite" className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
           {aviso ?? (activo && !pista ? 'Toca una letra y escribe la nueva.' : '')}
         </p>
         {pista && (
@@ -543,7 +544,7 @@ function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: Read
 function Teclado({ activo, onTecla }: { activo: boolean; onTecla: (valor: string) => void }) {
   const base = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
   return (
-    <div className={cn('flex shrink-0 flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div data-teclado className={cn('flex shrink-0 flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
       {FILAS_DE_TECLADO.map((fila, n) => (
         <div key={fila} className="flex gap-1">
           {n === 2 && (

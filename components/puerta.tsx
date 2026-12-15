@@ -11,6 +11,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { CornerUpLeft, Loader2, LogIn, Spline } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useIdentidad } from '@/components/identidad'
@@ -73,9 +74,8 @@ export function Puerta() {
   return (
     <section className="flex flex-col gap-8">
       {sentado.data && (
-        <button
-          type="button"
-          onClick={() => router.push(`/partida/${sentado.data}`)}
+        <Link
+          href={`/partida/${sentado.data}`}
           className="border-primary/40 bg-primary/10 hover:bg-primary/15 flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors"
         >
           <CornerUpLeft className="text-primary size-5 shrink-0" aria-hidden />
@@ -86,7 +86,7 @@ export function Puerta() {
               <span className="text-foreground font-semibold tracking-wider tabular-nums">{sentado.data}</span>
             </span>
           </span>
-        </button>
+        </Link>
       )}
 
       {/* Phase 78: one button per game — the choice is the button, so
@@ -101,6 +101,7 @@ export function Puerta() {
               type="button"
               onClick={() => crear(juego)}
               disabled={!identidad || creando !== null}
+              aria-busy={creando === juego}
               className={cn(
                 'naipe group flex min-h-36 flex-col justify-between gap-6 rounded-xl p-4 text-left disabled:opacity-60',
                 // An odd one out takes the whole row rather than leaving a hole.
@@ -109,7 +110,10 @@ export function Puerta() {
             >
               <span className="flex items-start justify-between">
                 {creando === juego ? (
-                  <Loader2 className="size-6 animate-spin" aria-hidden />
+                  <>
+                    <Loader2 className="size-6 animate-spin" aria-hidden />
+                    <span className="sr-only">Creando la partida…</span>
+                  </>
                 ) : (
                   <Marca juego={juego} />
                 )}
@@ -139,11 +143,12 @@ export function Puerta() {
           }}
           placeholder="ABC12"
           aria-label="Código de la partida"
+          name="codigo"
           spellCheck={false}
           maxLength={LARGO_DE_CODIGO}
           autoCapitalize="characters"
           autoComplete="off"
-          className="border-input bg-card placeholder:text-muted-foreground/50 focus-visible:border-ring min-w-0 flex-1 rounded-lg border px-4 py-3 text-lg font-semibold tracking-[0.35em] uppercase tabular-nums outline-none"
+          className="border-input bg-card placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-ring/40 min-w-0 flex-1 rounded-lg border px-4 py-3 text-lg font-semibold tracking-[0.35em] uppercase tabular-nums outline-none focus-visible:ring-4"
         />
         <button
           type="submit"

@@ -25,7 +25,7 @@
 
 import { CircleHelp, X } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Carta, CartaBocaAbajo } from '@/components/carta'
+import { Carta, CartaBocaAbajo, describirCarta } from '@/components/carta'
 import { colorDeAsiento, iniciales } from '@/components/mesa'
 import { ComoSeJuegaMentiroso } from '@/components/reglas-mentiroso'
 import { type Card, type Rank, isNormal, rankIndex } from '@/lib/engine'
@@ -229,7 +229,7 @@ export function MesaMentiroso({
 
   return (
     <main
-      className="text-tinta fixed inset-0 z-10 flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,oklch(0.26_0.03_250),oklch(0.13_0.02_260)_70%)]"
+      className="text-tinta fixed inset-0 z-10 flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] bg-[radial-gradient(ellipse_at_50%_35%,oklch(0.26_0.03_250),oklch(0.13_0.02_260)_70%)]"
       style={{
         ['--carta-md' as string]: 'clamp(3.5rem, 12dvh, 6.5rem)',
         ['--carta-sm' as string]: 'clamp(3rem, 12dvh, 6rem)',
@@ -451,11 +451,7 @@ export function MesaMentiroso({
   )
 }
 
-function describir(carta: Card): string {
-  if (!isNormal(carta)) return 'Comodín'
-  const PINTA = { spades: 'picas', hearts: 'corazones', diamonds: 'diamantes', clubs: 'tréboles' }
-  return `${carta.rank} de ${PINTA[carta.suit]}`
-}
+const describir = describirCarta
 
 /** Another seat at the table: who, how many cards, and what it last declared. */
 function Asiento({

@@ -576,7 +576,11 @@ export function Lobby({
         ) : null
       )}
 
-      {aviso && <p className="text-sm text-red-600 dark:text-red-400">{aviso}</p>}
+      {aviso && (
+        <p className="text-destructive text-sm" role="alert">
+          {aviso}
+        </p>
+      )}
 
       {soyHost ? (
         <div className="flex flex-col gap-2">
