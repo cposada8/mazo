@@ -152,8 +152,9 @@ export function NotaAlLado({
     <aside
       aria-label="Tu nota"
       className={cn(
-        'bg-card animate-in fade-in slide-in-from-right-2 flex max-w-44 shrink-0 flex-col rounded-md border',
-        angosta ? 'w-[32%]' : 'w-[38%]',
+        // Narrow (the owner, 2026-12): a column beside the guesses, never over them.
+        'bg-card animate-in fade-in slide-in-from-right-2 flex max-w-28 min-w-20 shrink-0 flex-col rounded-md border',
+        angosta ? 'w-[20%]' : 'w-[24%]',
       )}
     >
       {editando ? (
@@ -164,22 +165,22 @@ export function NotaAlLado({
             autoFocus
             placeholder={'1 o 2\n3 o 4'}
             aria-label="Escribe tu nota"
-            className="min-h-0 flex-1 resize-none rounded-t-md bg-transparent p-2 font-mono text-sm leading-snug outline-none"
+            className="min-h-0 flex-1 resize-none rounded-t-md bg-transparent p-1.5 font-mono text-xs leading-snug outline-none"
           />
-          <div className="flex gap-1 border-t p-1">
+          <div className="flex gap-0.5 border-t p-1">
             <button
               type="button"
               onClick={() => onEscribir('')}
               disabled={nota === ''}
               aria-label="Borrar la nota"
-              className="hover:bg-accent text-muted-foreground rounded p-1.5 disabled:opacity-30"
+              className="hover:bg-accent text-muted-foreground rounded p-1 disabled:opacity-30"
             >
               <Trash2 className="size-4" aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => setEditando(false)}
-              className="bg-primary text-primary-foreground flex-1 rounded px-2 py-1.5 text-xs font-semibold"
+              className="bg-primary text-primary-foreground flex-1 rounded px-1 py-1.5 text-xs font-semibold"
             >
               Listo
             </button>
@@ -190,10 +191,10 @@ export function NotaAlLado({
           type="button"
           onClick={() => setEditando(true)}
           aria-label="Editar tu nota"
-          className="flex min-h-0 flex-1 flex-col items-stretch gap-1 overflow-y-auto p-2 text-left"
+          className="flex min-h-0 flex-1 flex-col items-stretch gap-1 overflow-y-auto p-1.5 text-left"
         >
           {nota.trim() ? (
-            <span className="font-mono text-sm leading-snug break-words whitespace-pre-wrap">{nota}</span>
+            <span className="font-mono text-xs leading-snug break-words whitespace-pre-wrap">{nota}</span>
           ) : (
             <span className="text-muted-foreground text-xs">Toca para escribir lo que vas sabiendo.</span>
           )}
