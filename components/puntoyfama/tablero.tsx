@@ -256,7 +256,7 @@ export function TableroPuntoYFama({
           )}
         </span>
         <div className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Número</span>
+          <span className="rotulo">Número</span>
           <span className="text-lg font-semibold tabular-nums">
             {numeroEnJuego}
             {!conTiempo && <span className="text-muted-foreground">/{vista.total}</span>}
@@ -424,7 +424,7 @@ export function HojaDeReglas({ reglas, onCerrar }: { reglas: ReactNode; onCerrar
           </button>
         </div>
         <div className="bg-card rounded-lg border p-4">
-          <h3 className="text-muted-foreground mb-2 text-xs font-medium tracking-widest uppercase">Las marcas</h3>
+          <h3 className="rotulo mb-2">Las marcas</h3>
           <Leyenda />
         </div>
         {reglas}

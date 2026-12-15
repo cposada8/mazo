@@ -10,7 +10,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import { CornerUpLeft, Loader2, LogIn, Plus } from 'lucide-react'
+import { CornerUpLeft, Loader2, LogIn, Spline } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useIdentidad } from '@/components/identidad'
@@ -71,33 +71,30 @@ export function Puerta() {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
-        Jugar
-      </h2>
-
+    <section className="flex flex-col gap-8">
       {sentado.data && (
         <button
           type="button"
           onClick={() => router.push(`/partida/${sentado.data}`)}
-          className="border-input hover:bg-accent flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors"
+          className="border-primary/40 bg-primary/10 hover:bg-primary/15 flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors"
         >
-          <CornerUpLeft className="size-4 shrink-0" aria-hidden />
+          <CornerUpLeft className="text-primary size-5 shrink-0" aria-hidden />
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">Vuelve a la mesa</span>
-            <span className="text-muted-foreground text-xs">
+            <span className="font-semibold">Vuelve a la mesa</span>
+            <span className="text-muted-foreground text-sm">
               Sigues sentado en la partida{' '}
-              <span className="font-mono tracking-widest">{sentado.data}</span>
+              <span className="text-foreground font-semibold tracking-wider tabular-nums">{sentado.data}</span>
             </span>
           </span>
         </button>
       )}
 
-      {/* Phase 78: one button per game, side by side — the choice is the
-          button, so creating stays one tap. */}
-      <div className="flex flex-col gap-1.5">
-        <p className="text-sm font-medium">Crear una partida de…</p>
-        <div className="grid grid-cols-2 gap-2">
+      {/* Phase 78: one button per game — the choice is the button, so
+          creating stays one tap. Since the redesign each one is a card
+          lying on the felt, with its mark in the corner. */}
+      <div className="flex flex-col gap-3">
+        <h2 className="rotulo">Crear una partida</h2>
+        <div className="grid grid-cols-2 gap-3">
           {JUEGOS.map((juego, i) => (
             <button
               key={juego}
@@ -105,32 +102,34 @@ export function Puerta() {
               onClick={() => crear(juego)}
               disabled={!identidad || creando !== null}
               className={cn(
-                'bg-primary text-primary-foreground flex flex-col items-start gap-1 rounded-md px-4 py-3 text-left disabled:opacity-50',
+                'naipe group flex min-h-36 flex-col justify-between gap-6 rounded-xl p-4 text-left disabled:opacity-60',
                 // An odd one out takes the whole row rather than leaving a hole.
-                JUEGOS.length % 2 === 1 && i === JUEGOS.length - 1 && 'col-span-2',
+                JUEGOS.length % 2 === 1 && i === JUEGOS.length - 1 && 'col-span-2 min-h-0',
               )}
             >
-              <span className="flex items-center gap-2 text-sm font-medium">
+              <span className="flex items-start justify-between">
                 {creando === juego ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Loader2 className="size-6 animate-spin" aria-hidden />
                 ) : (
-                  <Plus className="size-4" aria-hidden />
+                  <Marca juego={juego} />
                 )}
-                {NOMBRE_DE_JUEGO[juego]}
               </span>
-              <span className="text-primary-foreground/75 text-xs leading-snug">
-                {DESCRIPCION_DE_JUEGO[juego]}
+              <span className="flex flex-col gap-1">
+                <span className="titulo text-[1.375rem]">{NOMBRE_DE_JUEGO[juego]}</span>
+                <span className="naipe-tenue text-sm leading-snug">{DESCRIPCION_DE_JUEGO[juego]}</span>
               </span>
             </button>
           ))}
         </div>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Empiezas de host. En las cartas hay tres bots en la mesa: quítalos, o
+          invita gente con el código. Palabras, Punto y Fama y Camino se juegan entre
+          personas, o solo; Punto y Fama también contra el bot, desde su mesa.
+        </p>
       </div>
-      <p className="text-muted-foreground -mt-2 text-xs">
-        Empiezas de host. En las cartas hay tres bots en la mesa: quítalos, o
-        invita gente con el código. Palabras, Punto y Fama y Camino se juegan entre
-        personas, o solo; Punto y Fama también contra el bot, desde su mesa.
-      </p>
 
+      <div className="flex flex-col gap-3">
+        <h2 className="rotulo">Unirse con un código</h2>
       <form onSubmit={unirse} className="flex gap-2">
         <input
           value={codigo}
@@ -138,23 +137,60 @@ export function Puerta() {
             setCodigo(evento.target.value.toUpperCase())
             setAviso(null)
           }}
-          placeholder="Código"
+          placeholder="ABC12"
           aria-label="Código de la partida"
+          spellCheck={false}
           maxLength={LARGO_DE_CODIGO}
           autoCapitalize="characters"
           autoComplete="off"
-          className="border-input bg-background min-w-0 flex-1 rounded-md border px-3 py-3 font-mono text-sm tracking-[0.3em] uppercase"
+          className="border-input bg-card placeholder:text-muted-foreground/50 focus-visible:border-ring min-w-0 flex-1 rounded-lg border px-4 py-3 text-lg font-semibold tracking-[0.35em] uppercase tabular-nums outline-none"
         />
         <button
           type="submit"
-          className="border-input hover:bg-accent flex items-center gap-2 rounded-md border px-4 py-3 text-sm font-medium transition-colors"
+          className="bg-primary text-primary-foreground flex items-center gap-2 rounded-lg px-5 py-3 font-semibold transition-[filter] hover:brightness-110"
         >
           <LogIn className="size-4" aria-hidden />
           Unirme
         </button>
       </form>
 
-      {aviso && <p className="text-sm text-red-600 dark:text-red-400">{aviso}</p>}
+      </div>
+      {aviso && (
+        <p className="text-destructive -mt-4 text-sm" role="alert">
+          {aviso}
+        </p>
+      )}
     </section>
   )
+}
+
+/**
+ * Each game's mark, in the card's corner the way a suit sits there. The two
+ * card games wear a suit; the word games and the numbers wear what they are
+ * played with.
+ */
+function Marca({ juego }: { juego: Juego }) {
+  switch (juego) {
+    case 'carioca':
+      return <span className="naipe-rojo text-3xl leading-none" aria-hidden>♦</span>
+    case 'mentiroso':
+      return <span className="text-3xl leading-none" aria-hidden>♠</span>
+    case 'palabras':
+      return (
+        <span
+          className="flex size-8 items-center justify-center rounded-md border-2 border-current text-lg leading-none font-bold"
+          aria-hidden
+        >
+          Ñ
+        </span>
+      )
+    case 'puntoyfama':
+      return (
+        <span className="text-2xl leading-none font-bold tracking-tight tabular-nums" aria-hidden>
+          4·7
+        </span>
+      )
+    case 'camino':
+      return <Spline className="size-7" strokeWidth={1.75} aria-hidden />
+  }
 }

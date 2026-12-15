@@ -26,7 +26,14 @@ const OPCIONES = [
   { valor: 'system', etiqueta: 'Automático', Icono: Monitor },
 ] as const
 
-export function SelectorDeTema({ className }: { className?: string }) {
+export function SelectorDeTema({
+  className,
+  conEtiquetas = false,
+}: {
+  className?: string
+  /** Words under the icons, where there is room for them (the bar's popover). */
+  conEtiquetas?: boolean
+}) {
   const { theme, setTheme } = useTheme()
 
   // The chosen theme is only known in the browser, so nothing is highlighted
@@ -40,7 +47,7 @@ export function SelectorDeTema({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn('flex gap-px overflow-hidden rounded-md border', className)}
+      className={cn('bg-muted grid grid-cols-3 gap-1 rounded-lg p-1', className)}
       role="group"
       aria-label="Tema"
     >
@@ -55,11 +62,14 @@ export function SelectorDeTema({ className }: { className?: string }) {
             aria-pressed={activo}
             title={etiqueta}
             className={cn(
-              'flex items-center justify-center px-2.5 py-1.5 transition-colors',
-              activo ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+              'flex flex-col items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-xs transition-colors',
+              activo
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            <Icono className="size-4" />
+            <Icono className="size-4" aria-hidden />
+            {conEtiquetas && <span aria-hidden>{etiqueta}</span>}
           </button>
         )
       })}

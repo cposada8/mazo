@@ -16,9 +16,13 @@
   --color-tinta-suave: var(--tinta-suave);
   --color-tinta-tenue: var(--tinta-tenue);
   --color-linea: var(--linea);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-texto), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  /* The display face: titles and the name, the way a deck's box is lettered. */
+  --font-heading: var(--font-titulo);
+  --color-pano: var(--pano);
+  --color-laton: var(--laton);
+  --color-rojo-naipe: var(--rojo-naipe);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -80,85 +84,103 @@
  */
 :root {
   --blanco: 0.79;
-  --tinta: oklch(var(--blanco) 0 0);
-  --tinta-suave: oklch(calc(var(--blanco) - 0.08) 0 0);
-  --tinta-tenue: oklch(calc(var(--blanco) - 0.24) 0 0);
-  --linea: oklch(calc(var(--blanco) - 0.35) 0 0);
+  /*
+   * The whites carry a breath of ivory (the redesign, 2026-12): card stock,
+   * not a screen. Same single knob — only the hue moved, never the lightness.
+   */
+  --tinta: oklch(var(--blanco) 0.012 85);
+  --tinta-suave: oklch(calc(var(--blanco) - 0.08) 0.01 85);
+  --tinta-tenue: oklch(calc(var(--blanco) - 0.24) 0.008 85);
+  --linea: oklch(calc(var(--blanco) - 0.35) 0.006 85);
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /*
+   * Mazo's palette, taken from its own table (the redesign, 2026-12):
+   *   paño   — the felt, the ground under everything
+   *   naipe  — card stock, the ink and the light theme's ground
+   *   latón  — the brass line on the rail: what you can press
+   *   rojo   — the card back and the hearts: what is lost or refused
+   * The light theme is a card face: white stock, ink the colour of the felt.
+   */
+  --pano: oklch(0.36 0.075 160);
+  --laton: oklch(0.8 0.11 82);
+  --rojo-naipe: oklch(0.58 0.19 25);
+
+  --background: oklch(0.985 0.003 150);
+  --foreground: oklch(0.22 0.035 165);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.22 0.035 165);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.22 0.035 165);
+  --primary: oklch(0.4 0.08 160);
+  --primary-foreground: oklch(0.985 0.01 95);
+  --secondary: oklch(0.95 0.01 155);
+  --secondary-foreground: oklch(0.25 0.04 165);
+  --muted: oklch(0.955 0.008 155);
+  --muted-foreground: oklch(0.47 0.025 165);
+  --accent: oklch(0.945 0.014 155);
+  --accent-foreground: oklch(0.22 0.035 165);
+  --destructive: var(--rojo-naipe);
+  --border: oklch(0.89 0.012 155);
+  --input: oklch(0.86 0.014 155);
+  --ring: oklch(0.62 0.12 75);
+  --chart-1: oklch(0.4 0.08 160);
+  --chart-2: oklch(0.62 0.12 75);
+  --chart-3: oklch(0.58 0.19 25);
+  --chart-4: oklch(0.55 0.06 230);
+  --chart-5: oklch(0.7 0.03 160);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.97 0.006 155);
+  --sidebar-foreground: oklch(0.22 0.035 165);
+  --sidebar-primary: oklch(0.4 0.08 160);
+  --sidebar-primary-foreground: oklch(0.985 0.01 95);
+  --sidebar-accent: oklch(0.945 0.014 155);
+  --sidebar-accent-foreground: oklch(0.22 0.035 165);
+  --sidebar-border: oklch(0.89 0.012 155);
+  --sidebar-ring: oklch(0.62 0.12 75);
 }
 
 /*
  * Dark is where this game is actually played — on a phone, at night, often
  * with the lights off. So nothing here is pure white: the brightest tone is
- * a soft off-white, and the filled slabs (a chosen option, Repartir, a
- * ticked box) are dimmer still. Contrast against the near-black ground is
- * far above what legibility needs even after the drop; what it stops being
- * is a lamp pointed at the reader.
+ * a soft ivory, and the ground is not grey but the felt with the lamp off — a
+ * green so deep it reads as black until it sits next to a black.
+ *
+ * The one colour that speaks is brass: the thing you can press. It is dimmed
+ * with the same knob as the whites, so the slider still turns the whole
+ * screen down at once.
  */
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.175 0.02 165);
   --foreground: var(--tinta);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.215 0.024 165);
   --card-foreground: var(--tinta);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.235 0.026 165);
   --popover-foreground: var(--tinta);
-  --primary: oklch(calc(var(--blanco) - 0.17) 0 0);
-  --primary-foreground: oklch(0.16 0 0);
-  --secondary: oklch(0.269 0 0);
+  --primary: oklch(calc(var(--blanco) - 0.02) 0.11 82);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.27 0.028 165);
   --secondary-foreground: var(--tinta);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(calc(var(--blanco) - 0.19) 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: oklch(0.255 0.026 165);
+  --muted-foreground: oklch(calc(var(--blanco) - 0.2) 0.02 150);
+  --accent: oklch(0.27 0.03 165);
   --accent-foreground: var(--tinta);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(calc(var(--blanco) - 0.234) 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --destructive: oklch(0.68 0.17 25);
+  --border: oklch(0.9 0.05 150 / 11%);
+  --input: oklch(0.9 0.05 150 / 17%);
+  --ring: oklch(0.75 0.11 82);
+  --chart-1: oklch(0.8 0.11 82);
+  --chart-2: oklch(0.65 0.1 160);
+  --chart-3: oklch(0.68 0.17 25);
+  --chart-4: oklch(0.7 0.07 230);
+  --chart-5: oklch(0.5 0.03 160);
+  --sidebar: oklch(0.215 0.024 165);
   --sidebar-foreground: var(--tinta);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: var(--tinta);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-primary: oklch(calc(var(--blanco) - 0.02) 0.11 82);
+  --sidebar-primary-foreground: oklch(0.2 0.03 70);
+  --sidebar-accent: oklch(0.27 0.03 165);
   --sidebar-accent-foreground: var(--tinta);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(calc(var(--blanco) - 0.234) 0 0);
+  --sidebar-border: oklch(0.9 0.05 150 / 11%);
+  --sidebar-ring: oklch(0.75 0.11 82);
 }
 
 @layer base {
@@ -167,9 +189,112 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
   }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  /* Titles wrap in balanced lines and never leave one word alone. */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /*
+   * A section's name (the redesign, 2026-12). It used to be tracked-out
+   * capitals — the commonest tell of a page nobody designed. Now it is said
+   * the way a heading in a sentence is said: small, set apart by weight.
+   */
+  .rotulo {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--muted-foreground);
+  }
+  /*
+   * A game at the door, drawn as a card (the redesign, 2026-12). By day a
+   * white card face with felt-green ink; by night a piece of the table's
+   * felt with the rail's brass line inside its edge — the same materials as
+   * .fieltro, so the door and the table are one place.
+   */
+  .naipe {
+    --naipe-tinta: var(--foreground);
+    --naipe-tenue: var(--muted-foreground);
+    --naipe-rojo: var(--rojo-naipe);
+    position: relative;
+    color: var(--naipe-tinta);
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 1px 0 oklch(0.2 0.03 165 / 0.04),
+      0 6px 16px -10px oklch(0.2 0.03 165 / 0.35);
+    transition:
+      transform 160ms ease-out,
+      box-shadow 160ms ease-out,
+      border-color 160ms ease-out;
+    touch-action: manipulation;
+  }
+  .naipe:hover:not(:disabled) {
+    border-color: oklch(0.62 0.12 75 / 0.6);
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 oklch(0.2 0.03 165 / 0.04),
+      0 14px 24px -12px oklch(0.2 0.03 165 / 0.45);
+  }
+  .naipe:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+  .dark .naipe {
+    --naipe-tenue: oklch(calc(var(--blanco) - 0.16) 0.03 150);
+    --naipe-rojo: oklch(0.7 0.16 25);
+    border-color: transparent;
+    background: radial-gradient(
+      ellipse 90% 80% at 50% 30%,
+      oklch(0.34 0.07 160) 0%,
+      oklch(0.27 0.055 162) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px oklch(0.72 0.09 80 / 0.4),
+      0 10px 24px -12px rgb(0 0 0 / 0.7);
+  }
+  .dark .naipe:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px oklch(0.78 0.1 80 / 0.8),
+      0 16px 28px -12px rgb(0 0 0 / 0.8);
+  }
+  .naipe-tenue {
+    color: var(--naipe-tenue);
+  }
+  .naipe-rojo {
+    color: var(--naipe-rojo);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .naipe,
+    .naipe:hover:not(:disabled),
+    .naipe:active:not(:disabled) {
+      transform: none;
+      transition: none;
+    }
+  }
+  /* The display face, for the few titles that are a name. */
+  .titulo {
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
   }
 }
 

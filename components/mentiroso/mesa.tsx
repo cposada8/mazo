@@ -1003,7 +1003,7 @@ function Ganador({
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-6">
       <div className="bg-background text-foreground flex w-full max-w-xs flex-col items-center gap-4 rounded-xl border p-6 text-center">
-        <p className="text-muted-foreground text-xs tracking-widest uppercase">Fin de la partida</p>
+        <p className="rotulo">Fin de la partida</p>
         <p className="text-2xl font-semibold">
           {ganador === null ? 'Sin ganador' : ganador === yo ? '¡Ganaste!' : `Ganó ${nombres[ganador]}`}
         </p>

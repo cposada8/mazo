@@ -295,8 +295,8 @@ export function Lobby({
           <ChevronLeft className="size-4" aria-hidden />
           Salir de la partida
         </button>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          La mesa <span className="text-muted-foreground">· {NOMBRE_CORTO_DE_JUEGO[juego]}</span>
+        <h1 className="titulo text-3xl">
+          La mesa de {NOMBRE_CORTO_DE_JUEGO[juego]}
         </h1>
         {juego === 'puntoyfama' && (
           <span className="flex gap-4">
@@ -359,7 +359,7 @@ export function Lobby({
             <span className="text-muted-foreground text-xs">
               Código para invitar
             </span>
-            <span className="font-mono text-2xl tracking-[0.4em]">
+            <span className="text-3xl font-semibold tracking-[0.3em] tabular-nums">
               {partida.codigo}
             </span>
           </span>
@@ -373,7 +373,7 @@ export function Lobby({
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+        <h2 className="rotulo">
           En la mesa · {partida.asientos.length}
         </h2>
         <ul className="flex flex-col gap-px overflow-hidden rounded-lg border">
@@ -466,7 +466,7 @@ export function Lobby({
           />
         ) : (
           <section className="text-muted-foreground flex flex-col gap-1 text-sm">
-            <h2 className="text-xs font-medium tracking-widest uppercase">Lo que escogió el host</h2>
+            <h2 className="rotulo text-foreground">Lo que escogió el host</h2>
             <p>
               {partida.modo === 'tiempo'
                 ? `Tiempo límite: ${partida.minutos} min`
@@ -489,7 +489,7 @@ export function Lobby({
           />
         ) : (
           <section className="text-muted-foreground flex flex-col gap-1 text-sm">
-            <h2 className="text-xs font-medium tracking-widest uppercase">Lo que escogió el host</h2>
+            <h2 className="rotulo text-foreground">Lo que escogió el host</h2>
             <p>
               {NOMBRE_DE_MODO_PF[partida.modo as ModoPF]} · números de {partida.largo} cifras
               {partida.modo === 'tiempo'
@@ -515,7 +515,7 @@ export function Lobby({
           />
         ) : (
           <section className="text-muted-foreground flex flex-col gap-1 text-sm">
-            <h2 className="text-xs font-medium tracking-widest uppercase">Lo que escogió el host</h2>
+            <h2 className="rotulo text-foreground">Lo que escogió el host</h2>
             <p>
               {partida.modo === 'tiempo'
                 ? `Tiempo límite: ${partida.minutos} min, ${partida.vidas ? `${partida.vidas} ${partida.vidas === 1 ? 'vida' : 'vidas'}` : 'sin vidas'}, palabras de ${partida.largo} letras`
@@ -747,7 +747,7 @@ export function Ajustes({
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+          <h2 className="rotulo">
             Los repartos
           </h2>
           <div className="flex gap-1 text-xs">
@@ -1264,7 +1264,7 @@ function ResumenMentiroso({
 }) {
   return (
     <section className="text-muted-foreground flex flex-col gap-1 text-sm">
-      <h2 className="text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo text-foreground">
         Lo que escogió el host
       </h2>
       <p>
@@ -1282,7 +1282,7 @@ function ResumenDeAjustes({
 }) {
   return (
     <section className="text-muted-foreground flex flex-col gap-1 text-sm">
-      <h2 className="text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo text-foreground">
         Lo que escogió el host
       </h2>
       <p>
@@ -1343,7 +1343,7 @@ function Escogencia<T extends string | number>({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo">
         {titulo}
       </h2>
       <div className="flex gap-2">
@@ -1416,7 +1416,7 @@ function NumeroConAtajos({
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo">
         {titulo}
       </h2>
       <div className="flex gap-2">
@@ -1478,7 +1478,7 @@ function Cargando() {
 function NoExiste({ mensaje }: { mensaje: string }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">{mensaje}</h1>
+      <h1 className="titulo text-2xl">{mensaje}</h1>
       <Link
         href="/"
         className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-center text-sm font-medium"

@@ -32,7 +32,7 @@ export function Entrada({
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-6 py-16">
       <div className="flex flex-col gap-1">
         <AlInicio />
-        <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
+        <h1 className="titulo text-2xl">{titulo}</h1>
         <p className="text-muted-foreground text-sm">{descripcion}</p>
       </div>
       <form action={accion} className="flex flex-col gap-2">
@@ -73,7 +73,7 @@ export function Panel({
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-8">
       <AlInicio />
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="titulo text-2xl">
           Partidas abiertas{' '}
           <span className="text-muted-foreground font-normal tabular-nums">
             {abiertas.length}
@@ -121,7 +121,7 @@ export function Panel({
         player on the home page, so they live here, behind the key.
       */}
       <nav className="mt-6 flex flex-col gap-1 text-xs">
-        <h2 className="text-muted-foreground font-medium tracking-widest uppercase">
+        <h2 className="rotulo">
           Herramientas
         </h2>
         <Link href="/panel/entradas" className="w-fit underline underline-offset-2">

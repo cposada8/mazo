@@ -62,7 +62,7 @@ export function Entradas({
           Partidas abiertas
         </Link>
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="titulo text-2xl">
         Quién entró{' '}
         <span className="text-muted-foreground font-normal tabular-nums">
           {personas.length} {personas.length === 1 ? 'persona' : 'personas'} · {total}{' '}
@@ -74,7 +74,7 @@ export function Entradas({
         <p className="text-muted-foreground text-sm">Todavía no ha entrado nadie.</p>
       ) : (
         <section className="flex flex-col gap-2">
-          <h2 className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium tracking-widest uppercase">
+          <h2 className="rotulo flex items-center gap-1.5">
             <UsersRound className="size-3.5" aria-hidden /> Las personas
           </h2>
           <ul className="divide-y rounded-lg border">
@@ -97,7 +97,7 @@ export function Entradas({
 
       {entradas.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium tracking-widest uppercase">
+          <h2 className="rotulo flex items-center gap-1.5">
             <UserRound className="size-3.5" aria-hidden /> Cada visita
           </h2>
           <ul className="divide-y rounded-lg border text-sm">

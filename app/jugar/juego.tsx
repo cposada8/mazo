@@ -476,7 +476,7 @@ function MenuDePartida({
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-background max-h-full w-full max-w-md overflow-y-auto rounded-lg border p-4">
-        <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">
+        <p className="rotulo mb-2">
           {contrato} ·{' '}
           {partida.config.comodines ? 'con comodines' : 'sin comodines'} ·{' '}
           {partida.config.bajada === 'estricta' ? 'bajada estricta' : 'bajada libre'} ·{' '}
@@ -485,7 +485,7 @@ function MenuDePartida({
         <Marcador partida={partida} nombres={nombres} yo={partida.asiento} />
 
         <div className="mt-4 flex flex-col gap-2">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             Cuánto piensa un bot
             {!onSegundosBot && ' · lo decide el host'}
           </p>
@@ -516,14 +516,14 @@ function MenuDePartida({
             behind it — but the room you notice it in is this one, with the
             felt filling the screen.
           */}
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             Brillo del blanco
           </p>
           <ControlDeBlanco etiqueta="Brillo del blanco" className="px-1 py-1" />
         </div>
 
         <div className="mt-3 flex flex-col gap-2">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             La baraja
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -754,7 +754,7 @@ function PilaDeDescarte({
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-background max-h-full w-full max-w-md overflow-y-auto rounded-lg border p-4">
-        <p className="text-muted-foreground mb-3 text-xs tracking-wide uppercase">
+        <p className="rotulo mb-3">
           El descarte, de arriba hacia abajo · {cartas.length}
         </p>
         <div className="flex flex-wrap items-start gap-1.5">
@@ -805,7 +805,7 @@ function HistorialDeRonda({
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border p-4">
-        <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">
+        <p className="rotulo mb-2">
           Lo que ha pasado · lo último primero
         </p>
         <ol className="min-h-0 flex-1 overflow-y-auto text-sm">
@@ -1115,10 +1115,10 @@ function FinDeRonda({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-xs tracking-wide uppercase">
+        <p className="rotulo">
           {resumen.contrato.nombre}
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight">
+        <h1 className="titulo text-4xl">
           {tablas
             ? 'Tablas: nadie ganó'
             : ganaste
@@ -1222,10 +1222,10 @@ function MesaFinal({
     <CarasDeComodinProvider value={caras}>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-8">
         <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             {resumen.contrato.nombre}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="titulo text-3xl">
             {tablas
               ? 'Tablas: nadie ganó'
               : ganaste
@@ -1305,7 +1305,7 @@ function FinDePartida({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight">
+        <h1 className="titulo text-4xl">
           {ganaste ? '¡Ganaste!' : 'Se acabó'}
         </h1>
         <p className="text-muted-foreground">

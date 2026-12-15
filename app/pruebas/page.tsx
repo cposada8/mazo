@@ -39,10 +39,10 @@ export default function Pruebas() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+        <p className="rotulo">
           Banco de pruebas
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
+        <h1 className="titulo text-3xl">
           El motor, a la vista
         </h1>
         <p className="text-muted-foreground text-balance">
@@ -116,7 +116,7 @@ export default function Pruebas() {
         <div className="flex flex-col gap-5">
           {hands.map((hand, seat) => (
             <div key={seat} className="flex flex-col gap-2">
-              <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+              <h3 className="rotulo">
                 Jugador {seat + 1} · {hand.length} cartas
               </h3>
               <div className="flex flex-wrap gap-1.5">
@@ -130,13 +130,13 @@ export default function Pruebas() {
 
         <div className="flex flex-wrap items-end gap-8 border-t pt-5">
           <div className="flex flex-col gap-2">
-            <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+            <h3 className="rotulo">
               Mazo · {stock.length}
             </h3>
             <CartaBocaAbajo />
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+            <h3 className="rotulo">
               Descarte · {discard.length}
             </h3>
             <Carta card={discard[discard.length - 1]} />

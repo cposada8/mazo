@@ -171,7 +171,7 @@ export function TableroDuelo({
           )}
         </span>
         <div className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Duelo</span>
+          <span className="rotulo">Duelo</span>
           <span className="max-w-48 truncate text-sm font-semibold">contra {nombreRival}</span>
         </div>
         <div className="flex flex-col items-end leading-tight">

@@ -319,7 +319,7 @@ export function TableroPalabras({
           )}
         </span>
         <div className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Palabra</span>
+          <span className="rotulo">Palabra</span>
           <span className="text-lg font-semibold tabular-nums">
             {numeroDePalabra}
             {!conTiempo && <span className="text-muted-foreground">/{total}</span>}

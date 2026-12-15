@@ -59,7 +59,7 @@ export function BotQueAdivina() {
           <ChevronLeft className="size-4" aria-hidden />
           Mazo
         </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">El bot adivina tu número</h1>
+        <h1 className="titulo text-3xl">El bot adivina tu número</h1>
         <p className="text-muted-foreground text-sm">
           Piensa un número de {digitos} cifras sin repetir y anótalo en un papel. El bot propone un número y tú
           le dices cuántos <b className="text-foreground">puntos</b> (cifra que está, pero en otro lugar) y cuántas{' '}
@@ -70,7 +70,7 @@ export function BotQueAdivina() {
       {!bot ? (
         <section className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">Cifras</h2>
+            <h2 className="rotulo">Cifras</h2>
             <div className="flex gap-2">
               {DIGITOS.map((n) => (
                 <button
@@ -123,7 +123,7 @@ export function BotQueAdivina() {
             intento && (
               <div className="flex flex-col items-center gap-4">
                 <div className="flex flex-col items-center gap-1">
-                  <span className="text-muted-foreground text-xs tracking-widest uppercase">Intento {bot.pasos.length + 1}</span>
+                  <span className="rotulo">Intento {bot.pasos.length + 1}</span>
                   <span key={intento} className="animate-in zoom-in-95 fade-in font-mono text-5xl font-bold tracking-widest">
                     {intento}
                   </span>

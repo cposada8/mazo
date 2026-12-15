@@ -60,11 +60,11 @@ export function Cuenta() {
 
   if (!quien) return null
   return (
-    <span className="text-muted-foreground mr-auto flex min-w-0 items-center gap-2 text-xs">
+    <span className="text-muted-foreground flex min-w-0 items-center gap-2 text-sm">
       <UserRound className="size-3.5 shrink-0" aria-hidden />
       <Link
         href="/estadisticas"
-        className="text-foreground max-w-28 truncate font-medium hover:underline"
+        className="text-foreground max-w-32 truncate font-medium underline-offset-4 hover:underline"
         title={quien.tipo === 'invitado' ? `${quien.nombre} · invitado` : `${quien.nombre} · tus estadísticas`}
       >
         {quien.nombre}
@@ -81,7 +81,7 @@ function SalirComoInvitado() {
       onClick={salirInvitado}
       aria-label="Salir"
       title="Salir: vuelves a la entrada, donde puedes iniciar sesión"
-      className="hover:text-foreground p-0.5"
+      className="hover:text-foreground hover:bg-accent rounded-full p-2 transition-colors"
     >
       <LogOut className="size-3.5" aria-hidden />
     </button>
@@ -102,7 +102,7 @@ function SalirDeLaCuenta() {
       type="button"
       onClick={() => void clerk.signOut({ redirectUrl: '/entrar' })}
       aria-label="Cerrar sesión"
-      className="hover:text-foreground p-0.5"
+      className="hover:text-foreground hover:bg-accent rounded-full p-2 transition-colors"
     >
       <LogOut className="size-3.5" aria-hidden />
     </button>

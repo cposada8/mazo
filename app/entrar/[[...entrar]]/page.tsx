@@ -27,7 +27,7 @@ export default async function PaginaDeEntrada({ searchParams }: PageProps<'/entr
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-8 px-6 py-10">
       <header className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight">Mazo</h1>
+        <h1 className="titulo text-4xl">Mazo</h1>
         <p className="text-muted-foreground text-sm">
           Carioca, el Mentiroso, Palabras y Punto y Fama.
         </p>

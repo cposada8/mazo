@@ -263,7 +263,7 @@ export function TableroCamino({
           )}
         </span>
         <span className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino</span>
+          <span className="rotulo">Camino</span>
           <span className="text-lg font-semibold tabular-nums">
             {conTiempo ? `${propio?.terminadas.length ?? 0} ✓` : `${numero}/${vista.total}`}
           </span>
@@ -486,7 +486,7 @@ function Escalera({
       </div>
 
       <div className="flex w-full shrink-0 flex-col items-center gap-1 border-t pt-2">
-        <span className="text-muted-foreground text-[10px] tracking-widest uppercase">Meta</span>
+        <span className="rotulo text-xs">Meta</span>
         <Fichas palabra={meta} tam="sm" />
       </div>
     </div>
@@ -758,7 +758,7 @@ function Final({
         <button type="button" onClick={onSalir} className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm">
           <LogOut className="size-4" aria-hidden /> Salir
         </button>
-        <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino de palabras</span>
+        <span className="rotulo">Camino de palabras</span>
       </header>
 
       <section className="flex flex-col items-center gap-1 text-center">
