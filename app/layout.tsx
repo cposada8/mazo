@@ -55,7 +55,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Mazo",
-  description: "Carioca, el Mentiroso, Palabras y Punto y Fama.",
+  description: "Carioca, Mentiroso, Palabras, Punto y Fama y Camino de palabras: juegos de mesa para jugar entre amigos, cada uno desde su teléfono.",
 };
 
 // `cover` lets the table reach the notch's row instead of living in a
@@ -101,10 +101,38 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
  */
 const HAY_PUERTA = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
+/**
+ * Clerk's forms dressed in Mazo's own tokens (the redesign, 2026-12): CSS
+ * variables, so they follow the theme and the white's knob like every page.
+ */
+const APARIENCIA_DE_CLERK = {
+  variables: {
+    colorPrimary: "var(--primary)",
+    colorPrimaryForeground: "var(--primary-foreground)",
+    colorBackground: "var(--card)",
+    colorForeground: "var(--foreground)",
+    colorMuted: "var(--muted)",
+    colorMutedForeground: "var(--muted-foreground)",
+    colorInput: "var(--background)",
+    colorInputForeground: "var(--foreground)",
+    colorBorder: "var(--border)",
+    colorRing: "var(--ring)",
+    colorNeutral: "var(--foreground)",
+    colorDanger: "var(--destructive)",
+    fontFamily: "inherit",
+    borderRadius: "0.75rem",
+  },
+} as const;
+
 function ConPuerta({ children }: { children: React.ReactNode }) {
   if (!HAY_PUERTA) return <>{children}</>;
   return (
-    <ClerkProvider localization={esES} signInUrl="/entrar" signUpUrl="/registro">
+    <ClerkProvider
+      localization={esES}
+      signInUrl="/entrar"
+      signUpUrl="/registro"
+      appearance={APARIENCIA_DE_CLERK}
+    >
       {children}
     </ClerkProvider>
   );

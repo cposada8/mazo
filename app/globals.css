@@ -21,7 +21,6 @@
   /* The display face: titles and the name, the way a deck's box is lettered. */
   --font-heading: var(--font-titulo);
   --color-pano: var(--pano);
-  --color-laton: var(--laton);
   --color-rojo-naipe: var(--rojo-naipe);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -97,12 +96,11 @@
    * Mazo's palette, taken from its own table (the redesign, 2026-12):
    *   paño   — the felt, the ground under everything
    *   naipe  — card stock, the ink and the light theme's ground
-   *   latón  — the brass line on the rail: what you can press
+   *   marfil — card stock: by night, what you can press
    *   rojo   — the card back and the hearts: what is lost or refused
    * The light theme is a card face: white stock, ink the colour of the felt.
    */
   --pano: oklch(0.36 0.075 160);
-  --laton: oklch(0.8 0.11 82);
   --rojo-naipe: oklch(0.58 0.19 25);
 
   --background: oklch(0.985 0.003 150);
@@ -122,11 +120,11 @@
   --destructive: var(--rojo-naipe);
   --border: oklch(0.89 0.012 155);
   --input: oklch(0.86 0.014 155);
-  --ring: oklch(0.62 0.12 75);
+  --ring: oklch(0.5 0.09 160);
   --chart-1: oklch(0.4 0.08 160);
-  --chart-2: oklch(0.62 0.12 75);
+  --chart-2: oklch(0.55 0.06 230);
   --chart-3: oklch(0.58 0.19 25);
-  --chart-4: oklch(0.55 0.06 230);
+  --chart-4: oklch(0.6 0.05 300);
   --chart-5: oklch(0.7 0.03 160);
   --radius: 0.75rem;
   --sidebar: oklch(0.97 0.006 155);
@@ -136,7 +134,7 @@
   --sidebar-accent: oklch(0.945 0.014 155);
   --sidebar-accent-foreground: oklch(0.22 0.035 165);
   --sidebar-border: oklch(0.89 0.012 155);
-  --sidebar-ring: oklch(0.62 0.12 75);
+  --sidebar-ring: oklch(0.5 0.09 160);
 }
 
 /*
@@ -145,9 +143,10 @@
  * a soft ivory, and the ground is not grey but the felt with the lamp off — a
  * green so deep it reads as black until it sits next to a black.
  *
- * The one colour that speaks is brass: the thing you can press. It is dimmed
- * with the same knob as the whites, so the slider still turns the whole
- * screen down at once.
+ * What you can press is card stock: the ivory of a card's face on the felt,
+ * with felt-green letters. No hue of its own (the owner hates yellow, and
+ * brass read as yellow). It is made of the same knob as the whites, so the
+ * slider still turns the whole screen down at once.
  */
 .dark {
   --background: oklch(0.175 0.02 165);
@@ -156,8 +155,8 @@
   --card-foreground: var(--tinta);
   --popover: oklch(0.235 0.026 165);
   --popover-foreground: var(--tinta);
-  --primary: oklch(calc(var(--blanco) - 0.02) 0.11 82);
-  --primary-foreground: oklch(0.2 0.03 70);
+  --primary: oklch(calc(var(--blanco) + 0.02) 0.014 90);
+  --primary-foreground: oklch(0.22 0.045 165);
   --secondary: oklch(0.27 0.028 165);
   --secondary-foreground: var(--tinta);
   --muted: oklch(0.255 0.026 165);
@@ -167,20 +166,20 @@
   --destructive: oklch(0.68 0.17 25);
   --border: oklch(0.9 0.05 150 / 11%);
   --input: oklch(0.9 0.05 150 / 17%);
-  --ring: oklch(0.75 0.11 82);
-  --chart-1: oklch(0.8 0.11 82);
+  --ring: oklch(0.72 0.06 160);
+  --chart-1: oklch(0.8 0.012 90);
   --chart-2: oklch(0.65 0.1 160);
   --chart-3: oklch(0.68 0.17 25);
   --chart-4: oklch(0.7 0.07 230);
   --chart-5: oklch(0.5 0.03 160);
   --sidebar: oklch(0.215 0.024 165);
   --sidebar-foreground: var(--tinta);
-  --sidebar-primary: oklch(calc(var(--blanco) - 0.02) 0.11 82);
-  --sidebar-primary-foreground: oklch(0.2 0.03 70);
+  --sidebar-primary: oklch(calc(var(--blanco) + 0.02) 0.014 90);
+  --sidebar-primary-foreground: oklch(0.22 0.045 165);
   --sidebar-accent: oklch(0.27 0.03 165);
   --sidebar-accent-foreground: var(--tinta);
   --sidebar-border: oklch(0.9 0.05 150 / 11%);
-  --sidebar-ring: oklch(0.75 0.11 82);
+  --sidebar-ring: oklch(0.72 0.06 160);
 }
 
 @layer base {
@@ -227,8 +226,9 @@
   /*
    * A game at the door, drawn as a card (the redesign, 2026-12). By day a
    * white card face with felt-green ink; by night a piece of the table's
-   * felt with the rail's brass line inside its edge — the same materials as
-   * .fieltro, so the door and the table are one place.
+   * felt with a fine ivory line inside its edge, the way a card's border
+   * is printed — the same felt as .fieltro, so the door and the table are
+   * one place.
    */
   .naipe {
     --naipe-tinta: var(--foreground);
@@ -248,7 +248,7 @@
     touch-action: manipulation;
   }
   .naipe:hover:not(:disabled) {
-    border-color: oklch(0.62 0.12 75 / 0.6);
+    border-color: oklch(0.4 0.08 160 / 0.45);
     transform: translateY(-2px);
     box-shadow:
       0 1px 0 oklch(0.2 0.03 165 / 0.04),
@@ -267,12 +267,12 @@
       oklch(0.27 0.055 162) 100%
     );
     box-shadow:
-      inset 0 0 0 1px oklch(0.72 0.09 80 / 0.4),
+      inset 0 0 0 1px oklch(0.9 0.015 90 / 0.18),
       0 10px 24px -12px rgb(0 0 0 / 0.7);
   }
   .dark .naipe:hover:not(:disabled) {
     box-shadow:
-      inset 0 0 0 1px oklch(0.78 0.1 80 / 0.8),
+      inset 0 0 0 1px oklch(0.9 0.015 90 / 0.45),
       0 16px 28px -12px rgb(0 0 0 / 0.8);
   }
   .naipe-tenue {

@@ -19,8 +19,9 @@ import { SelectorDeTema } from '@/components/tema'
 
 export function Barra({ cuenta }: { cuenta?: React.ReactNode }) {
   const ruta = usePathname()
-  // The home page says the name itself, large; the bar does not repeat it.
-  const enInicio = ruta === '/'
+  // The home page and the door say the name themselves, large; the bar does
+  // not repeat it.
+  const enInicio = ruta === '/' || /^\/(entrar|registro)(\/|$)/.test(ruta)
 
   return (
     <header className="flex h-14 w-full items-center gap-3 px-4 sm:px-6">
