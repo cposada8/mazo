@@ -380,7 +380,7 @@ solver. `roadmap.md` has the phases:
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
 Phase 136, «Buscar un camino» (`/panel/camino`, behind the panel's key): the breadth-first
 search between two words the player names, told on a canvas ring by ring
-until the first path found — **on dev**. No SQL.
+until the first path found — **released as v2.12.0 on 2026-12-15**. No SQL.
 
 Camino's star of interest on the graph's words (four letters included;
 `components/interes.tsx` shared) — **released as v2.11.1 on 2026-12-07**.
