@@ -5028,7 +5028,8 @@ el bfs en acción… cómo se va abriendo hasta que llega y resalta el primer
 camino encontrado», with every word involved visible.*
 
 ### Phase 136 — Buscar un camino ✅
-- **«Buscar un camino»** (`/camino/buscar`, from the home page): two words
+- **«Buscar un camino»** (`/panel/camino`, behind the panel's key — the
+  owner, 2026-12-15: open to all it would solve a race's ladder): two words
   of the same length, 4–6 letters, both in the accepted list.
 - **The plain breadth-first search**, kept in order: a queue, each word's
   neighbours alphabetically, stopping the moment the goal is discovered.
@@ -5048,8 +5049,9 @@ camino encontrado», with every word involved visible.*
 start to the path; a word tapped shows its chain; tested.
 
 **Done.** `lib/engine/camino/busqueda.ts` (`buscarCamino`,
-`caminoEncontrado`, `nivelesDe`), tested; `GET /api/camino/buscar` sends
-the words as one string and the parents as indexes; the page
+`caminoEncontrado`, `nivelesDe`), tested; a Server Action
+(`app/panel/camino/acciones.ts`) checks the key again and sends the words
+as one string and the parents as indexes; the page
 (`components/camino/busqueda.tsx`) draws on a canvas — a radial tree, each
 word in its parent's slice, rings sized by the words they hold so the
 density stays even; the camera follows the level being discovered until

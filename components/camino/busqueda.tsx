@@ -14,6 +14,8 @@
  *
  * Every word is there: zoom in and they get their names, tap one for its
  * chain back to the start, or read them all, level by level, below.
+ *
+ * Behind the panel's key (`/panel/camino`): it would solve a race's ladder.
  */
 
 import { ExternalLink, Locate, Minus, Pause, Play, Plus, RotateCcw, SkipForward } from 'lucide-react'
@@ -21,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { caminoEncontrado, nivelesDe } from '@/lib/engine/camino/busqueda'
 import { LARGOS_CAMINO } from '@/lib/engine/camino/opciones'
 import { cn } from '@/lib/utils'
+import type { RespuestaDeBusqueda } from '@/app/panel/camino/acciones'
 import { VERDE } from './grafo'
 
 /** The search as the page holds it. */
@@ -57,7 +60,16 @@ const MAX_NOMBRES_EN_PANTALLA = 400
 
 const numero = new Intl.NumberFormat('es')
 
-export function BuscadorDeCamino({ deInicial, aInicial }: { deInicial: string; aInicial: string }) {
+export function BuscadorDeCamino({
+  deInicial,
+  aInicial,
+  buscar: pedir,
+}: {
+  deInicial: string
+  aInicial: string
+  /** The panel's action: the search, or why not. */
+  buscar: (de: string, a: string) => Promise<RespuestaDeBusqueda>
+}) {
   const [de, setDe] = useState(deInicial)
   const [a, setA] = useState(aInicial)
   const [cargando, setCargando] = useState(false)
@@ -68,10 +80,9 @@ export function BuscadorDeCamino({ deInicial, aInicial }: { deInicial: string; a
     setCargando(true)
     setError(null)
     try {
-      const respuesta = await fetch(`/api/camino/buscar?${new URLSearchParams({ de: desde, a: hasta })}`)
-      const cuerpo = await respuesta.json()
-      if (!respuesta.ok) {
-        setError(cuerpo.mensaje ?? 'No se pudo buscar.')
+      const cuerpo = await pedir(desde, hasta)
+      if ('mensaje' in cuerpo) {
+        setError(cuerpo.mensaje)
         return
       }
       const largo: number = cuerpo.largo
@@ -99,7 +110,7 @@ export function BuscadorDeCamino({ deInicial, aInicial }: { deInicial: string; a
     } finally {
       setCargando(false)
     }
-  }, [])
+  }, [pedir])
 
   // A link with both words searches at once.
   const yaBuscada = useRef(false)

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ETIQUETA_DE_VERSION } from "@/lib/version";
-import { BookOpen, Images, LayoutList, Route } from "lucide-react";
+import { BookOpen, Images, LayoutList } from "lucide-react";
 import { AliasEditable } from "@/components/identidad";
 import { Puerta } from "@/components/puerta";
 
@@ -37,19 +37,6 @@ export default function Home() {
             <span className="text-sm font-medium">Cómo se juega</span>
             <span className="text-muted-foreground text-xs">
               Las reglas de Carioca, del Mentiroso, de Palabras y de Punto y Fama
-            </span>
-          </span>
-        </Link>
-        {/* Phase 136: the breadth-first search between two words, told as it goes. */}
-        <Link
-          href="/camino/buscar"
-          className="bg-card hover:bg-accent flex items-center gap-3 px-4 py-3 transition-colors"
-        >
-          <Route className="size-4 shrink-0" aria-hidden />
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-sm font-medium">Buscar un camino</span>
-            <span className="text-muted-foreground text-xs">
-              De una palabra a otra, viendo la búsqueda paso a paso
             </span>
           </span>
         </Link>
