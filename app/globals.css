@@ -369,9 +369,13 @@
     /* The mesa's cards never grow past this, however empty the table is. */
     --carta-mesa-max: calc(var(--carta-md) * 0.72);
     --carta-md-px: var(--carta-md);
-    --ficha: clamp(1.625rem, 10.5cqh, 2.625rem);
+    --ficha: clamp(2rem, 11.5cqh, 3.25rem);
     /* Seat names, pile counts, the relato: legible, never dominant. */
-    --texto-mesa: clamp(0.625rem, 3.9cqh, 0.8125rem);
+    --texto-mesa: clamp(0.6875rem, 4cqh, 0.875rem);
+    /* The two piles in the middle of the table (Carioca, phase 1 of the
+       second redesign): as large as a card in your hand, upright; a little
+       smaller lying down, where the mesa's lane is short. */
+    --carta-pila: calc(var(--carta-md) * 0.92);
     /* A seat on the far edge, and a narrower one at the sides. */
     --ancho-asiento: clamp(5rem, 17cqw, 8rem);
     --ancho-lado: clamp(4.5rem, 14.5cqw, 6.5rem);
@@ -387,6 +391,11 @@
     /* The far edge's seats: a ficha and a name under it. */
     --banda-arriba: calc(var(--ficha) + var(--texto-mesa) * 1.5 + 1.35rem);
   }
+  @container (orientation: landscape) {
+    .cancha > * {
+      --carta-pila: var(--carta-sm);
+    }
+  }
 
   /*
    * The felt (Phase 46). A green baize under a lamp — lighter at the middle,
@@ -395,16 +404,26 @@
    * the felt is the largest thing on the screen.
    */
   .fieltro {
-    inset: 1.5cqh 1.5cqw calc(var(--zona-mano) * 0.42) 1.5cqw;
-    border-radius: 18cqh / 30cqh;
+    inset: 1cqh 1.5cqw calc(var(--zona-mano) * 0.42) 1.5cqw;
+    border-radius: clamp(1.25rem, 9cqh, 3rem);
     background:
-      radial-gradient(ellipse 70% 65% at 50% 42%, oklch(0.46 0.085 158) 0%, oklch(0.36 0.075 160) 55%, oklch(0.27 0.06 162) 100%);
+      radial-gradient(ellipse 75% 60% at 50% 45%, oklch(0.47 0.085 158) 0%, oklch(0.37 0.075 160) 50%, oklch(0.28 0.06 162) 100%);
+    /*
+     * The second redesign: no wooden rail. A felt that ends in a fine
+     * stitched line and a soft drop into the dark — the table, not the
+     * furniture, is what is on the screen.
+     */
     box-shadow:
-      inset 0 0 0 1px oklch(0.72 0.09 80 / 0.55),
-      inset 0 0 40px rgba(0, 0, 0, 0.45),
-      0 0 0 max(4px, 1.3cqh) #3a2418,
-      0 0 0 calc(max(4px, 1.3cqh) + 1px) #1a0f0a,
-      0 10px 30px rgba(0, 0, 0, 0.7);
+      inset 0 0 0 1px oklch(1 0 0 / 0.07),
+      inset 0 0 0 5px oklch(0 0 0 / 0.12),
+      inset 0 0 0 6px oklch(0.72 0.09 80 / 0.28),
+      inset 0 0 60px rgba(0, 0, 0, 0.45),
+      0 18px 40px -10px rgba(0, 0, 0, 0.75);
+  }
+  /* The room around the table: the same lamp as every board, the walls dark. */
+  .sala {
+    background:
+      radial-gradient(ellipse 120% 70% at 50% 40%, oklch(0.22 0.035 162) 0%, oklch(0.12 0.015 165) 70%);
   }
   /* The felt's grain: two faint crossing hatches, enough to read as cloth. */
   .fieltro::after {
@@ -438,9 +457,25 @@
    */
   .carril-mesa {
     top: var(--banda-arriba);
-    bottom: calc(var(--linea-relato) + 0.25rem);
+    bottom: 0.5rem;
     left: 5cqw;
     right: 5cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  /* Upright, the grupos gather just over the piles, so the table's middle
+     is one cluster — not grupos up top and piles down low. */
+  .grupos-en-mesa[data-llena] {
+    align-content: safe end;
+  }
+  @container (orientation: landscape) {
+    .carril-mesa {
+      flex-direction: row-reverse;
+    }
+    .grupos-en-mesa[data-llena] {
+      align-content: safe center;
+    }
   }
   .con-lados .carril-mesa {
     left: calc(var(--ancho-lado) + 2.5cqw);
@@ -1039,4 +1074,20 @@
   .confeti { display: none; }
   .boton, .tecla, .boton-hud { transition: none; }
   .boton:active:not(:disabled), .tecla:active, .boton-hud:active { transform: none; }
+}
+
+/* Carioca's table (phase 1): the round's contract lands on the felt; a seat in play breathes. */
+@keyframes contrato-entra {
+  0% { transform: translateY(18px) scale(0.85) rotate(-3deg); opacity: 0; }
+  60% { transform: translateY(-3px) scale(1.03) rotate(0.5deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.contrato-entra { animation: contrato-entra 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+@keyframes asiento-piensa {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(251 191 36 / 0.55); }
+  50% { box-shadow: 0 0 0 0.45rem rgb(251 191 36 / 0); }
+}
+.asiento-piensa { animation: asiento-piensa 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .contrato-entra, .asiento-piensa { animation: none !important; }
 }
