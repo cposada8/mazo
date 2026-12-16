@@ -19,7 +19,7 @@ Carioca (finished as a game since Milestone 7), el Mentiroso (**on hold —
 not to be touched; the owner may take it off the list**), Palabras, Punto y
 Fama and Camino de palabras — against bots and people, refereed by the
 server, with a door (guest or Clerk) and statistics for the word and number
-games. Production is **v2.14.0**.
+games. Production is **v2.15.0**.
 
 **The redesign is in production as v2.13.0** (Phases 137–142, asked for
 and released on 2026-12-15) — one look for the whole site, the games as full-screen rooms
@@ -299,7 +299,7 @@ forwards dev to main so dev knows the number it builds on. Vercel deploys
 
 **The redesign, Phases 137–142, released as v2.13.0 on 2026-12-15.** No
 SQL. Next is whichever of `roadmap.md`'s *Proposed, waiting for the owner's
-word* the owner picks — Phases 143–145 are in production as v2.14.0 (2026-12-15). Phases 146 (the dictionary cleaned to words people use) and 147 (the words, in the panel) are on dev; 147 brings `prisma/sql/147-ajustes-de-palabras.sql`, applied to `mazo-dev` and due on `mazo` before the release. Phases 148 (Camino with seven letters) and 149 (the panel's search over either dictionary) are on dev too — no SQL. Then Carioca's Phase 150, if asked.
+word* the owner picks — Phases 143–145 are in production as v2.14.0 (2026-12-15). Phases 146–149 are in production as v2.15.0 (2026-12-15): the dictionary cleaned to words people use, the words in the panel, Camino with seven letters, and the panel's search over either dictionary — with `prisma/sql/147-ajustes-de-palabras.sql` applied to `mazo-dev` and `mazo` first. Then Carioca's Phase 150, if asked.
 
 **Production got Punto y Fama in v2.4.0** (2026-11-16), with Palabras'
 penalty, wait, chained words and sum of tries, and Carioca's mid-partida
