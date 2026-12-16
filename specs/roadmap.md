@@ -5190,11 +5190,12 @@ colours over it; a ladder not ended offers no search; tested.
   guest's** — as a race, by Camino's usual rules.
 - **No path:** both are told so, and **each one types another word**;
   again until a pair has a path.
-- **To settle (defaults, for the owner to correct):** one ladder per
-  partida, or as many as the host chose, each one a new pair; the same
-  word on both sides is refused; the
-  winner is decided as in Camino's race (first to arrive, then fewer
-  steps).
+- **One pair per partida** (the owner, 2026-12-15).
+- **The result as in the other races** (the owner): the finish table
+  shows each one's **time and steps**; the ranking is Camino's — score
+  (steps over par), then time.
+- The same word on both sides is no pair (a path of nothing); it is asked
+  again like a pair with no path.
 
 **Done when:** two browsers play a partida a dos: a pair with no path
 asks again, a pair with a path shows its length and races host → guest;
