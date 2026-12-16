@@ -5228,8 +5228,27 @@ other's word (caught by the test). Tested on the server (two only, the
 same word, no path, a path raced and ranked); in two browsers: PERRO twice
 asked again, PERRO → ZURDA opened at 4 steps.
 
+### Phase 146 — Words in Spanish, not the dictionary's attic ✅
+*The owner, 2026-12-15, on a shortest path through ACLLA: «necesito
+palabras en español… qué es esta estupidez???»*
+
+- **The accepted lists cleaned by use:** a word stays if it is an answer
+  or appears at least 10 times in the Spanish subtitles of OpenSubtitles
+  2018, as counted by FrequencyWords (Hermit Dave, CC BY-SA 4.0 — the
+  owner allowed the download). The 50 000-word list was tried first and
+  was too short: it lost LIGAN, ERRAN and even answers like HABA.
+- **What slips through by hand:** names and typos in the subtitles that
+  spell a rare word (LARRA, MUTO) go in `excluidas.ts`, with why.
+
+**Done.** `scripts/limpiar-diccionario.ts` (the frequency file stays out
+of the repository; the script says where to get it). Four letters 2 927 →
+2 213, five 10 836 → 5 588, six 25 409 → 9 128, seven 49 133 → 13 538,
+eight 75 486 → 16 061. Every answer kept; Camino still deals 20 ladders
+at every length and difficulty. Tested (`__tests__/engine/diccionario.test.ts`).
+On dev.
+
 ### Proposed, waiting for the owner's word
-- **Phase 146 — Carioca: the table tells it.** Cards that travel with
+- **Phase 147 — Carioca: the table tells it.** Cards that travel with
   weight, a «te toca» that arrives, the end of a ronda and of the partida
   celebrated before the marcador.
 - **Sounds,** short and quiet, in every game — a key, a tile turning, right,

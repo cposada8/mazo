@@ -30,7 +30,9 @@ scored like golf — steps over par.
 - **Start and goal** are always common words: Palabras' answers of that
   length.
 - **A step** may be any real word: Palabras' accepted words of that
-  length, plurals and conjugations included. Tildes are dropped as in
+  length, plurals and conjugations included — cleaned to words people use
+  (2026-12-15; `palabras-rules.md`, «The words»), so neither a path, a
+  hint nor the search goes through ACLLA. Tildes are dropped as in
   Palabras; Ñ is its own letter.
 
 ## A step

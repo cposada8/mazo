@@ -12,6 +12,7 @@ import { ACEPTADAS_5 } from './aceptadas-5'
 import { ACEPTADAS_6 } from './aceptadas-6'
 import { ACEPTADAS_7 } from './aceptadas-7'
 import { ACEPTADAS_8 } from './aceptadas-8'
+import { EXCLUIDAS } from './excluidas'
 /** Letters per word the lists hold: four for Camino de palabras only (Phase 127). */
 export const LARGOS_DEL_DICCIONARIO = [4, 5, 6, 7, 8] as const
 type Largo = (typeof LARGOS_DEL_DICCIONARIO)[number]
@@ -52,6 +53,8 @@ export function aceptadasDe(largo: number): Set<string> {
   let conjunto = conjuntos.get(clave)
   if (!conjunto) {
     conjunto = new Set([...ACEPTADAS[clave], ...RESPUESTAS[clave]])
+    // Taken out by hand: names and typos the frequency cleaning let through.
+    for (const palabra of EXCLUIDAS) conjunto.delete(palabra)
     conjuntos.set(clave, conjunto)
   }
   return conjunto

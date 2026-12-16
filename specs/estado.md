@@ -14,12 +14,12 @@ doc is worse than none.
 
 ## Where things stand
 
-**Phases 0–145 are numbered and all of them are done.** Five games:
+**Phases 0–146 are numbered and all of them are done.** Five games:
 Carioca (finished as a game since Milestone 7), el Mentiroso (**on hold —
 not to be touched; the owner may take it off the list**), Palabras, Punto y
 Fama and Camino de palabras — against bots and people, refereed by the
 server, with a door (guest or Clerk) and statistics for the word and number
-games. Production is **v2.13.0**.
+games. Production is **v2.14.0**.
 
 **The redesign is in production as v2.13.0** (Phases 137–142, asked for
 and released on 2026-12-15) — one look for the whole site, the games as full-screen rooms
@@ -31,7 +31,7 @@ the *After* list in `roadmap.md`, the stronger bot's missing components
 ("Deferred: the components of a stronger bot"), a table of **two bots**
 that can stall trading the descarte — see *Open questions* — and what
 `roadmap.md` lists under *Proposed, waiting for the owner's word*
-(Carioca's Phase 146, sounds, the rules as sheets, the audit's leftovers).
+(Carioca's Phase 147, sounds, the rules as sheets, the audit's leftovers).
 
 The table below is Carioca's and el Mentiroso's first 81 phases; from 82
 on, `roadmap.md` is the list (Milestones 9–11 and what was asked for after
@@ -299,7 +299,7 @@ forwards dev to main so dev knows the number it builds on. Vercel deploys
 
 **The redesign, Phases 137–142, released as v2.13.0 on 2026-12-15.** No
 SQL. Next is whichever of `roadmap.md`'s *Proposed, waiting for the owner's
-word* the owner picks — Camino's Phases 144 (the search on the race's graph) and 145 (Camino a dos) are done, on dev, with Phase 143 — no SQL; they go to production on the owner's word (a minor: new). Then Carioca's Phase 146, if asked.
+word* the owner picks — Phases 143–145 are in production as v2.14.0 (2026-12-15). Phase 146, the dictionary cleaned to words people use, is on dev — no SQL. Then Carioca's Phase 147, if asked.
 
 **Production got Punto y Fama in v2.4.0** (2026-11-16), with Palabras'
 penalty, wait, chained words and sum of tries, and Carioca's mid-partida
