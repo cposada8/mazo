@@ -1133,3 +1133,15 @@
 /* Camino's graph by keyboard (Phase 153): the focused word wears a ring. */
 .nodo-grafo .anillo-de-foco { stroke: transparent; }
 .nodo-grafo:focus-visible .anillo-de-foco { stroke: var(--ring); }
+
+/* The sheet (Phase 152): it rises with a little weight, and goes down quicker. */
+@keyframes hoja-sube { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes hoja-baja { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes hoja-fondo { from { opacity: 0; } to { opacity: 1; } }
+.hoja-sube { animation: hoja-sube 320ms cubic-bezier(0.22, 1.12, 0.36, 1) both; }
+.hoja-baja { animation: hoja-baja 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+.hoja-fondo { animation: hoja-fondo 240ms ease-out both; }
+.hoja-fondo-se-va { animation: hoja-fondo 200ms ease-in reverse both; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-sube, .hoja-baja, .hoja-fondo, .hoja-fondo-se-va { animation-duration: 1ms; }
+}

@@ -11,8 +11,9 @@
  * is this player's view, built by the server.
  */
 
+import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
-import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
+import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network } from 'lucide-react'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, Ficha, Hud, Progreso, Reloj, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
@@ -361,17 +362,9 @@ function Tablero({
       )}
 
       {verReglas && (
-        <div className="bg-background/95 fixed inset-0 z-30 overflow-y-auto">
-          <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
-            <div className="flex items-center justify-between">
-              <h2 className="titulo text-3xl">Cómo se juega</h2>
-              <button type="button" onClick={() => cerrarReglas()} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-            {reglas}
-          </div>
-        </div>
+        <Hoja titulo="Cómo se juega" detalle="Camino de palabras" onCerrar={cerrarReglas}>
+          {reglas}
+        </Hoja>
       )}
     </main>
   )

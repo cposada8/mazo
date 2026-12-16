@@ -11,10 +11,11 @@
  * guess shakes; a number got is said, then the next one opens.
  */
 
+import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
 import Link from 'next/link'
-import { CircleHelp, Delete, LogOut, Pencil, X } from 'lucide-react'
+import { CircleHelp, Delete, LogOut, Pencil } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CuentaAtras,
@@ -422,25 +423,26 @@ export function Leyenda({ className }: { className?: string }) {
 
 /** The ⓘ's sheet over a board: the legend first, then the whole of «Cómo se juega». */
 export function HojaDeReglas({ reglas, onCerrar }: { reglas: ReactNode; onCerrar: () => void }) {
+  // A sheet from the bottom since Phase 152.
   return (
-    <div className="bg-background animate-in fade-in fixed inset-0 z-50 overflow-y-auto">
-      <div className="mx-auto flex max-w-md flex-col gap-6 px-6 py-8">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold tracking-tight">Cómo se juega</h2>
-          <button type="button" onClick={onCerrar} aria-label="Cerrar las reglas" className="hover:bg-accent -mr-2 rounded-md p-2">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
+    <Hoja
+      titulo="Cómo se juega"
+      detalle="Punto y Fama"
+      onCerrar={onCerrar}
+      pie={(cerrar) => (
+        <button type="button" onClick={cerrar} className="boton w-full">
+          Volver
+        </button>
+      )}
+    >
+      <div className="flex flex-col gap-6">
         <div className="bg-card rounded-lg border p-4">
           <h3 className="rotulo mb-2">Las marcas</h3>
           <Leyenda />
         </div>
         {reglas}
-        <button type="button" onClick={onCerrar} className="boton">
-          Volver
-        </button>
       </div>
-    </div>
+    </Hoja>
   )
 }
 

@@ -5328,10 +5328,23 @@ and of the partida celebrated before the marcador.
 Short and quiet, in every game — a key, a tile turning, right, wrong — with
 a switch to silence them. Not in el Mentiroso (left alone).
 
-### Phase 152 — The rules as sheets
+### Phase 152 — The rules as sheets ✅
 «Cómo se juega» rises from the bottom over the game, which stays in view
 above it, in Camino, Palabras, Punto y Fama and Carioca. Not in el
 Mentiroso.
+
+- **One sheet for all** (`components/hoja.tsx`): it rises with a little
+  weight (a slight overshoot), the game dimmed above it; a tap there, its
+  ✕, Escape or a drag down on its handle closes it, and it goes down
+  before it is gone. The focus goes in and comes back. Reduced motion:
+  no travel.
+- **Carioca's other layers too:** the descarte, «Lo que ha pasado» and the
+  comodines rise the same way — they were boxes in the middle with no
+  Escape.
+
+**Done.** Walked through in the browser on Carioca at 412 × 892: the sheet
+over the felt, Escape back onto the menu, Escape again onto the table.
+On dev. No SQL.
 
 ### Phase 153 — The audit's leftovers ✅
 - **Escape closes the layer on top, and only that one** — every layer the

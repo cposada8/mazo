@@ -56,6 +56,7 @@ import { GaleriaDeComodines } from '@/components/galeria'
 import { ordenarGaleria } from '@/lib/galeria'
 import { useIdentidad } from '@/components/identidad'
 import { useEscape } from '@/components/capa'
+import { Hoja } from '@/components/hoja'
 import { BotonDeBaraja, SEGUNDOS, recordarBaraja } from './ajustes'
 import type { useMesa } from './useMesa'
 import { usePartida } from './usePartida'
@@ -676,28 +677,20 @@ function Reglas({
   cartasOscuras: boolean
   onCerrar: () => void
 }) {
+  // A sheet from the bottom since Phase 152: the felt stays in view above it.
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border">
-        <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-          <h2 className="text-base font-semibold">Cómo se juega</h2>
-          <span className="text-muted-foreground text-xs">Carioca</span>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <ComoSeJuega cartasOscuras={cartasOscuras} />
-        </div>
-        <div className="flex justify-end border-t px-4 py-3">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Volver a la mesa
-          </button>
-        </div>
-      </div>
-    </div>
+    <Hoja
+      titulo="Cómo se juega"
+      detalle="Carioca"
+      onCerrar={onCerrar}
+      pie={(cerrar) => (
+        <button type="button" onClick={cerrar} className="bg-primary text-primary-foreground w-full rounded-md px-3 py-2 text-sm font-medium">
+          {'Volver a la mesa'}
+        </button>
+      )}
+    >
+      <ComoSeJuega cartasOscuras={cartasOscuras} />
+    </Hoja>
   )
 }
 
@@ -723,29 +716,18 @@ function Comodines({
   const caras = ordenarGaleria(galeria, enJuego)
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border">
-        <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-          <h2 className="text-base font-semibold">Los comodines</h2>
-          <span className="text-muted-foreground text-xs">
-            {caras.length} {caras.length === 1 ? 'cara' : 'caras'}
-          </span>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <GaleriaDeComodines caras={caras} />
-        </div>
-        <div className="flex justify-end border-t px-4 py-3">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Volver a la mesa
-          </button>
-        </div>
-      </div>
-    </div>
+    <Hoja
+      titulo="Los comodines"
+      detalle={`${caras.length} ${caras.length === 1 ? 'cara' : 'caras'}`}
+      onCerrar={onCerrar}
+      pie={(cerrar) => (
+        <button type="button" onClick={cerrar} className="bg-primary text-primary-foreground w-full rounded-md px-3 py-2 text-sm font-medium">
+          {'Volver a la mesa'}
+        </button>
+      )}
+    >
+      <GaleriaDeComodines caras={caras} />
+    </Hoja>
   )
 }
 
@@ -763,12 +745,8 @@ function PilaDeDescarte({
   const desdeArriba = [...cartas].reverse()
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-background max-h-full w-full max-w-md overflow-y-auto rounded-lg border p-4">
-        <p className="rotulo mb-3">
-          El descarte, de arriba hacia abajo · {cartas.length}
-        </p>
-        <div className="flex flex-wrap items-start gap-1.5">
+    <Hoja titulo="El descarte" detalle={`de arriba hacia abajo · ${cartas.length}`} onCerrar={onCerrar}>
+        <div className="flex flex-wrap items-start gap-1.5 pb-4">
           {desdeArriba.map((card, indice) => (
             <div key={card.id} className="relative">
               <Carta card={card} size="sm" />
@@ -780,18 +758,7 @@ function PilaDeDescarte({
             </div>
           ))}
         </div>
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Cerrar
-          </button>
-        </div>
-      </div>
-    </div>
+    </Hoja>
   )
 }
 
@@ -814,12 +781,8 @@ function HistorialDeRonda({
   const recientesPrimero = [...historia].reverse()
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border p-4">
-        <p className="rotulo mb-2">
-          Lo que ha pasado · lo último primero
-        </p>
-        <ol className="min-h-0 flex-1 overflow-y-auto text-sm">
+    <Hoja titulo="Lo que ha pasado" detalle="lo último primero" onCerrar={onCerrar}>
+        <ol className="text-sm">
           {recientesPrimero.length === 0 && (
             <li className="text-muted-foreground py-1">
               Todavía no pasa nada en esta ronda.
@@ -834,18 +797,7 @@ function HistorialDeRonda({
             </li>
           ))}
         </ol>
-        <div className="mt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Cerrar
-          </button>
-        </div>
-      </div>
-    </div>
+    </Hoja>
   )
 }
 

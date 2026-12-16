@@ -13,6 +13,7 @@
  * player's view, which the server built.
  */
 
+import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
 import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
@@ -480,29 +481,18 @@ export function TableroPalabras({
       )}
 
       {verReglas && (
-        <div className="bg-background animate-in fade-in fixed inset-0 z-50 overflow-y-auto">
-          <div className="mx-auto flex max-w-md flex-col gap-6 px-6 py-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-semibold tracking-tight">Cómo se juega</h2>
-              <button
-                type="button"
-                onClick={() => cerrarReglas()}
-                aria-label="Cerrar las reglas"
-                className="hover:bg-accent -mr-2 rounded-md p-2"
-              >
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-            <ComoSeJuegaPalabras />
-            <button
-              type="button"
-              onClick={() => cerrarReglas()}
-              className="boton"
-            >
+        <Hoja
+          titulo="Cómo se juega"
+          detalle="Palabras"
+          onCerrar={cerrarReglas}
+          pie={(cerrar) => (
+            <button type="button" onClick={cerrar} className="boton w-full">
               Volver a la carrera
             </button>
-          </div>
-        </div>
+          )}
+        >
+          <ComoSeJuegaPalabras />
+        </Hoja>
       )}
 
       {(poniendo ? puestas.mia === null : !termine) && (
