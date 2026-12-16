@@ -78,6 +78,12 @@ export function ComoSeJuegaCamino() {
           llegado, el camino que llevas se dibuja desde el inicio, la meta queda suelta abajo y el más
           corto no aparece: el grafo no te dice nada que no hayas visto.
         </p>
+        <p>
+          En un camino que ya terminaste, <b>Ver la búsqueda</b> muestra la búsqueda en anchura de la
+          computadora: desde el inicio, todas las palabras a un paso, luego a dos, y así hasta dar con la
+          meta. Encima se ven los caminos que elijas, cada uno en su color. Solo aparece al terminar, para
+          que no sirva de trampa.
+        </p>
       </Seccion>
 
       <Seccion titulo="Pasar">
@@ -96,6 +102,12 @@ export function ComoSeJuegaCamino() {
           </li>
           <li>
             <b>Tiempo</b>: gana quien completa más caminos antes de que se acabe el tiempo.
+          </li>
+          <li>
+            <b>A dos</b>: para dos personas. Cada uno escribe en secreto una palabra del mismo largo; si
+            hay camino entre ellas, les dice cuántos pasos tiene el más corto y juegan ese camino, de la
+            palabra del host a la del invitado. Si no hay camino, cada uno escribe otra. Gana quien usa menos
+            pasos; si empatan, quien llegó antes.
           </li>
           <li>
             De los demás solo ves en qué camino van y cuántos pasos llevan, nunca sus palabras. Al final ves

@@ -6,7 +6,7 @@
  * and, for every ladder already ended in view, one shortest path.
  */
 
-import { bolsaDe, indiceEnJuego, tableroDe } from '../comun/carrera'
+import { bolsaDe, indiceEnJuego, porPoner, tableroDe } from '../comun/carrera'
 import { type VistaCarrera, vistaCarrera } from '../comun/vista-carrera'
 import { caminoMasCorto, distanciasALaMeta, grafoDe } from './grafo'
 import { type EstadoCamino, type IntentoCamino, type Pista, caminoDe, leerEscalera, pistasAqui } from './partida'
@@ -40,6 +40,15 @@ export type VistaCamino = VistaCarrera<IntentoCamino, null> & {
    * Pedrito's graph on it, and the shortest path). Empty before.
    */
   readonly sinTerminar: readonly SinTerminar[]
+  /**
+   * «Camino a dos» (Phase 145): whose word the ladder starts at, and the
+   * last pair that had no path. While the words are being put, the race's
+   * `puestas` says who has put theirs; never the other's word.
+   */
+  readonly pareja: {
+    readonly anfitrion: number
+    readonly sinCamino: { readonly de: string; readonly a: string } | null
+  } | null
 }
 
 /** A ladder somebody walked into and never ended, as the race closed. */
@@ -55,6 +64,9 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
   const base = vistaCarrera(estado, asiento, ahora, () => null)
   const grafo = grafoDe(base.largo)
   const enJuego = (asientoDe: number) => {
+    // «Camino a dos» (Phase 145): while the words are being put there is no
+    // ladder yet — and the list would be the other's word, which is secret.
+    if (porPoner(estado)) return null
     const tablero = tableroDe(estado, asientoDe)
     if (!tablero || tablero.terminoEn !== null) return null
     const secreto = bolsaDe(estado, asientoDe)[indiceEnJuego(tablero)]
@@ -122,5 +134,6 @@ export function vistaCamino(estado: EstadoCamino, asiento: number, ahora: number
     distancias[secreto] = suyas
   }
 
-  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones, distancias, sinTerminar }
+  const pareja = estado.pareja ? { anfitrion: estado.pareja.anfitrion, sinCamino: estado.pareja.sinCamino ?? null } : null
+  return { ...base, actual, conPistas: estado.pistas === true, pasos, soluciones, distancias, sinTerminar, pareja }
 }

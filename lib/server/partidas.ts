@@ -130,8 +130,8 @@ function publicar(fila: FilaPartida): PartidaGuardada {
     balas: fila.balas,
     palabras: fila.palabras,
     largo: fila.largo,
-    // The duel is Punto y Fama's own mode (Phase 101); the races share the rest.
-    modo: modoPFValido(fila.modo),
+    // The duel is Punto y Fama's own mode (Phase 101); «a dos» Camino's (Phase 145); the races share the rest.
+    modo: fila.modo === 'pareja' ? ('pareja' as const) : modoPFValido(fila.modo),
     minutos: fila.minutos,
     vidas: fila.vidas,
     castigo: fila.castigo,
@@ -308,6 +308,8 @@ export async function unirse(opciones: {
     esDeAdivinar(juego) &&
     !(juego === 'puntoyfama' && fila.modo === 'duelo') &&
     fila.modo !== 'puestas' &&
+    // Nor «Camino a dos» (Phase 145): it is two.
+    fila.modo !== 'pareja' &&
     fila.fase === 'jugando' &&
     fila.estado !== null &&
     !cerrada(JSON.parse(fila.estado) as EstadoPalabras, Date.now())
@@ -591,7 +593,7 @@ export async function actualizarAjustes(opciones: {
   // «modo» may also be the duel.
   const pf = acceso.fila.juego === 'puntoyfama'
   // Camino (Phase 125): «palabras» counts ladders (1–20), «largo» letters
-  // (five for now), and it races by ladders or by time — never the sets.
+  // (four to six), and it races by ladders, by time, or a dos (Phase 145): each one puts a word.
   const camino = acceso.fila.juego === 'camino'
   const cuantos = camino
     ? esNumeroDeCaminos(opciones.palabras)
@@ -606,7 +608,7 @@ export async function actualizarAjustes(opciones: {
         ? sonDigitos(opciones.largo)
         : (LARGOS as readonly number[]).includes(opciones.largo))
   const modo = camino
-    ? opciones.modo === 'palabras' || opciones.modo === 'tiempo'
+    ? opciones.modo === 'palabras' || opciones.modo === 'tiempo' || opciones.modo === 'pareja'
     : pf
       ? opciones.modo !== undefined && modoPFValido(opciones.modo) === opciones.modo
       : opciones.modo === 'palabras' || opciones.modo === 'tiempo' || opciones.modo === 'puestas'
@@ -743,6 +745,11 @@ export async function empezar(opciones: {
   if (duelo && personas.length !== JUGADORES_DE_DUELO) {
     return { ok: false, code: personas.length < JUGADORES_DE_DUELO ? 'MESA_MUY_CHICA' : 'MESA_LLENA' }
   }
+  // «Camino a dos» (Phase 145) is exactly two, like the duel.
+  const pareja = juego === 'camino' && fila.modo === 'pareja'
+  if (pareja && personas.length !== 2) {
+    return { ok: false, code: personas.length < 2 ? 'MESA_MUY_CHICA' : 'MESA_LLENA' }
+  }
   // «Cada uno pone uno» needs somebody else's secret to guess.
   const puestas = esDeAdivinar(juego) && fila.modo === 'puestas'
   if (puestas && personas.length < MIN_JUGADORES_PUESTAS) return { ok: false, code: 'MESA_MUY_CHICA' }
@@ -767,6 +774,10 @@ export async function empezar(opciones: {
           espera: fila.espera,
           pistas: fila.pistas,
           pasar: fila.pasar,
+          // The host is the one who created it: their word is the start.
+          ...(pareja
+            ? { pareja: { anfitrion: fila.asientos.find((a) => a.esHost)?.indice ?? personas[0] } }
+            : {}),
         })
     : juego === 'puntoyfama'
       ? empezarPuntoYFama({

@@ -12,6 +12,7 @@
  */
 
 import {
+  MS_CUENTA_ATRAS,
   type EstadoCarrera,
   type Modo,
   type Regla,
@@ -23,6 +24,7 @@ import {
   indiceEnJuego,
   intentarEn,
   largoDe,
+  ponerEn,
   porPoner,
   tableroDe,
   termino,
@@ -30,7 +32,7 @@ import {
 import { createRng } from '../comun/random'
 import { normalizar } from '../comun/diccionario/listas'
 import { type Dificultad, PAR_DE } from './opciones'
-import { caminoMasCorto, comunesPorElCamino, distanciasDesde, esPaso, grafoDe } from './grafo'
+import { caminoMasCorto, comunesPorElCamino, distanciasALaMeta, distanciasDesde, esPaso, grafoDe } from './grafo'
 
 /**
  * A hint (Phase 130), asked from the word you are on: first the letter to
@@ -62,8 +64,23 @@ export type IntentoCamino = {
   /** When it was made, ms from the race's start (Phase 131): the graph's replay. Absent before. */
   readonly en?: number
 }
+/**
+ * «Camino a dos» (Phase 145): two players, each puts a word; the ladder is
+ * the host's word to the guest's, once the search finds a path between them.
+ */
+export type Pareja = {
+  /** The host's seat: the ladder starts at their word. */
+  readonly anfitrion: number
+  /** The last pair put that had no path (or was one word twice): both put another. */
+  readonly sinCamino?: { readonly de: string; readonly a: string } | null
+}
+
 /** Hints on or off for the whole race (Phase 130); absent in races dealt before: off. */
-export type EstadoCamino = EstadoCarrera<IntentoCamino> & { readonly pistas?: boolean }
+export type EstadoCamino = EstadoCarrera<IntentoCamino> & {
+  readonly pistas?: boolean
+  /** «Camino a dos» (Phase 145); absent in every other race. */
+  readonly pareja?: Pareja
+}
 
 /** What a phone sends to ask for a hint: never a word, since no word has a «?». */
 export const PISTA = '?'
@@ -200,7 +217,23 @@ export function empezarCamino(opciones: {
   pistas?: boolean
   /** A ladder may be set aside and come back to (Phase 134). */
   pasar?: boolean
+  /** «Camino a dos» (Phase 145): the host's seat; the two seats put the words, nothing is dealt. */
+  pareja?: { readonly anfitrion: number }
 }): EstadoCamino {
+  if (opciones.pareja) {
+    const carrera = empezarCarrera<IntentoCamino>({
+      seed: opciones.seed,
+      bolsa: [],
+      asientos: opciones.asientos,
+      ahora: opciones.ahora,
+      espera: opciones.espera,
+      puestas: true,
+      largo: opciones.largo,
+      orden: 'puntos',
+      castigo: 0,
+    })
+    return { ...carrera, pistas: opciones.pistas ?? false, pareja: { anfitrion: opciones.pareja.anfitrion, sinCamino: null } }
+  }
   const conTiempo = opciones.modo === 'tiempo'
   const escaleras = repartirEscaleras({
     seed: opciones.seed,
@@ -264,4 +297,47 @@ export function pedirPista(estado: EstadoCamino, asiento: number, ahora: number)
 export function darPaso(estado: EstadoCamino, asiento: number, texto: string, ahora: number) {
   if (texto === PISTA) return pedirPista(estado, asiento, ahora)
   return intentarEn(REGLA_CAMINO, estado, asiento, texto, ahora)
+}
+
+/**
+ * «Camino a dos» (Phase 145): put your word. Once both are in, the search
+ * decides: a path from the host's word to the guest's makes the race's one
+ * ladder, its par the shortest path, and the 3-2-1 starts; no path — or the
+ * same word twice — and both words are cleared for another pair, the one
+ * that failed kept so both are told.
+ */
+export function ponerEnCamino(estado: EstadoCamino, asiento: number, texto: string, ahora: number) {
+  if (!estado.pareja) return { ok: false as const, code: 'NO_SE_PONE' }
+  const puesto = ponerEn(REGLA_CAMINO, estado, asiento, texto, ahora)
+  if (!puesto.ok) return puesto
+  const nuevo = { ...(puesto.estado as EstadoCamino), pareja: estado.pareja }
+  if (porPoner(nuevo)) return { ok: true as const, estado: nuevo }
+  const { anfitrion } = estado.pareja
+  const palabraDe = (cual: (a: number) => boolean) => nuevo.puestas!.find((p) => cual(p.asiento))!.secreto!
+  const de = palabraDe((a) => a === anfitrion)
+  const a = palabraDe((otro) => otro !== anfitrion)
+  const par = de === a ? undefined : distanciasALaMeta(grafoDe(largoDe(nuevo)), a).get(de)
+  if (par === undefined) {
+    return {
+      ok: true as const,
+      estado: {
+        ...nuevo,
+        inicio: 0,
+        puestas: nuevo.puestas!.map((p) => ({ ...p, secreto: null })),
+        pareja: { anfitrion, sinCamino: { de, a } },
+      } satisfies EstadoCamino,
+    }
+  }
+  // A path: the race becomes an ordinary race of one ladder, the same for both.
+  const abierta: EstadoCamino = { ...nuevo }
+  delete (abierta as { puestas?: unknown }).puestas
+  return {
+    ok: true as const,
+    estado: {
+      ...abierta,
+      bolsa: [escribirEscalera({ inicio: de, meta: a, par })],
+      inicio: ahora + MS_CUENTA_ATRAS,
+      pareja: { anfitrion, sinCamino: null },
+    } satisfies EstadoCamino,
+  }
 }

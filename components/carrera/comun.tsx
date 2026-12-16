@@ -176,11 +176,11 @@ export function Vidas({ quedan, de }: { quedan: number; de: number }) {
   )
 }
 
-export function CuentaAtras({ restan }: { restan: number }) {
+export function CuentaAtras({ restan, titulo = 'Todos parten a la vez' }: { restan: number; titulo?: ReactNode }) {
   const n = Math.max(1, Math.ceil(restan / 1000))
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 backdrop-blur-[2px]">
-      <span className="text-muted-foreground text-sm font-semibold">Todos parten a la vez</span>
+      <span className="text-muted-foreground max-w-xs text-center text-sm font-semibold text-balance">{titulo}</span>
       <span className="relative flex size-36 items-center justify-center">
         <span key={`onda-${n}`} className="cuenta-onda border-foreground/40 absolute inset-0 rounded-full border-4" aria-hidden />
         <span className="bg-primary text-primary-foreground absolute inset-3 rounded-full shadow-[0_6px_0_color-mix(in_oklch,var(--primary)_60%,black),0_16px_30px_-8px_rgb(0_0_0/0.6)]" aria-hidden />

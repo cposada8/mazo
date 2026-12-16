@@ -57,8 +57,8 @@ export type PartidaGuardada = {
   /** Palabras (Phase 84): words in the bag, and letters per word. */
   readonly palabras: number
   readonly largo: number
-  /** Palabras' way to race and its minutes (Phase 89). */
-  readonly modo: 'palabras' | 'tiempo' | 'puestas' | 'duelo'
+  /** Palabras' way to race and its minutes (Phase 89); «pareja» is Camino a dos (Phase 145). */
+  readonly modo: 'palabras' | 'tiempo' | 'puestas' | 'duelo' | 'pareja'
   readonly minutos: number
   /** Lives in the time mode (Phase 90); 0 is «sin vidas». */
   readonly vidas: number
@@ -117,7 +117,7 @@ export type Accion =
       readonly balas?: number
       readonly palabras?: number
       readonly largo?: number
-      readonly modo?: 'palabras' | 'tiempo' | 'puestas' | 'duelo'
+      readonly modo?: 'palabras' | 'tiempo' | 'puestas' | 'duelo' | 'pareja'
       readonly minutos?: number
       readonly vidas?: number
       readonly castigo?: number

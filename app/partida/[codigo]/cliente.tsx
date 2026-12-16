@@ -25,6 +25,7 @@ import { TableroPuntoYFama } from '@/components/puntoyfama/tablero'
 import { TableroDuelo } from '@/components/puntoyfama/duelo'
 import { ComoSeJuegaPuntoYFama } from '@/components/puntoyfama/reglas'
 import { TableroCamino } from '@/components/camino/tablero'
+import type { BusquedaEnviada } from '@/components/camino/busqueda'
 import { ComoSeJuegaCamino } from '@/components/camino/reglas'
 import type { VistaCamino } from '@/lib/engine/camino'
 import type { VistaPuntoYFama } from '@/lib/engine/puntoyfama'
@@ -424,6 +425,21 @@ function MesaCamino({ codigo, onSalir }: { codigo: string; onSalir: () => void }
       onCerrar={remota.cerrar}
       onSalir={mesa.vista.cerrada || mesa.vista.propio?.terminoEn != null ? () => router.push('/') : onSalir}
       reglas={<ComoSeJuegaCamino />}
+      onPoner={remota.poner}
+      onBuscar={async (escalera) => {
+        const consulta = new URLSearchParams({ secreto: identidad?.secreto ?? '', escalera })
+        const respuesta = await fetch(`/api/partidas/${codigo}/camino/busqueda?${consulta}`)
+        const cuerpo = (await respuesta.json()) as
+          | { ok: true; busqueda: BusquedaEnviada }
+          | { ok: false; code: string }
+        if (cuerpo.ok) return cuerpo.busqueda
+        return {
+          mensaje:
+            cuerpo.code === 'NO_TERMINADA'
+              ? 'La búsqueda se ve cuando terminas esta escalera.'
+              : 'No se pudo traer la búsqueda.',
+        }
+      }}
     />
   )
 }
