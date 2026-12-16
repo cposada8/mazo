@@ -222,7 +222,7 @@ export function Lobby({
     // A guessing race also takes latecomers while it runs — not a duel, nor
     // «cada uno pone uno», whose secrets are set by those already in.
     const carrera =
-      esDeAdivinar(partida.juego) && partida.modo !== 'duelo' && partida.modo !== 'puestas'
+      esDeAdivinar(partida.juego) && partida.modo !== 'duelo' && partida.modo !== 'puestas' && partida.modo !== 'pareja'
     const abierta = partida.fase === 'lobby' || (carrera && partida.fase === 'jugando')
     if (!abierta) return
     pedido.current = true
@@ -255,8 +255,10 @@ export function Lobby({
   const esDuelo = juego === 'puntoyfama' && partida.modo === 'duelo'
   // «Cada uno pone uno» (Phases 113–114): two people at least.
   const esPuestas = esDeAdivinar(juego) && partida.modo === 'puestas'
+  // «Camino a dos» (Phase 145): exactly two, like the duel.
+  const esPareja = juego === 'camino' && partida.modo === 'pareja'
   // A duel is exactly two people (Phase 104).
-  const puedeEmpezar = esDuelo
+  const puedeEmpezar = esDuelo || esPareja
     ? humanos.length === JUGADORES_DE_DUELO
     : esPuestas
       ? humanos.length >= MIN_JUGADORES_PUESTAS
@@ -494,11 +496,13 @@ export function Lobby({
           <section className="text-muted-foreground flex flex-col gap-1 text-sm">
             <h2 className="rotulo text-foreground">Lo que escogió el host</h2>
             <p>
-              {partida.modo === 'tiempo'
-                ? `Tiempo límite: ${partida.minutos} min`
-                : `${partida.palabras} ${partida.palabras === 1 ? 'camino' : 'caminos'}`}
+              {partida.modo === 'pareja'
+                ? 'A dos: cada uno pone una palabra'
+                : partida.modo === 'tiempo'
+                  ? `Tiempo límite: ${partida.minutos} min`
+                  : `${partida.palabras} ${partida.palabras === 1 ? 'camino' : 'caminos'}`}
               {' · '}
-              {NOMBRE_DE_DIFICULTAD[partida.dificultad as Dificultad] ?? 'Media'} · palabras de {partida.largo} letras
+              {partida.modo === 'pareja' ? '' : `${NOMBRE_DE_DIFICULTAD[partida.dificultad as Dificultad] ?? 'Media'} · `}palabras de {partida.largo} letras
               {partida.pistas ? ' · con pistas' : ' · sin pistas'}
             </p>
           </section>
@@ -621,7 +625,13 @@ export function Lobby({
             <Play className="size-5 fill-current" aria-hidden />
             {esDuelo ? 'Empezar el duelo' : esDeAdivinar(juego) ? 'Empezar la carrera' : 'Repartir'}
           </button>
-          {esDuelo ? (
+          {esPareja ? (
+            <p className="text-muted-foreground text-xs">
+              {humanos.length === 2
+                ? 'Al empezar, cada uno escribe en secreto una palabra. Si hay camino entre las dos, juegan de la tuya a la del invitado.'
+                : `Camino a dos es de exactamente dos personas: ${humanos.length < 2 ? 'invita a alguien con el código' : 'sobra gente en la mesa'}.`}
+            </p>
+          ) : esDuelo ? (
             <p className="text-muted-foreground text-xs">
               {humanos.length === JUGADORES_DE_DUELO
                 ? 'Al empezar, cada uno escribe en secreto el número que el otro tiene que adivinar.'
@@ -1052,7 +1062,7 @@ function AjustesCamino({
   onPistas,
 }: {
   partida: NonNullable<VistaDeLobby['partida']>
-  onModo: (modo: 'palabras' | 'tiempo') => void
+  onModo: (modo: 'palabras' | 'tiempo' | 'pareja') => void
   onPistas: (pistas: boolean) => void
   onCaminos: (caminos: number) => void
   onLargo: (largo: number) => void
@@ -1060,7 +1070,7 @@ function AjustesCamino({
   onMinutos: (minutos: number) => void
   onEspera: (minutos: number) => void
 }) {
-  const modo = partida.modo === 'tiempo' ? 'tiempo' : 'palabras'
+  const modo = partida.modo === 'tiempo' || partida.modo === 'pareja' ? partida.modo : 'palabras'
   const dificultad = (DIFICULTADES as readonly string[]).includes(partida.dificultad)
     ? (partida.dificultad as Dificultad)
     : 'media'
@@ -1072,11 +1082,13 @@ function AjustesCamino({
         detalle={
           modo === 'tiempo'
             ? 'Gana quien completa más caminos antes de que se acabe el tiempo.'
-            : 'Los mismos caminos, en el mismo orden, para todos. Gana quien usa menos pasos sobre el par en total; si empatan, quien llegó antes.'
+            : modo === 'pareja'
+              ? 'Para dos: cada uno pone una palabra, la búsqueda revisa que haya camino entre ellas y juegan de la palabra del host a la del invitado. Gana quien usa menos pasos; si empatan, quien llegó antes.'
+              : 'Los mismos caminos, en el mismo orden, para todos. Gana quien usa menos pasos sobre el par en total; si empatan, quien llegó antes.'
         }
-        opciones={['palabras', 'tiempo'] as const}
+        opciones={['palabras', 'tiempo', 'pareja'] as const}
         valor={modo}
-        etiqueta={(m) => (m === 'palabras' ? 'Caminos' : 'Tiempo')}
+        etiqueta={(m) => (m === 'palabras' ? 'Caminos' : m === 'tiempo' ? 'Tiempo' : 'A dos')}
         onCambiar={onModo}
       />
       <Escogencia
@@ -1093,6 +1105,7 @@ function AjustesCamino({
         etiqueta={(n) => String(n)}
         onCambiar={onLargo}
       />
+      {modo !== 'pareja' && (
       <Escogencia
         titulo="Dificultad"
         detalle={`El camino más corto tiene de ${min} a ${max} pasos.`}
@@ -1101,8 +1114,10 @@ function AjustesCamino({
         etiqueta={(d) => NOMBRE_DE_DIFICULTAD[d]}
         onCambiar={onDificultad}
       />
-      {modo === 'palabras' ? (
+      )}
+      {modo !== 'tiempo' ? (
         <>
+          {modo === 'palabras' && (
           <NumeroConAtajos
             titulo="Cuántos caminos"
             atajos={OPCIONES_DE_CAMINOS}
@@ -1112,6 +1127,7 @@ function AjustesCamino({
             unidad="caminos"
             onCambiar={onCaminos}
           />
+          )}
           <NumeroConAtajos
             titulo="Cuánto se espera al resto"
             detalle={
@@ -1519,8 +1535,8 @@ function NoExiste({ mensaje }: { mensaje: string }) {
   )
 }
 
-/** Where «Pasar» is offered (Phase 135): not against the clock, not chained, not in a duel. */
+/** Where «Pasar» is offered (Phase 135): not against the clock, not chained, not in a duel, not a dos (one ladder). */
 function sePuedePasarEn(partida: { modo: string; encadenadas: boolean; juego: string }): boolean {
-  return partida.modo !== 'tiempo' && partida.modo !== 'duelo' && !(partida.juego === 'palabras' && partida.encadenadas)
+  return partida.modo !== 'tiempo' && partida.modo !== 'duelo' && partida.modo !== 'pareja' && !(partida.juego === 'palabras' && partida.encadenadas)
 }
 

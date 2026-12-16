@@ -13,11 +13,12 @@
 
 import { enUnCampo } from '@/lib/teclas'
 import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, Ficha, Hud, Progreso, Reloj, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
+import { BusquedaDeEscalera, type PedirBusqueda } from './busqueda'
 import { COLORES_DE_JUGADOR, type FormaDeGrafo, GrafoDeCamino, LeyendaDelGrafo, MAX_A_LA_VEZ, VERDE as VERDE_DEL_CORTO, VentanaDelGrafo } from './grafo'
 
 const FILAS_DE_TECLADO = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'] as const
@@ -82,6 +83,8 @@ export function mensajeDeCamino(code: string): string {
       return 'Faltan letras.'
     case 'SIN_PISTAS':
       return 'Esta carrera es sin pistas.'
+    case 'YA_PUSISTE':
+      return 'Ya pusiste tu palabra.'
     default:
       return ''
   }
@@ -100,11 +103,26 @@ type Props = {
   onCerrar: () => void
   onSalir: () => void
   reglas: ReactNode
+  /** The breadth-first search on an ended ladder (Phase 144); the server refuses any other. */
+  onBuscar?: PedirBusqueda
+  /** «Camino a dos» (Phase 145): put your word for the pair. */
+  onPoner?: (palabra: string) => Promise<unknown>
 }
+
+/** How a graph deep in the board asks for a ladder's search, without threading it through every layer. */
+const BuscarEnEscalera = createContext<PedirBusqueda | null>(null)
 
 const CAMINO: Sustantivo = { uno: 'camino', varios: 'caminos', articulo: 'lo' }
 
-export function TableroCamino({
+export function TableroCamino(props: Props) {
+  return (
+    <BuscarEnEscalera value={props.onBuscar ?? null}>
+      <Tablero {...props} />
+    </BuscarEnEscalera>
+  )
+}
+
+function Tablero({
   vista,
   nombres,
   soyHost,
@@ -116,6 +134,7 @@ export function TableroCamino({
   onCerrar,
   onSalir,
   reglas,
+  onPoner,
 }: Props) {
   const propio = vista.propio
   const actual = vista.actual
@@ -228,6 +247,20 @@ export function TableroCamino({
   const ultimaTerminada = ultima ? (ultima.indice ?? propio!.terminadas.length - 1) : null
   const lugarDelGrafo = lugarActual ?? ultimaTerminada
 
+  // «Camino a dos» (Phase 145): before the ladder, each one puts a word.
+  if (vista.pareja && vista.puestas && !vista.puestas.abierta && !vista.cerrada) {
+    return (
+      <PonerPalabra
+        vista={vista}
+        nombres={nombres}
+        enviando={enviando}
+        aviso={avisoDelServidor}
+        onPoner={onPoner}
+        onSalir={onSalir}
+      />
+    )
+  }
+
   if (termine && !cierre) {
     return (
       <Final
@@ -287,7 +320,19 @@ export function TableroCamino({
       )}
 
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {!empezo && <CuentaAtras restan={vista.inicio - reloj} />}
+        {!empezo && (
+          <CuentaAtras
+            restan={vista.inicio - reloj}
+            titulo={
+              vista.pareja && actual ? (
+                <>
+                  Hay camino: el más corto de <span className="font-mono">{actual.inicio}</span> a{' '}
+                  <span className="font-mono">{actual.meta}</span> tiene {actual.par} {actual.par === 1 ? 'paso' : 'pasos'}.
+                </>
+              ) : undefined
+            }
+          />
+        )}
         {cierre ? (
           <FinDeCamino terminado={cierre} />
         ) : actual ? (
@@ -671,6 +716,7 @@ function GrafosEnJuego({
     <GrafoDeEscalera
       key={lugar}
       numero={lugar + 1}
+      escalera={terminada.secreto}
       {...leerEscalera(terminada.secreto)}
       caminos={terminada.caminos}
       corto={vista.soluciones[terminada.secreto] ?? []}
@@ -862,6 +908,7 @@ function Final({
       {grafo !== null && escaleras[grafo] && (
         <GrafoDeEscalera
           numero={grafo + 1}
+          escalera={escaleras[grafo].secreto}
           {...leerEscalera(escaleras[grafo].secreto)}
           caminos={escaleras[grafo].caminos}
           corto={vista.soluciones[escaleras[grafo].secreto] ?? []}
@@ -900,8 +947,11 @@ function GrafoDeEscalera({
   nombre,
   onCerrar,
   arriba,
+  escalera,
 }: {
   numero: number
+  /** The ladder as the race stores it, for its search (Phase 144); none for the one you are on. */
+  escalera?: string
   inicio: string
   meta: string
   par: number
@@ -924,6 +974,10 @@ function GrafoDeEscalera({
   const [verCorto, setVerCorto] = useState(true)
   const [verCallejones, setVerCallejones] = useState(true)
   const [forma, setForma] = useState<FormaDeGrafo>('filas')
+  // The search (Phase 144): only on a ladder you ended — the server holds to the same rule.
+  const pedirBusqueda = use(BuscarEnEscalera)
+  const conBusqueda = !enCurso && pedirBusqueda !== null && escalera !== undefined
+  const [verBusqueda, setVerBusqueda] = useState(false)
   const lleno = colorDe.size >= MAX_A_LA_VEZ
   const alternar = (asiento: number) =>
     setColorDe((antes) => {
@@ -950,6 +1004,16 @@ function GrafoDeEscalera({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [caminos, colorDe],
   )
+  const jugadoresEnBusqueda = useMemo(
+    () =>
+      andados.map((a) => ({
+        nombre: a.nombre,
+        color: a.color,
+        palabras: a.intentos.map((i) => i.palabra).filter((p) => p !== PISTA),
+        camino: caminoDe(inicio, a.intentos),
+      })),
+    [andados, inicio],
+  )
   const varios = caminos.length > 1
   const conCorto = verCorto && !enCurso
   return (
@@ -963,6 +1027,31 @@ function GrafoDeEscalera({
       onCerrar={onCerrar}
     >
       {arriba}
+      {conBusqueda && (
+        <div className="flex rounded-lg border p-0.5 text-sm" role="tablist" aria-label="Qué ver">
+          {([false, true] as const).map((b) => (
+            <button
+              key={String(b)}
+              type="button"
+              role="tab"
+              aria-selected={verBusqueda === b}
+              onClick={() => setVerBusqueda(b)}
+              className={cn(
+                'flex-1 rounded-md px-3 py-1.5 font-medium transition-colors',
+                verBusqueda === b ? 'bg-accent text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {b ? 'Ver la búsqueda' : 'Grafo'}
+            </button>
+          ))}
+        </div>
+      )}
+      {verBusqueda && conBusqueda ? (
+        <p className="text-muted-foreground text-xs">
+          La búsqueda en anchura de {inicio} a {meta}: desde el inicio, todas las palabras a un paso, luego a dos, y
+          así hasta dar con la meta. Los caminos elegidos abajo se ven encima, cada uno en su color.
+        </p>
+      ) : (
       <div className="flex items-start justify-between gap-3">
         <p className="text-muted-foreground text-xs">
           {enCurso
@@ -988,6 +1077,7 @@ function GrafoDeEscalera({
           ))}
         </div>
       </div>
+      )}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué caminos ver">
         {varios &&
           caminos.map((c) => {
@@ -1018,7 +1108,7 @@ function GrafoDeEscalera({
               </button>
             )
           })}
-        {!enCurso && (
+        {!enCurso && !verBusqueda && (
         <button
           type="button"
           aria-pressed={verCorto}
@@ -1032,6 +1122,7 @@ function GrafoDeEscalera({
           El corto <span className="text-muted-foreground tabular-nums">{par}</span>
         </button>
         )}
+        {!verBusqueda && (
         <button
           type="button"
           aria-pressed={verCallejones}
@@ -1043,12 +1134,17 @@ function GrafoDeEscalera({
         >
           Callejones ✗
         </button>
+        )}
       </div>
       {varios && lleno && (
         <p className="text-muted-foreground -mt-1 text-[11px]">
           Hasta {MAX_A_LA_VEZ} a la vez, para que los colores se distingan: quita uno para ver otro.
         </p>
       )}
+      {verBusqueda && conBusqueda ? (
+        <BusquedaDeEscalera escalera={escalera} meta={meta} jugadores={jugadoresEnBusqueda} pedir={pedirBusqueda} />
+      ) : (
+      <>
       <LeyendaDelGrafo
         tinta={varios ? undefined : COLORES_DE_JUGADOR[0]}
         deQuien={caminos[0] && caminos[0].asiento !== yo ? `El camino de ${nombre(caminos[0].asiento)}` : 'Tu camino'}
@@ -1066,6 +1162,127 @@ function GrafoDeEscalera({
         verCallejones={verCallejones}
         forma={forma}
       />
+      </>
+      )}
     </VentanaDelGrafo>
+  )
+}
+
+/**
+ * «Camino a dos» (Phase 145): your word for the pair, while the other puts
+ * theirs. Neither sees the other's until the ladder opens; a pair with no
+ * path is said, and both put another.
+ */
+function PonerPalabra({
+  vista,
+  nombres,
+  enviando,
+  aviso,
+  onPoner,
+  onSalir,
+}: {
+  vista: VistaCamino
+  nombres: ReadonlyMap<number, string>
+  enviando: boolean
+  aviso: string | null
+  onPoner?: (palabra: string) => Promise<unknown>
+  onSalir: () => void
+}) {
+  const [palabra, setPalabra] = useState('')
+  const puestas = vista.puestas!
+  const pareja = vista.pareja!
+  const yo = vista.propio?.asiento
+  const nombreDe = (asiento: number) => (asiento === yo ? 'tú' : (nombres.get(asiento) ?? '—'))
+  const invitado = puestas.quien.find((q) => q.asiento !== pareja.anfitrion)?.asiento
+  const otro = puestas.quien.find((q) => q.asiento !== yo)
+  const largo = vista.largo
+  const lista = palabra.length === largo
+  const { sinCamino } = pareja
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-10">
+      <header className="flex flex-col gap-2">
+        <h1 className="titulo text-4xl">Camino a dos</h1>
+        <p className="text-muted-foreground text-sm text-balance">
+          Cada uno escribe una palabra de {largo} letras, sin ver la del otro. El camino irá de la palabra de{' '}
+          <b className="text-foreground">{nombreDe(pareja.anfitrion)}</b> a la de{' '}
+          <b className="text-foreground">{invitado === undefined ? 'el invitado' : nombreDe(invitado)}</b>, si hay uno
+          entre ellas.
+        </p>
+      </header>
+
+      {sinCamino && (
+        <p role="alert" className="aviso-juego rounded-xl border px-4 py-3 text-sm">
+          {sinCamino.de === sinCamino.a ? (
+            <>
+              Pusieron la misma palabra, <b className="font-mono">{sinCamino.de}</b>. Escriban otra cada uno.
+            </>
+          ) : (
+            <>
+              No hay camino de <b className="font-mono">{sinCamino.de}</b> a <b className="font-mono">{sinCamino.a}</b>.
+              Escriban otra palabra cada uno.
+            </>
+          )}
+        </p>
+      )}
+
+      {puestas.mia === null ? (
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!lista || enviando || !onPoner) return
+            void onPoner(palabra).then(() => setPalabra(''))
+          }}
+        >
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Tu palabra</span>
+            <input
+              value={palabra}
+              onChange={(e) =>
+                setPalabra(
+                  [...e.target.value.toUpperCase()]
+                    .map((l) => (l === 'Ñ' ? l : l.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))
+                    .filter((l) => /^[A-ZÑ]$/.test(l))
+                    .slice(0, largo)
+                    .join(''),
+                )
+              }
+              autoFocus
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="bg-card rounded-lg border px-4 py-3 text-center font-mono text-2xl tracking-[0.3em] uppercase"
+              aria-describedby="poner-aviso"
+            />
+          </label>
+          <p id="poner-aviso" className="text-muted-foreground min-h-5 text-xs" aria-live="polite">
+            {aviso ?? `${palabra.length} de ${largo} letras.`}
+          </p>
+          <button type="submit" className="boton" disabled={!lista || enviando || !onPoner}>
+            {enviando ? 'Poniendo…' : 'Poner mi palabra'}
+          </button>
+        </form>
+      ) : (
+        <p className="text-sm">
+          Tu palabra: <b className="font-mono text-base">{puestas.mia}</b>.{' '}
+          {otro?.puso ? 'Ya están las dos…' : `Esperando la de ${otro ? nombreDe(otro.asiento) : 'tu rival'}…`}
+        </p>
+      )}
+
+      <ul className="flex flex-wrap gap-2 text-sm">
+        {puestas.quien.map((q) => (
+          <li key={q.asiento} className="flex items-center gap-2 rounded-full border px-3 py-1">
+            <Ficha asiento={q.asiento} nombre={nombres.get(q.asiento) ?? '—'} className="size-6 text-[10px]" />
+            {q.asiento === yo ? 'Tú' : nombres.get(q.asiento)}
+            <span className={q.puso ? 'text-emerald-500' : 'text-muted-foreground'}>{q.puso ? '✓ puso' : 'pensando'}</span>
+          </li>
+        ))}
+      </ul>
+
+      <button type="button" onClick={onSalir} className="text-muted-foreground hover:text-foreground mt-auto self-start text-sm underline-offset-2 hover:underline">
+        Salir
+      </button>
+    </main>
   )
 }

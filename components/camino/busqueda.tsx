@@ -26,8 +26,17 @@ import { cn } from '@/lib/utils'
 import type { RespuestaDeBusqueda } from '@/app/panel/camino/acciones'
 import { VERDE } from './grafo'
 
+/** The search as the server sends it: the words as one string, the parents as indexes. */
+export type BusquedaEnviada = {
+  readonly largo: number
+  readonly palabras: string
+  readonly padres: readonly number[]
+  readonly meta: number | null
+  readonly total: number
+}
+
 /** The search as the page holds it. */
-type Resultado = {
+export type Resultado = {
   readonly de: string
   readonly a: string
   readonly palabras: readonly string[]
@@ -37,6 +46,79 @@ type Resultado = {
   readonly camino: readonly string[] | null
   /** Words of that length in the list. */
   readonly total: number
+}
+
+/** From what the server sent to what the drawing reads. `hasta` names the goal when it was never found. */
+export function leerBusqueda(cuerpo: BusquedaEnviada, hasta: string): Resultado {
+  const { largo, meta } = cuerpo
+  const letras = [...cuerpo.palabras]
+  const palabras: string[] = []
+  for (let i = 0; i < letras.length; i += largo) palabras.push(letras.slice(i, i + largo).join(''))
+  const padres = [...cuerpo.padres]
+  return {
+    de: palabras[0],
+    a: meta === null ? hasta.trim().toUpperCase() : palabras[meta],
+    palabras,
+    padres,
+    niveles: nivelesDe(padres),
+    meta,
+    camino: caminoEncontrado({ palabras, padres, meta }),
+    total: cuerpo.total,
+  }
+}
+
+/**
+ * A player drawn over the search (Phase 144): every word they typed on the
+ * ladder lights in their colour as the search discovers it, and the path
+ * they ended with is drawn once the search is over.
+ */
+export type JugadorEnBusqueda = {
+  readonly nombre: string
+  /** A CSS colour; `var(--x)` is read from the page. */
+  readonly color: string
+  readonly palabras: readonly string[]
+  readonly camino: readonly string[]
+}
+
+/** Asks the server for a ladder's search: the search, or why not. */
+export type PedirBusqueda = (escalera: string) => Promise<BusquedaEnviada | { readonly mensaje: string }>
+
+/**
+ * The search on one ladder of a race (Phase 144), inside «Ver el grafo»:
+ * asked for when opened, then told exactly as the panel's is, with the
+ * players chosen in the graph drawn over it.
+ */
+export function BusquedaDeEscalera({
+  escalera,
+  meta,
+  jugadores,
+  pedir,
+}: {
+  /** The ladder as the race stores it. */
+  escalera: string
+  meta: string
+  jugadores: readonly JugadorEnBusqueda[]
+  pedir: PedirBusqueda
+}) {
+  const [respuesta, setRespuesta] = useState<Resultado | { mensaje: string } | null>(null)
+  useEffect(() => {
+    let vigente = true
+    pedir(escalera)
+      .then((cuerpo) => vigente && setRespuesta('mensaje' in cuerpo ? cuerpo : leerBusqueda(cuerpo, meta)))
+      .catch(() => vigente && setRespuesta({ mensaje: 'No se pudo traer la búsqueda. ¿Hay conexión?' }))
+    return () => {
+      vigente = false
+    }
+  }, [pedir, escalera, meta])
+  if (respuesta === null) return <p className="text-muted-foreground py-10 text-center text-sm">Buscando…</p>
+  if ('mensaje' in respuesta) {
+    return (
+      <p role="alert" className="text-destructive py-10 text-center text-sm">
+        {respuesta.mensaje}
+      </p>
+    )
+  }
+  return <BusquedaEnAccion resultado={respuesta} jugadores={jugadores} />
 }
 
 /** The words the search is discovering right now. */
@@ -85,24 +167,10 @@ export function BuscadorDeCamino({
         setError(cuerpo.mensaje)
         return
       }
-      const largo: number = cuerpo.largo
-      const letras = [...(cuerpo.palabras as string)]
-      const palabras: string[] = []
-      for (let i = 0; i < letras.length; i += largo) palabras.push(letras.slice(i, i + largo).join(''))
-      const padres: number[] = cuerpo.padres
-      const meta: number | null = cuerpo.meta
-      setResultado({
-        de: palabras[0],
-        a: meta === null ? hasta.trim().toUpperCase() : palabras[meta],
-        palabras,
-        padres,
-        niveles: nivelesDe(padres),
-        meta,
-        camino: caminoEncontrado({ palabras, padres, meta }),
-        total: cuerpo.total,
-      })
+      const leido = leerBusqueda(cuerpo, hasta)
+      setResultado(leido)
       const url = new URL(window.location.href)
-      url.searchParams.set('de', palabras[0])
+      url.searchParams.set('de', leido.de)
       url.searchParams.set('a', hasta.trim().toUpperCase())
       window.history.replaceState(window.history.state, '', url)
     } catch {
@@ -292,9 +360,28 @@ function leerColores(elemento: HTMLElement): Colores {
   }
 }
 
-function BusquedaEnAccion({ resultado }: { resultado: Resultado }) {
+export function BusquedaEnAccion({
+  resultado,
+  jugadores = [],
+}: {
+  resultado: Resultado
+  /** The players to draw over it (Phase 144): none in the panel's own search. */
+  jugadores?: readonly JugadorEnBusqueda[]
+}) {
   const { palabras, padres, niveles, meta, camino } = resultado
   const n = palabras.length
+  const indiceDe = useMemo(() => new Map(palabras.map((p, i) => [p, i] as const)), [palabras])
+  // Each player's words and path as indexes into the search; what it never reached is counted apart.
+  const sobre = useMemo(
+    () =>
+      jugadores.map((j) => ({
+        ...j,
+        indices: j.palabras.map((p) => indiceDe.get(p)).filter((i): i is number => i !== undefined),
+        tramo: j.camino.map((p) => indiceDe.get(p) ?? -1),
+        fuera: j.palabras.filter((p) => !indiceDe.has(p)).length,
+      })),
+    [jugadores, indiceDe],
+  )
   const disposicion = useMemo(() => disponerBusqueda(padres, niveles), [padres, niveles])
   const linea = useMemo(() => lineaDeTiempo(niveles, camino?.length ?? null), [niveles, camino])
   // The path's indexes, goal first.
@@ -388,6 +475,11 @@ function BusquedaEnAccion({ resultado }: { resultado: Resultado }) {
     }
     colores.current ??= leerColores(canvas)
     const c = colores.current
+    const estiloDelLienzo = getComputedStyle(canvas)
+    const real = (color: string) => {
+      const variable = /^var\((--[\w-]+)\)$/.exec(color)
+      return variable ? estiloDelLienzo.getPropertyValue(variable[1]).trim() || c.tinta : color
+    }
     const ctx = canvas.getContext('2d')!
     const { x, y, radios } = disposicion
     const cam = camara.current
@@ -456,6 +548,46 @@ function BusquedaEnAccion({ resultado }: { resultado: Resultado }) {
       ctx.stroke()
     }
 
+    // The players (Phase 144): their paths once the search is over, under the one it found.
+    if (!buscando) {
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      sobre.forEach((j, cual) => {
+        ctx.strokeStyle = real(j.color)
+        ctx.lineWidth = 3
+        ctx.globalAlpha = 0.9
+        ctx.beginPath()
+        // Side by side where two players share a step: each a little apart.
+        const corrido = (cual - (sobre.length - 1) / 2) * 3
+        for (let s = 1; s < j.tramo.length; s++) {
+          const a = j.tramo[s - 1]
+          const b = j.tramo[s]
+          if (a < 0 || b < 0) continue
+          const [x0, y0] = enPantalla(a)
+          const [x1, y1] = enPantalla(b)
+          ctx.moveTo(x0 + corrido, y0 + corrido)
+          ctx.lineTo(x1 + corrido, y1 + corrido)
+        }
+        ctx.stroke()
+      })
+      ctx.globalAlpha = 1
+    }
+    // Every word a player typed, in their colour, as soon as the search finds it.
+    sobre.forEach((j, cual) => {
+      ctx.fillStyle = real(j.color)
+      ctx.strokeStyle = real(j.color)
+      ctx.lineWidth = 2
+      for (const i of j.indices) {
+        if (i >= vistas) continue
+        const [px, py] = enPantalla(i)
+        ctx.beginPath()
+        // The first player fills the dot; the others ring it.
+        ctx.arc(px, py, 4.5 + 3 * cual, 0, 2 * Math.PI)
+        if (cual === 0) ctx.fill()
+        else ctx.stroke()
+      }
+    })
+
     // The path found, drawn from the goal back.
     if (enCamino) {
       ctx.strokeStyle = VERDE
@@ -507,6 +639,11 @@ function BusquedaEnAccion({ resultado }: { resultado: Resultado }) {
     for (let s = 1; s < pasosDibujados; s++) {
       punto(indicesDelCamino[s], VERDE, 4)
       nombre(indicesDelCamino[s], 'white', VERDE)
+    }
+    if (!buscando) {
+      for (const j of sobre) {
+        for (const i of j.tramo) if (i > 0 && i !== meta) nombre(i, 'white', real(j.color))
+      }
     }
     if (expandiendo !== null) {
       const [px, py] = enPantalla(expandiendo)
@@ -754,6 +891,24 @@ function BusquedaEnAccion({ resultado }: { resultado: Resultado }) {
       </div>
 
       <Leyenda />
+      {sobre.length > 0 && (
+        <div className="flex flex-col gap-1 text-xs">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {sobre.map((j) => (
+              <span key={j.nombre} className="flex items-center gap-1.5">
+                <span className="inline-block h-1.5 w-4 rounded-full" style={{ background: j.color }} />
+                {j.nombre} · {j.camino.length - 1} {j.camino.length - 1 === 1 ? 'paso' : 'pasos'}
+              </span>
+            ))}
+          </div>
+          {sobre.some((j) => j.fuera > 0) && (
+            <p className="text-muted-foreground">
+              Algunas palabras que escribieron están más lejos del inicio que la meta: la búsqueda se detiene al
+              encontrarla y no llega a ellas, así que no se dibujan.
+            </p>
+          )}
+        </div>
+      )}
 
       {pasosDibujados > 0 && caminoEnPalabras && (
         <div className="flex flex-col gap-2">

@@ -5158,7 +5158,7 @@ face on the door (near-black, the dark deck's red). On dev.
 pero no usarlo para hacer trampa»; and a new way to play Camino between
 two.*
 
-### Phase 144 — The search, on the race's graph
+### Phase 144 — The search, on the race's graph ✅
 - **«Ver la búsqueda»** in every graph view of a race — the finish
   table's «Ver el grafo» (Phases 132–133) — beside the replay: the
   breadth-first search of Phase 136 between that ladder's two words,
@@ -5180,7 +5180,21 @@ two.*
 ladder's search, plays to the path, and shows the three paths in their
 colours over it; a ladder not ended offers no search; tested.
 
-### Phase 145 — Camino a dos: each one puts a word
+**Done.** «Ver el grafo» has two tabs, **Grafo** and **Ver la búsqueda**,
+the second only on a ladder ended for you. The server gives the search
+(`busquedaEnCamino`, `GET /api/partidas/[codigo]/camino/busqueda`) only for
+a ladder whose shortest path your view already holds — so it tells nothing
+you could still use. The panel's drawing is shared
+(`BusquedaEnAccion`, now with `jugadores`): each chosen player's words
+light in their colour as the search finds them, and their paths are drawn
+once it is over, under the green one it found; words a player walked
+deeper than the goal are not reached by the search and are said apart.
+Tested on the server (refused mid-race, for a rival's ladder, for a stranger;
+given whole after). In the browser at 412×892: a race of three on SALSA →
+SUECO, par 5 — a dead end each for two of them — played to the goal with
+the three paths over it.
+
+### Phase 145 — Camino a dos: each one puts a word ✅
 - **A new mode of Camino, for exactly two players** (host and guest):
   instead of drawn ladders, **each one types a word** of the length the
   host chose, from the accepted list, without seeing the other's.
@@ -5200,6 +5214,19 @@ colours over it; a ladder not ended offers no search; tested.
 **Done when:** two browsers play a partida a dos: a pair with no path
 asks again, a pair with a path shows its length and races host → guest;
 tested.
+
+**Done.** A third modality in Camino's lobby, **A dos** (`modo: 'pareja'`;
+no SQL — `Partida.modo` is a string): exactly two people, no latecomers,
+no difficulty or count (the words are theirs), no passing. It stands on
+the shared race's «cada uno pone uno»: each puts a word
+(`ponerEnCamino`); when both are in, the search from the host's word to
+the guest's decides — a path makes the race one ordinary ladder, par the
+shortest path, and the 3-2-1 says «Hay camino: el más corto de X a Y tiene
+n pasos»; no path, or one word twice, clears both and says so. While the
+words are being put the view holds no ladder — it would have been the
+other's word (caught by the test). Tested on the server (two only, the
+same word, no path, a path raced and ranked); in two browsers: PERRO twice
+asked again, PERRO → ZURDA opened at 4 steps.
 
 ### Proposed, waiting for the owner's word
 - **Phase 146 — Carioca: the table tells it.** Cards that travel with
