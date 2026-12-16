@@ -21,20 +21,26 @@ function Naipe({
   rango,
   pinta,
   rojo = false,
+  oscura = false,
   estilo,
   className,
 }: {
   rango: string
   pinta: string
   rojo?: boolean
+  /** Carioca's dark deck (`.cartas-oscuras`): near-black face, soft pips. */
+  oscura?: boolean
   estilo?: CSSProperties
   className?: string
 }) {
   return (
     <span
       className={cn(
-        'ficha absolute bottom-0 flex h-[4.25rem] w-12 flex-col rounded-md p-1 leading-none transition-transform duration-300 ease-out',
-        rojo && 'text-rojo-naipe',
+        'absolute bottom-0 flex h-[4.25rem] w-12 flex-col rounded-md p-1 leading-none transition-transform duration-300 ease-out',
+        oscura
+          ? 'border border-[#57534e99] bg-[#1c1917] text-tinta-suave shadow-[0_3px_0_#0c0a09,0_6px_10px_-4px_rgb(0_0_0/0.5)]'
+          : 'ficha',
+        rojo && (oscura ? 'text-[#e06a6a]' : 'text-rojo-naipe'),
         className,
       )}
       style={{ transformOrigin: '50% 130%', ...estilo }}
@@ -66,9 +72,9 @@ export function Ilustracion({ juego }: { juego: Juego }) {
     case 'carioca':
       return (
         <span aria-hidden className="relative block h-[4.75rem] w-28">
-          <Naipe rango="7" pinta="♦" rojo className="left-1 -rotate-[14deg] group-hover:-rotate-[20deg]" />
-          <Naipe rango="7" pinta="♣" className="left-7 -rotate-[2deg] group-hover:-rotate-[3deg]" />
-          <Naipe rango="7" pinta="♥" rojo className="left-[3.25rem] rotate-[11deg] group-hover:rotate-[17deg]" />
+          <Naipe oscura rango="3" pinta="♦" rojo className="left-1 -rotate-[14deg] group-hover:-rotate-[20deg]" />
+          <Naipe oscura rango="2" pinta="♣" className="left-7 -rotate-[2deg] group-hover:-rotate-[3deg]" />
+          <Naipe oscura rango="3" pinta="♥" rojo className="left-[3.25rem] rotate-[11deg] group-hover:rotate-[17deg]" />
         </span>
       )
     case 'mentiroso':
@@ -95,9 +101,9 @@ export function Ilustracion({ juego }: { juego: Juego }) {
       return (
         <span aria-hidden className="flex h-[4.75rem] items-end gap-2">
           <span className="flex gap-1">
-            <Letra letra="4" className="font-mono group-hover:-translate-y-1" />
-            <Letra letra="7" className="font-mono" />
-            <Letra letra="1" className="font-mono group-hover:-translate-y-1" />
+            <Letra letra="0" className="font-mono group-hover:-translate-y-1" />
+            <Letra letra="2" className="font-mono" />
+            <Letra letra="3" className="font-mono group-hover:-translate-y-1" />
           </span>
           <span className="mb-3 flex gap-1">
             <span className="size-3 rounded-full shadow-[inset_0_-1.5px_0_rgb(0_0_0/0.25)]" style={{ background: VERDE }} />
@@ -123,18 +129,13 @@ export function Ilustracion({ juego }: { juego: Juego }) {
   }
 }
 
-/** A hand fanned behind the name on the door: an ace, a seven and a comodín. */
+/** A hand fanned behind the name on the door: 3, 2, 3 (the owner, 2026-12-15). */
 export function AbanicoDelTitulo() {
   return (
     <span aria-hidden className="pointer-events-none relative block h-24 w-28 shrink-0">
-      <Naipe rango="A" pinta="♠" estilo={{ transform: 'rotate(-18deg)' }} className="left-0 h-20 w-14" />
-      <Naipe rango="7" pinta="♦" rojo estilo={{ transform: 'rotate(-3deg)' }} className="left-6 h-20 w-14" />
-      <span
-        className="ficha absolute bottom-0 left-12 flex h-20 w-14 items-center justify-center rounded-md text-3xl"
-        style={{ transform: 'rotate(13deg)', transformOrigin: '50% 130%' }}
-      >
-        ★
-      </span>
+      <Naipe rango="3" pinta="♠" estilo={{ transform: 'rotate(-18deg)' }} className="left-0 h-20 w-14" />
+      <Naipe rango="2" pinta="♦" rojo estilo={{ transform: 'rotate(-3deg)' }} className="left-6 h-20 w-14" />
+      <Naipe rango="3" pinta="♣" estilo={{ transform: 'rotate(13deg)' }} className="left-12 h-20 w-14" />
     </span>
   )
 }
