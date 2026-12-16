@@ -145,24 +145,28 @@ const numero = new Intl.NumberFormat('es')
 export function BuscadorDeCamino({
   deInicial,
   aInicial,
+  completoInicial = false,
   buscar: pedir,
 }: {
   deInicial: string
   aInicial: string
+  /** Over the whole dictionary (Phase 149). */
+  completoInicial?: boolean
   /** The panel's action: the search, or why not. */
-  buscar: (de: string, a: string) => Promise<RespuestaDeBusqueda>
+  buscar: (de: string, a: string, diccionario: 'comunes' | 'completo') => Promise<RespuestaDeBusqueda>
 }) {
   const [de, setDe] = useState(deInicial)
   const [a, setA] = useState(aInicial)
+  const [completo, setCompleto] = useState(completoInicial)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [resultado, setResultado] = useState<Resultado | null>(null)
 
-  const buscar = useCallback(async (desde: string, hasta: string) => {
+  const buscar = useCallback(async (desde: string, hasta: string, todo: boolean) => {
     setCargando(true)
     setError(null)
     try {
-      const cuerpo = await pedir(desde, hasta)
+      const cuerpo = await pedir(desde, hasta, todo ? 'completo' : 'comunes')
       if ('mensaje' in cuerpo) {
         setError(cuerpo.mensaje)
         return
@@ -172,6 +176,8 @@ export function BuscadorDeCamino({
       const url = new URL(window.location.href)
       url.searchParams.set('de', leido.de)
       url.searchParams.set('a', hasta.trim().toUpperCase())
+      if (todo) url.searchParams.set('dic', 'completo')
+      else url.searchParams.delete('dic')
       window.history.replaceState(window.history.state, '', url)
     } catch {
       setError('No se pudo buscar. ¿Hay conexión?')
@@ -185,8 +191,8 @@ export function BuscadorDeCamino({
   useEffect(() => {
     if (yaBuscada.current || !deInicial || !aInicial) return
     yaBuscada.current = true
-    void buscar(deInicial, aInicial)
-  }, [buscar, deInicial, aInicial])
+    void buscar(deInicial, aInicial, completoInicial)
+  }, [buscar, deInicial, aInicial, completoInicial])
 
   return (
     <div className="flex flex-col gap-6">
@@ -194,9 +200,26 @@ export function BuscadorDeCamino({
         className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
-          void buscar(de, a)
+          void buscar(de, a, completo)
         }}
       >
+        <div role="radiogroup" aria-label="Diccionario" className="bg-card grid grid-cols-2 gap-1 rounded-md border p-1">
+          {([false, true] as const).map((todo) => (
+            <button
+              key={String(todo)}
+              type="button"
+              role="radio"
+              aria-checked={completo === todo}
+              onClick={() => setCompleto(todo)}
+              className={cn(
+                'rounded px-3 py-2 text-sm font-medium transition-colors',
+                completo === todo ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {todo ? 'Diccionario completo' : 'Las comunes'}
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <Campo etiqueta="Desde" valor={de} alCambiar={setDe} />
           <Campo etiqueta="Hasta" valor={a} alCambiar={setA} />
@@ -210,7 +233,10 @@ export function BuscadorDeCamino({
         </button>
         <p className="text-muted-foreground text-xs">
           Dos palabras del mismo largo, de {LARGOS_CAMINO.join(', ').replace(/, (\d+)$/, ' o $1')} letras. Un paso cambia
-          una letra, en su lugar.
+          una letra, en su lugar.{' '}
+          {completo
+            ? 'Con el diccionario completo, el de antes de la limpieza: también las palabras raras, como ACLLA.'
+            : 'Con las palabras del juego: las que se usan.'}
         </p>
         {error && (
           <p role="alert" className="text-destructive text-sm">

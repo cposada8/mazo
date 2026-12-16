@@ -34,8 +34,16 @@ export function grafoDe(largo: number): Grafo {
   }
   let grafo = grafos.get(largo)
   if (grafo) return grafo
-  const palabras = aceptadasDe(largo)
-  const comunes = new Set(respuestasDe(largo))
+  grafo = construirGrafo(largo, aceptadasDe(largo), new Set(respuestasDe(largo)))
+  grafos.set(largo, grafo)
+  return grafo
+}
+
+/**
+ * A graph over any set of words — the game's lists through `grafoDe`, or
+ * the whole dictionary for the panel's search (Phase 149).
+ */
+export function construirGrafo(largo: number, palabras: ReadonlySet<string>, comunes: ReadonlySet<string>): Grafo {
   // A word with one letter blanked is the key its neighbours share.
   const cubos = new Map<string, string[]>()
   const clavesDe = (palabra: string) => {
@@ -50,7 +58,7 @@ export function grafoDe(largo: number): Grafo {
     }
   }
   const memo = new Map<string, readonly string[]>()
-  grafo = {
+  return {
     largo,
     palabras,
     comunes,
@@ -66,8 +74,6 @@ export function grafoDe(largo: number): Grafo {
       return lista
     },
   }
-  grafos.set(largo, grafo)
-  return grafo
 }
 
 /** One letter changed, in place: Carroll's step. */

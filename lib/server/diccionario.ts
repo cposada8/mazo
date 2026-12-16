@@ -8,6 +8,7 @@
  */
 
 import { prisma } from './db'
+import { type Grafo, construirGrafo } from '@/lib/engine/camino/grafo'
 import { ACEPTADAS_4 } from '@/lib/engine/comun/diccionario/aceptadas-4'
 import { ACEPTADAS_5 } from '@/lib/engine/comun/diccionario/aceptadas-5'
 import { ACEPTADAS_6 } from '@/lib/engine/comun/diccionario/aceptadas-6'
@@ -182,6 +183,39 @@ export async function ajustarPalabra(
     })
   }
   olvidarDiccionario()
+  grafosCompletos.clear()
   await alDiaConElDiccionario()
   return { ok: true, estado: (await consultarPalabra(palabra))! }
+}
+
+// ------------------------------------------------------- the whole dictionary
+
+const grafosCompletos = new Map<number, Promise<Grafo>>()
+
+/**
+ * The graph over the whole dictionary (Phase 149): every word of
+ * `an-array-of-spanish-words`, as before the cleaning — the rare ones and
+ * those taken out by hand too — plus any word the panel added. Only the
+ * panel's «Buscar un camino» asks for it; games always play the cleaned
+ * lists. Built once per length and instance.
+ */
+export function grafoCompletoDe(largo: number): Promise<Grafo> {
+  let grafo = grafosCompletos.get(largo)
+  if (!grafo) {
+    grafo = (async () => {
+      const comunes = new Set(respuestasDe(largo))
+      const agregadas = await prisma.ajusteDePalabra.findMany({ where: { largo, accion: 'dentro' }, select: { palabra: true } })
+      const palabras = new Set([
+        ...EN_CODIGO[largo],
+        ...(await retiradasDe(largo)),
+        ...comunes,
+        ...agregadas.map((f) => f.palabra),
+      ])
+      return construirGrafo(largo, palabras, comunes)
+    })()
+    grafosCompletos.set(largo, grafo)
+    // A failed read is not kept: the next ask tries again.
+    grafo.catch(() => grafosCompletos.delete(largo))
+  }
+  return grafo
 }

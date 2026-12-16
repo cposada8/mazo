@@ -28,7 +28,7 @@ export default async function BuscarCamino({ searchParams }: PageProps<'/panel/c
   if (!claveCorrecta((await cookies()).get(COOKIE_DEL_PANEL)?.value)) {
     return <Entrada titulo="Buscar un camino" descripcion="La búsqueda en anchura entre dos palabras, paso a paso." />
   }
-  const { de, a } = await searchParams
+  const { de, a, dic } = await searchParams
   const texto = (valor: string | string[] | undefined) => (typeof valor === 'string' ? valor.toUpperCase() : '')
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-12 sm:px-6">
@@ -43,7 +43,7 @@ export default async function BuscarCamino({ searchParams }: PageProps<'/panel/c
           todas las que están a dos, y así hasta dar con la segunda.
         </p>
       </header>
-      <BuscadorDeCamino deInicial={texto(de)} aInicial={texto(a)} buscar={buscar} />
+      <BuscadorDeCamino deInicial={texto(de)} aInicial={texto(a)} completoInicial={dic === 'completo'} buscar={buscar} />
     </main>
   )
 }

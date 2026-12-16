@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { aceptadasDe } from '@/lib/engine/comun/diccionario/listas'
-import { grafoDe } from '@/lib/engine/camino'
+import { caminoMasCorto, grafoDe } from '@/lib/engine/camino'
 
 /** The dictionary by hand, from the panel (Phase 147). */
 
@@ -63,5 +63,16 @@ describe('the panel’s hand on the dictionary', () => {
     expect(palabras).toContain('ACLLA')
     expect(total).toBe(palabras.length)
     expect((await dic.buscarRetiradas(5, '')).palabras).toHaveLength(240)
+  })
+
+  it('builds the whole dictionary for the panel’s search, ACLLA and all (Phase 149)', async () => {
+    const completo = await dic.grafoCompletoDe(5)
+    expect(completo.palabras.has('ACLLA')).toBe(true)
+    expect(completo.palabras.has('LARRA')).toBe(true)
+    expect(completo.palabras.size).toBe(10836)
+    expect(grafoDe(5).palabras.has('ACLLA')).toBe(false)
+    expect(caminoMasCorto(completo, 'ACLLA', 'AULLA')).toEqual(['ACLLA', 'AULLA'])
+    // The game's graph is untouched by it.
+    expect(grafoDe(5).palabras.size).toBe(aceptadasDe(5).size)
   })
 })

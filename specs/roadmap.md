@@ -5296,8 +5296,28 @@ camino a longitud 7.»*
 (dealing at seven, at every difficulty), and a seven-letter race walked
 in the browser at 360 px. On dev. No SQL.
 
+### Phase 149 — «Buscar un camino» over either dictionary ✅
+*The owner, 2026-12-15, asking whether the words from before were gone
+(they are not: the cleaned lists plus `retiradas-{4..8}.ts` are the old
+lists word for word): «quiero que el buscar camino del panel me permita
+escoger entre las comunes o el diccionario completo».*
+
+- **«Las comunes» / «Diccionario completo»** above the two words. The
+  first is the game's words; the second every word of the dictionary as
+  it was before Phase 146 — the rare ones and those taken out by hand
+  too — plus any word added in the panel.
+- **Only the panel:** games always play the cleaned lists. The whole
+  graph is built only when the panel asks, once per length and instance.
+- A word only in the whole dictionary says so: «ACLLA no está entre las
+  palabras comunes. Prueba con el diccionario completo.» The choice rides
+  in the link (`?dic=completo`).
+
+**Done.** `construirGrafo` out of `grafoDe`; `grafoCompletoDe` in
+`lib/server/diccionario.ts`. Tested, and ACLLA → AULLA searched both
+ways in the browser. On dev. No SQL.
+
 ### Proposed, waiting for the owner's word
-- **Phase 149 — Carioca: the table tells it.** Cards that travel with
+- **Phase 150 — Carioca: the table tells it.** Cards that travel with
   weight, a «te toca» that arrives, the end of a ronda and of the partida
   celebrated before the marcador.
 - **Sounds,** short and quiet, in every game — a key, a tile turning, right,
