@@ -275,8 +275,14 @@ export function Llegada<I extends IntentoBase, M>({
   const faltan = vista.clasificacion.filter((p) => !p.termino && !p.retirado).length
   const ganador = vista.clasificacion[0]
 
+  // Its own scroll box (the owner, after v2.16.0): the board is a fixed
+  // scene, so a long table (ten words, many players) ran off the bottom with
+  // no way down to it — «Tus estadísticas» under it was unreachable. my-auto
+  // keeps a short table centred and lets a long one scroll from its top; the
+  // bottom edge fades, so a cut-off row reads as «there is more».
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 flex w-full flex-col gap-5">
+    <div className="-mx-4 flex min-h-0 w-[calc(100%+2rem)] flex-1 flex-col self-center overflow-y-auto overscroll-contain px-4 [mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)]">
+    <div className="animate-in fade-in slide-in-from-bottom-2 my-auto flex w-full flex-col gap-5 pt-3 pb-10">
       <div className="flex flex-col items-center gap-1 text-center">
         <span className="relative mb-2 flex size-20 items-center justify-center">
           {terminada && ganador?.asiento === propio.asiento && <Confeti />}
@@ -364,6 +370,7 @@ export function Llegada<I extends IntentoBase, M>({
         </button>
       )}
       {pie}
+    </div>
     </div>
   )
 }

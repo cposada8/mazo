@@ -330,7 +330,6 @@ export function TableroPuntoYFama({
             total={vista.total}
           />
         ) : termine && !cierre ? (
-          <div className="overflow-y-auto">
             <Llegada
               vista={vista}
               nombres={nombres}
@@ -349,7 +348,6 @@ export function TableroPuntoYFama({
                 </Link>
               }
             />
-          </div>
         ) : (
           <>
             <div className="flex min-h-0 flex-1 gap-2">
