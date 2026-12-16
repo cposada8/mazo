@@ -42,7 +42,13 @@ export function acotarBlanco(valor: number): number {
  * default white before the chosen one lands. Same discipline as the theme
  * class, and the same reason: this is paint, and paint arrives with the page.
  */
-export const GUION_DEL_BLANCO = `try{var b=parseFloat(localStorage.getItem('${CLAVE}'));if(b>=${BLANCO_MINIMO}&&b<=${BLANCO_MAXIMO})document.documentElement.style.setProperty('--blanco',String(b))}catch(e){}`
+/*
+ * The first part is the trial palette (app/paleta-sangre.css, 2026-12-15):
+ * `?paleta=sangre` turns it on and remembers it, `?paleta=verde` turns it
+ * off. It rides on this script only because this one already runs before
+ * the first paint; delete it with the palette's file if the trial ends.
+ */
+export const GUION_DEL_BLANCO = `try{var q=new URLSearchParams(location.search).get('paleta');if(q==='sangre'||q==='verde')localStorage.setItem('mazo-paleta',q);if(localStorage.getItem('mazo-paleta')==='sangre')document.documentElement.dataset.paleta='sangre'}catch(e){}try{var b=parseFloat(localStorage.getItem('${CLAVE}'));if(b>=${BLANCO_MINIMO}&&b<=${BLANCO_MAXIMO})document.documentElement.style.setProperty('--blanco',String(b))}catch(e){}`
 
 function leer(): number {
   try {
