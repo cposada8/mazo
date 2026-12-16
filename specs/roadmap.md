@@ -5141,8 +5141,18 @@ buttons cover nothing; at 844×390 the table is as it was; tested.
 piles with the hand's heading beside them, the hand, the buttons. The hand's
 card height is capped by the width upright.
 
+### Phase 143 — The door's cards, all of them dark ✅
+- **The dark deck on the home page,** every card: Carioca's three, the
+  fan beside the title «Mazo», and el Mentiroso's «?» — the owner: «quiero
+  todas las cartas en su versión oscura». v2.13.0 had darkened only
+  Carioca's.
+- **Every card a 3·2·3,** and Punto y Fama's number 023 (v2.13.0).
+
+**Done.** `components/ilustraciones.tsx`: one `CARTA_OSCURA` for every
+face on the door (near-black, the dark deck's red). On dev.
+
 ### Proposed, waiting for the owner's word
-- **Phase 143 — Carioca: the table tells it.** Cards that travel with
+- **Phase 144 — Carioca: the table tells it.** Cards that travel with
   weight, a «te toca» that arrives, the end of a ronda and of the partida
   celebrated before the marcador.
 - **Sounds,** short and quiet, in every game — a key, a tile turning, right,
