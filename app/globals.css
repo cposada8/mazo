@@ -1129,3 +1129,7 @@
     max-width: 9rem;
   }
 }
+
+/* Camino's graph by keyboard (Phase 153): the focused word wears a ring. */
+.nodo-grafo .anillo-de-foco { stroke: transparent; }
+.nodo-grafo:focus-visible .anillo-de-foco { stroke: var(--ring); }

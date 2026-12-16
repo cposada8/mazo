@@ -76,6 +76,18 @@ const VALOR: Record<Color, string> = {
 }
 const RANGO: Record<Color, number> = { gris: 0, amarillo: 1, verde: 2 }
 
+/** What a colour says, aloud (Phase 153): a screen reader hears the marks, not the paint. */
+const DICHO: Record<Color, string> = {
+  verde: 'en su lugar',
+  amarillo: 'en otro lugar',
+  gris: 'no está',
+}
+
+/** A scored try, read aloud: «PERRO: P en su lugar, E no está, …». */
+export function intentoDicho(palabra: string, colores: readonly Color[]): string {
+  return `${palabra}: ${[...palabra].map((letra, i) => `${letra} ${DICHO[colores[i]]}`).join(', ')}`
+}
+
 /**
  * The keyboard's own colours (the owner, 2026-11-15): a key not tried yet is
  * grey, a letter tried and not in the word goes black — in both themes.
@@ -526,8 +538,14 @@ function Grilla({
   // Tiles as big as fit: by width for long words, by height on a short phone.
   const ancho = `min(${largo * 62}px, calc(100vw - 32px), calc((100dvh - 430px) / ${INTENTOS_POR_PALABRA} * ${largo}))`
   const filaActual = cierre ? -1 : intentos.length
+  const ultimo = intentos.at(-1)
 
   return (
+    <>
+    {/* The newest try, said once its tiles have turned (Phase 153). */}
+    <p className="sr-only" aria-live="polite">
+      {ultimo && volteando === null ? intentoDicho(ultimo.palabra, ultimo.colores) : ''}
+    </p>
     <div
       className="grid gap-2"
       style={{ width: ancho, gridTemplateRows: `repeat(${INTENTOS_POR_PALABRA}, 1fr)` }}
@@ -542,6 +560,10 @@ function Grilla({
             key={esActual ? `actual-${sacudida}` : fila}
             className={cn('grid gap-2', esActual && sacudida && 'palabras-sacudir')}
             style={{ gridTemplateColumns: `repeat(${largo}, 1fr)` }}
+            // A scored row is read as one line once its tiles have turned (Phase 153).
+            {...(intento && fila !== volteando
+              ? { role: 'group', 'aria-label': `Intento ${fila + 1}, ${intentoDicho(intento.palabra, intento.colores)}` }
+              : {})}
           >
             {Array.from({ length: largo }, (_, i) => {
               const letra = intento
@@ -557,6 +579,7 @@ function Grilla({
               return (
                 <Ficha
                   key={i}
+                  aria-hidden={intento && fila !== volteando ? true : undefined}
                   {...(tocable
                     ? {
                         type: 'button' as const,
@@ -594,6 +617,7 @@ function Grilla({
         )
       })}
     </div>
+    </>
   )
 }
 

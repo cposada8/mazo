@@ -5316,14 +5316,41 @@ escoger entre las comunes o el diccionario completo».*
 `lib/server/diccionario.ts`. Tested, and ACLLA → AULLA searched both
 ways in the browser. On dev. No SQL.
 
+## Asked for after v2.15.0
+*The owner, 2026-12-15: «vamos con los puntos 1, 2, 3 y 4» — the four
+proposals. Done in the order 153, 152, 151, 150: shortest first.*
+
+### Phase 150 — Carioca: the table tells it
+Cards that travel with weight, a «te toca» that arrives, the end of a ronda
+and of the partida celebrated before the marcador.
+
+### Phase 151 — Sounds
+Short and quiet, in every game — a key, a tile turning, right, wrong — with
+a switch to silence them. Not in el Mentiroso (left alone).
+
+### Phase 152 — The rules as sheets
+«Cómo se juega» rises from the bottom over the game, which stays in view
+above it, in Camino, Palabras, Punto y Fama and Carioca. Not in el
+Mentiroso.
+
+### Phase 153 — The audit's leftovers ✅
+- **Escape closes the layer on top, and only that one** — every layer the
+  phone's back closes, Carioca's menu, the graph's window, a photo in the
+  gallery. A shared stack (`useEscape`, `components/capa.ts`): the one
+  opened last is on top; of two opened together, the innermost.
+- **Camino's graph by keyboard:** every word is a button in the tab order,
+  arrows go to the nearest word that way, Enter or space shows it; a ring
+  shows where the focus is; each word says if it is the start or the goal,
+  how far from the goal, a dead end.
+- **Palabras' colours said aloud:** a scored row reads «Intento 2, PERRO:
+  P en su lugar, E no está, …», and the newest try is announced once its
+  tiles have turned.
+- **The panel asks before «Cerrar» and «Borrar terminadas»,** in place, with
+  «Sí» and «No» — no browser dialog.
+
+**Done.** Tested (`__tests__/app/escape.test.tsx`). On dev. No SQL.
+
 ### Proposed, waiting for the owner's word
-- **Phase 150 — Carioca: the table tells it.** Cards that travel with
-  weight, a «te toca» that arrives, the end of a ronda and of the partida
-  celebrated before the marcador.
-- **Sounds,** short and quiet, in every game — a key, a tile turning, right,
-  wrong — with a switch to silence them.
-- **The rules as sheets** that rise from the bottom.
-- **The audit's leftovers** (Phase 138).
 - **Mentiroso:** whether it stays on the list.
 
 ## After

@@ -55,6 +55,7 @@ import { CarasDeComodinProvider } from '@/components/caras'
 import { GaleriaDeComodines } from '@/components/galeria'
 import { ordenarGaleria } from '@/lib/galeria'
 import { useIdentidad } from '@/components/identidad'
+import { useEscape } from '@/components/capa'
 import { BotonDeBaraja, SEGUNDOS, recordarBaraja } from './ajustes'
 import type { useMesa } from './useMesa'
 import { usePartida } from './usePartida'
@@ -481,6 +482,7 @@ function MenuDePartida({
   onSalir: () => void
 }) {
   const enPantallaCompleta = usePantallaCompleta()
+  useEscape(true, onCerrar)
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">

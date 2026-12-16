@@ -14,7 +14,7 @@ doc is worse than none.
 
 ## Where things stand
 
-**Phases 0–149 are numbered and all of them are done.** Five games:
+**Phases 0–153 are numbered; 150–152 are under way.** Five games:
 Carioca (finished as a game since Milestone 7), el Mentiroso (**on hold —
 not to be touched; the owner may take it off the list**), Palabras, Punto y
 Fama and Camino de palabras — against bots and people, refereed by the
@@ -31,7 +31,7 @@ the *After* list in `roadmap.md`, the stronger bot's missing components
 ("Deferred: the components of a stronger bot"), a table of **two bots**
 that can stall trading the descarte — see *Open questions* — and what
 `roadmap.md` lists under *Proposed, waiting for the owner's word*
-(Carioca's Phase 150, sounds, the rules as sheets, the audit's leftovers).
+(the Mentiroso decision).
 
 The table below is Carioca's and el Mentiroso's first 81 phases; from 82
 on, `roadmap.md` is the list (Milestones 9–11 and what was asked for after
@@ -299,7 +299,7 @@ forwards dev to main so dev knows the number it builds on. Vercel deploys
 
 **The redesign, Phases 137–142, released as v2.13.0 on 2026-12-15.** No
 SQL. Next is whichever of `roadmap.md`'s *Proposed, waiting for the owner's
-word* the owner picks — Phases 143–145 are in production as v2.14.0 (2026-12-15). Phases 146–149 are in production as v2.15.0 (2026-12-15): the dictionary cleaned to words people use, the words in the panel, Camino with seven letters, and the panel's search over either dictionary — with `prisma/sql/147-ajustes-de-palabras.sql` applied to `mazo-dev` and `mazo` first. Then Carioca's Phase 150, if asked.
+word* the owner picks — Phases 143–145 are in production as v2.14.0 (2026-12-15). Phases 146–149 are in production as v2.15.0 (2026-12-15): the dictionary cleaned to words people use, the words in the panel, Camino with seven letters, and the panel's search over either dictionary — with `prisma/sql/147-ajustes-de-palabras.sql` applied to `mazo-dev` and `mazo` first. Asked for after it, all four proposals: Phases 150–153 — Carioca's table telling it, sounds, the rules as sheets, the audit's leftovers (153 on dev).
 
 **Production got Punto y Fama in v2.4.0** (2026-11-16), with Palabras'
 penalty, wait, chained words and sum of tries, and Carioca's mid-partida
