@@ -5228,8 +5228,96 @@ other's word (caught by the test). Tested on the server (two only, the
 same word, no path, a path raced and ranked); in two browsers: PERRO twice
 asked again, PERRO → ZURDA opened at 4 steps.
 
+### Phase 146 — Words in Spanish, not the dictionary's attic ✅
+*The owner, 2026-12-15, on a shortest path through ACLLA: «necesito
+palabras en español… qué es esta estupidez???»*
+
+- **The accepted lists cleaned by use:** a word stays if it is an answer
+  or appears at least 10 times in the Spanish subtitles of OpenSubtitles
+  2018, as counted by FrequencyWords (Hermit Dave, CC BY-SA 4.0 — the
+  owner allowed the download). The 50 000-word list was tried first and
+  was too short: it lost LIGAN, ERRAN and even answers like HABA.
+- **What slips through by hand:** names and typos in the subtitles that
+  spell a rare word (LARRA, MUTO) go in `excluidas.ts`, with why.
+
+**Done.** `scripts/limpiar-diccionario.ts` (the frequency file stays out
+of the repository; the script says where to get it). Four letters 2 927 →
+2 213, five 10 836 → 5 588, six 25 409 → 9 128, seven 49 133 → 13 538,
+eight 75 486 → 16 061. Every answer kept; Camino still deals 20 ladders
+at every length and difficulty. Tested (`__tests__/engine/diccionario.test.ts`).
+On dev.
+
+### Phase 147 — The words, in the panel ✅
+*The owner, 2026-12-15: «agregues la lista de excluidas al panel. Así yo
+puedo mirar e incluir yo mismo lo que queda excluido.»*
+
+- **«Las palabras» in the panel** (`/panel/palabras`, behind the key): look
+  a word up and see where it stands — a common word (always in), in play,
+  taken out by the cleaning, taken out by hand in code, or in no list.
+- **Keep it out or let it in,** with a reason if wanted. A word in no list
+  can be added too. A common word cannot be kept out: ladders and secret
+  words come from them.
+- **Decided by hand:** the panel's edits and `excluidas.ts`, each with its
+  reason and one tap to reverse it.
+- **What the cleaning took out,** browsed by length and first letters, a
+  tap to look at one and bring it back.
+- **No deploy:** the edits live in the database (`AjusteDePalabra`) and are
+  laid over the lists in code; every instance reads them at most every 15
+  seconds, and Camino's graphs are rebuilt when they change.
+
+**Done.** `prisma/sql/147-ajustes-de-palabras.sql` (additive) applied to
+`mazo-dev`; `mazo` takes it before the release. `lib/server/diccionario.ts`;
+the words the cleaning took out kept in `retiradas-{4..8}.ts`, loaded only
+by the panel. Tested (`__tests__/server/diccionario.test.ts`), and walked
+through in the browser. On dev.
+
+### Phase 148 — Camino with seven letters ✅
+*The owner, 2026-12-15: «que el juego de camino de palabras pueda ir hasta
+palabras de longitud 7. Eso no está aún y lo quiero.» Then: «implementa el
+camino a longitud 7.»*
+
+- **7 among the lengths** in the lobby: 4, 5, 6 or 7, with its line
+  («Las más largas: muchos caminos pasan por participios»).
+- **The worry, measured, was smaller than it looked:** the largest piece
+  of the seven-letter graph holds only 104 common words, but the other
+  pieces hold many more. Counting every ladder the dealer could make
+  (par within the difficulty, at most two uncommon words on the best
+  path): 2 194 at fácil, 1 818 at media, 1 012 at difícil — fewer than six
+  letters' 5 756 / 5 968 / 3 056, plenty for a race of 40 «contra reloj»,
+  dealt in milliseconds. Many ladders walk through participles
+  (TENTADO → MENTADO → MONTADO → CONTADO → CANTADO → CAPTADO → RAPTADO).
+  The dealer needed no change.
+- **The tiles step down at seven** so a 360 px phone holds the word
+  (the big row would have been 384 px).
+- Camino a dos and «Buscar un camino» take seven too; at seven, two words
+  often have no path between them, and the alert says so as always.
+
+**Done.** `LARGOS_CAMINO` gains 7; the lobby, the tiles, the specs. Tested
+(dealing at seven, at every difficulty), and a seven-letter race walked
+in the browser at 360 px. On dev. No SQL.
+
+### Phase 149 — «Buscar un camino» over either dictionary ✅
+*The owner, 2026-12-15, asking whether the words from before were gone
+(they are not: the cleaned lists plus `retiradas-{4..8}.ts` are the old
+lists word for word): «quiero que el buscar camino del panel me permita
+escoger entre las comunes o el diccionario completo».*
+
+- **«Las comunes» / «Diccionario completo»** above the two words. The
+  first is the game's words; the second every word of the dictionary as
+  it was before Phase 146 — the rare ones and those taken out by hand
+  too — plus any word added in the panel.
+- **Only the panel:** games always play the cleaned lists. The whole
+  graph is built only when the panel asks, once per length and instance.
+- A word only in the whole dictionary says so: «ACLLA no está entre las
+  palabras comunes. Prueba con el diccionario completo.» The choice rides
+  in the link (`?dic=completo`).
+
+**Done.** `construirGrafo` out of `grafoDe`; `grafoCompletoDe` in
+`lib/server/diccionario.ts`. Tested, and ACLLA → AULLA searched both
+ways in the browser. On dev. No SQL.
+
 ### Proposed, waiting for the owner's word
-- **Phase 146 — Carioca: the table tells it.** Cards that travel with
+- **Phase 150 — Carioca: the table tells it.** Cards that travel with
   weight, a «te toca» that arrives, the end of a ronda and of the partida
   celebrated before the marcador.
 - **Sounds,** short and quiet, in every game — a key, a tile turning, right,

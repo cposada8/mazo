@@ -57,6 +57,7 @@ import {
   esLargoCamino,
   esNumeroDeCaminos,
 } from '@/lib/engine/camino/opciones'
+import { alDiaConElDiccionario } from './diccionario'
 import { retirarDeCamino } from './camino'
 import { codigoAlAzar, limpiarCodigo } from '@/lib/codigo'
 import type {
@@ -739,6 +740,8 @@ export async function empezar(opciones: {
   const { fila } = acceso
   const juego = juegoDe(fila.juego)
   if (fila.asientos.length < ASIENTOS[juego].min) return { ok: false, code: 'MESA_MUY_CHICA' }
+  // Camino deals from the dictionary: with the panel's edits in (Phase 147).
+  if (juego === 'camino') await alDiaConElDiccionario()
   const personas = fila.asientos.filter((a) => !a.esBot).map((a) => a.indice)
   const duelo = juego === 'puntoyfama' && fila.modo === 'duelo'
   // A duel is exactly two (`punto-y-fama-rules.md`).

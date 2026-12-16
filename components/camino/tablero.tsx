@@ -399,14 +399,16 @@ function Fichas({
   const letras = [...palabra]
   const antes = anterior ? [...anterior] : null
   const destino = meta ? [...meta] : null
+  // Seven letters (Phase 148) at the big size would be 384 px: a step down so a phone holds them.
+  const larga = letras.length >= 7
   return (
-    <span className={cn('flex', tam === 'md' ? 'gap-2' : 'gap-1')}>
+    <span className={cn('flex', tam === 'md' ? (larga ? 'gap-1.5' : 'gap-2') : larga ? 'gap-0.5' : 'gap-1')}>
       {letras.map((letra, i) => {
         const cambio = antes !== null && antes[i] !== letra
         const enSuSitio = destino !== null && destino[i] === letra
         const clase = cn(
           'flex items-center justify-center font-extrabold uppercase',
-          tam === 'md' ? 'size-12 text-2xl' : 'size-8 text-sm',
+          tam === 'md' ? (larga ? 'size-10 text-xl' : 'size-12 text-2xl') : larga ? 'size-7 text-xs' : 'size-8 text-sm',
           enSuSitio ? 'ficha-pintada bg-[oklch(0.6_0.12_148)]' : 'ficha',
           tam === 'sm' && 'rounded-md',
           cambio && 'ring-2 ring-amber-500 ring-offset-2 ring-offset-[var(--escena-fondo)]',

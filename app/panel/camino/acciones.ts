@@ -6,6 +6,10 @@
  * way to cheat. A Server Action is a POST anyone can send, so it checks the
  * key again. The words go as one string — every word is the same length —
  * and the parents as indexes, so even a six-letter search stays small.
+ *
+ * Over the game's words, or the whole dictionary as it was before the
+ * cleaning (Phase 149, the owner: «escoger entre las comunes o el
+ * diccionario completo»).
  */
 
 import { cookies } from 'next/headers'
@@ -14,12 +18,16 @@ import { buscarCamino } from '@/lib/engine/camino/busqueda'
 import { esLargoCamino, LARGOS_CAMINO } from '@/lib/engine/camino/opciones'
 import { aceptadasDe, normalizar } from '@/lib/engine/comun/diccionario/listas'
 import { COOKIE_DEL_PANEL, claveCorrecta } from '@/lib/server/panel'
+import { alDiaConElDiccionario, grafoCompletoDe } from '@/lib/server/diccionario'
 
 export type RespuestaDeBusqueda =
   | { readonly mensaje: string }
   | { readonly largo: number; readonly palabras: string; readonly padres: number[]; readonly meta: number | null; readonly total: number }
 
-export async function buscar(desde: string, hasta: string): Promise<RespuestaDeBusqueda> {
+/** Which words the search walks: the game's, or every word in the dictionary. */
+export type Diccionario = 'comunes' | 'completo'
+
+export async function buscar(desde: string, hasta: string, diccionario: Diccionario = 'comunes'): Promise<RespuestaDeBusqueda> {
   if (!claveCorrecta((await cookies()).get(COOKIE_DEL_PANEL)?.value)) {
     return { mensaje: 'Hace falta la clave del panel.' }
   }
@@ -31,10 +39,19 @@ export async function buscar(desde: string, hasta: string): Promise<RespuestaDeB
   if (!esLargoCamino(largo)) {
     return { mensaje: `Las palabras deben tener ${LARGOS_CAMINO.join(', ').replace(/, (\d+)$/, ' o $1')} letras.` }
   }
-  const palabras = aceptadasDe(largo)
+  await alDiaConElDiccionario()
+  const completo = diccionario === 'completo'
+  const grafo = completo ? await grafoCompletoDe(largo) : grafoDe(largo)
+  const palabras = completo ? grafo.palabras : aceptadasDe(largo)
   for (const palabra of [de, a]) {
-    if (!palabras.has(palabra)) return { mensaje: `${palabra} no está en la lista de palabras.` }
+    if (!palabras.has(palabra)) {
+      return {
+        mensaje: completo
+          ? `${palabra} no está en el diccionario.`
+          : `${palabra} no está entre las palabras comunes. Prueba con el diccionario completo.`,
+      }
+    }
   }
-  const busqueda = buscarCamino(grafoDe(largo), de, a)
+  const busqueda = buscarCamino(grafo, de, a)
   return { largo, palabras: busqueda.palabras.join(''), padres: [...busqueda.padres], meta: busqueda.meta, total: palabras.size }
 }

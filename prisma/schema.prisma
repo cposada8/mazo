@@ -209,3 +209,18 @@ model PalabraDeInteres {
   @@unique([usuario, palabra])
   @@index([usuario, creadaEn])
 }
+
+/// A word let in or kept out of the dictionary by hand, from the panel
+/// (Phase 147). Overrides the lists in code: «dentro» plays a word the
+/// frequency cleaning (or `excluidas.ts`) took out; «fuera» keeps a word
+/// out. Never an answer — the panel refuses it.
+model AjusteDePalabra {
+  /// Play form: uppercase, no tildes, Ñ kept.
+  palabra  String   @id
+  largo    Int
+  /// 'dentro' | 'fuera'.
+  accion   String
+  /// Why, in the owner's words; empty when not said.
+  motivo   String   @default("")
+  creadoEn DateTime @default(now())
+}

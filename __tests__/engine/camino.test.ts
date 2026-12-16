@@ -90,8 +90,8 @@ describe('the dealer', () => {
     }
   })
 
-  it('deals at four and six letters too (Phase 127)', () => {
-    for (const largo of [4, 6]) {
+  it('deals at four, six and seven letters too (Phases 127, 148)', () => {
+    for (const largo of [4, 6, 7]) {
       const g = grafoDe(largo)
       for (const dificultad of DIFICULTADES) {
         const [min, max] = PAR_DE[dificultad]

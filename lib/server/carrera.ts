@@ -13,6 +13,7 @@
  * one lands, the others re-read and apply theirs on top.
  */
 
+import { alDiaConElDiccionario } from './diccionario'
 import {
   type EstadoCarrera,
   type IntentoBase,
@@ -85,7 +86,8 @@ export function arbitroDeCarrera<I extends IntentoBase, V>(juego: {
   type Resultado = ResultadoDeCarrera<V>
 
   async function abrir(codigo: string, secreto: string) {
-    const fila = await cargar(codigo)
+    // The panel's edits to the dictionary (Phase 147), before any word is checked.
+    const [fila] = await Promise.all([cargar(codigo), alDiaConElDiccionario()])
     if (!fila) return { ok: false as const, code: 'NO_EXISTE' as const }
     if (fila.juego !== juego.id) return { ok: false as const, code: 'OTRO_JUEGO' as const }
     if (!fila.estado) return { ok: false as const, code: 'NO_REPARTIDA' as const }
