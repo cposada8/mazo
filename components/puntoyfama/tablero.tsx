@@ -11,6 +11,8 @@
  * guess shakes; a number got is said, then the next one opens.
  */
 
+import { sonar } from '@/lib/sonido'
+import { InterruptorDeSonido } from '@/components/sonido'
 import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
@@ -129,7 +131,9 @@ export function TableroPuntoYFama({
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
   useEffect(() => {
-    if (haySacudida) vibrar(VIBRA_NO)
+    if (!haySacudida) return
+    vibrar(VIBRA_NO)
+    sonar('error')
   }, [sacudida, haySacudida])
 
   // «Cada uno pone uno»: until every number is in, only yours to write.
@@ -196,6 +200,13 @@ export function TableroPuntoYFama({
     setTimeout(() => setLlegando(null), (digitos + 1) * MS_POR_MARCA + 300)
     const despues = respuesta.mesa.vista.propio
     const terminado = despues && despues.terminadas.length > antes ? despues.terminadas[antes] : null
+    // A knock per mark as it lands — puntos, then famas, higher — or one low for «nada» (Phase 151).
+    const marcas = (terminado ? terminado.intentos.at(-1) : despues?.intentos[fila]) ?? null
+    if (marcas) {
+      const tonos = [...Array<number>(marcas.puntos).fill(1), ...Array<number>(marcas.famas).fill(2)]
+      ;(tonos.length > 0 ? tonos : [0]).forEach((tono, k) => sonar('ficha', { en: (k + 1) * MS_POR_MARCA, tono }))
+    }
+    if (terminado) sonar(terminado.acertada ? 'acierto' : 'fallo', { en: (digitos + 1) * MS_POR_MARCA + 150 })
     if (terminado) {
       setCierre(terminado)
       if (terminado.acertada) vibrar(VIBRA_SI)
@@ -209,6 +220,7 @@ export function TableroPuntoYFama({
       if (lapiz && valor === 'ENVIAR' && !poniendo) return setLapiz(false)
       if (lapiz && !poniendo && /^\d$/.test(valor)) return marcar(valor)
       if (valor === 'ENVIAR') return void enviar()
+      sonar('tecla')
       if (valor === 'BORRAR') return setEscritura(borrar)
       if (valor === 'IZQUIERDA') return setEscritura((e) => mover(e, e.cursor === null ? cursorDe(e) : e.cursor - 1))
       if (valor === 'DERECHA') return setEscritura((e) => mover(e, cursorDe(e) + 1))
@@ -436,6 +448,7 @@ export function HojaDeReglas({ reglas, onCerrar }: { reglas: ReactNode; onCerrar
       )}
     >
       <div className="flex flex-col gap-6">
+        <InterruptorDeSonido />
         <div className="bg-card rounded-lg border p-4">
           <h3 className="rotulo mb-2">Las marcas</h3>
           <Leyenda />

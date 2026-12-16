@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -57,6 +57,8 @@ import { ordenarGaleria } from '@/lib/galeria'
 import { useIdentidad } from '@/components/identidad'
 import { useEscape } from '@/components/capa'
 import { Hoja } from '@/components/hoja'
+import { InterruptorDeSonido } from '@/components/sonido'
+import { sonar } from '@/lib/sonido'
 import { BotonDeBaraja, SEGUNDOS, recordarBaraja } from './ajustes'
 import type { useMesa } from './useMesa'
 import { usePartida } from './usePartida'
@@ -196,6 +198,15 @@ export function Tablero({
   }
 
   const { partida, vista: ronda, esTuTurno, aviso, resumen } = juego
+
+  // Sounds (Phase 151): your turn arriving, and a ronda ending — on the
+  // change, not on coming back to a table already there.
+  const antes = useRef({ turno: esTuTurno, resumen: Boolean(resumen) })
+  useEffect(() => {
+    if (esTuTurno && !antes.current.turno) sonar('turno')
+    if (resumen && !antes.current.resumen) sonar('fin')
+    antes.current = { turno: esTuTurno, resumen: Boolean(resumen) }
+  }, [esTuTurno, resumen])
 
   /**
    * One partida finished is the guide's whole job done, so it puts itself
@@ -606,6 +617,8 @@ function MenuDePartida({
               className="size-4 shrink-0 accent-amber-600"
             />
           </label>
+
+          <InterruptorDeSonido className="bg-transparent border-input hover:bg-accent rounded-md" />
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-3">

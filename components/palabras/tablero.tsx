@@ -13,6 +13,8 @@
  * player's view, which the server built.
  */
 
+import { sonar } from '@/lib/sonido'
+import { InterruptorDeSonido } from '@/components/sonido'
 import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
@@ -152,7 +154,9 @@ export function TableroPalabras({
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
   useEffect(() => {
-    if (haySacudida) vibrar(VIBRA_NO)
+    if (!haySacudida) return
+    vibrar(VIBRA_NO)
+    sonar('error')
   }, [sacudida, haySacudida])
 
   // «Cada uno pone una»: until every word is in, there is no race to show —
@@ -241,6 +245,10 @@ export function TableroPalabras({
       despues && despues.terminadas.length > antes ? despues.terminadas[antes] : null
     if (terminada) setCierre(terminada)
     if (terminada?.acertada) setTimeout(() => vibrar(VIBRA_SI), largo * MS_POR_FICHA)
+    // Each tile knocks as it turns, by its mark; then right or wrong (Phase 151).
+    const colores = (terminada ? terminada.intentos.at(-1) : despues?.intentos[fila])?.colores
+    colores?.forEach((color, i) => sonar('ficha', { en: i * MS_POR_FICHA + MS_POR_FICHA / 2, tono: RANGO[color] }))
+    if (terminada) sonar(terminada.acertada ? 'acierto' : 'fallo', { en: largo * MS_POR_FICHA + 150 })
     setVolteando(fila)
     setTimeout(() => setVolteando(null), largo * MS_POR_FICHA + 350)
     if (terminada) {
@@ -261,6 +269,7 @@ export function TableroPalabras({
     (valor: string) => {
       if (!puedeEscribir) return
       if (valor === 'ENVIAR') return void enviar()
+      sonar('tecla')
       if (valor === 'BORRAR') return setEscritura(borrar)
       if (valor === 'IZQUIERDA') return setEscritura((e) => mover(e, e.cursor === null ? cursorDe(e) : e.cursor - 1))
       if (valor === 'DERECHA') return setEscritura((e) => mover(e, cursorDe(e) + 1))
@@ -491,6 +500,7 @@ export function TableroPalabras({
             </button>
           )}
         >
+          <InterruptorDeSonido className="mb-5" />
           <ComoSeJuegaPalabras />
         </Hoja>
       )}

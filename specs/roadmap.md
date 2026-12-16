@@ -5324,9 +5324,27 @@ proposals. Done in the order 153, 152, 151, 150: shortest first.*
 Cards that travel with weight, a «te toca» that arrives, the end of a ronda
 and of the partida celebrated before the marcador.
 
-### Phase 151 — Sounds
+### Phase 151 — Sounds ✅
 Short and quiet, in every game — a key, a tile turning, right, wrong — with
 a switch to silence them. Not in el Mentiroso (left alone).
+
+- **Made on the spot** with Web Audio (`lib/sonido.ts`): no files, nothing
+  to license, quiet (the whole mix at 0.16).
+- **Palabras:** a click per key; each tile knocks as it turns, lower for
+  grey, higher for green; a rising chime for a word found, two falling
+  notes for one missed; a double low thud for a refusal.
+- **Punto y Fama** (race and duel): a knock per mark as it lands, puntos
+  then famas higher, one low for «nada»; the same chime, fall and thud.
+- **Camino:** a click per key, a rising tick per step taken, the chime at
+  the goal, the thud for a refused step.
+- **Carioca:** a card lands with a soft slap; your turn arrives with two
+  notes; the end of a ronda with four.
+- **The switch:** in every game's «Cómo se juega», in Carioca's menu and in
+  the header's «Pantalla» — one choice, kept in this browser; on by
+  default. Nothing plays in a hidden tab.
+
+**Done.** Tested (`__tests__/app/sonido.test.ts`); a Palabras race played in
+the browser made 22 notes and no error. On dev. No SQL.
 
 ### Phase 152 — The rules as sheets ✅
 «Cómo se juega» rises from the bottom over the game, which stays in view

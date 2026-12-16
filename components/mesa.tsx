@@ -24,6 +24,7 @@
 
 'use client'
 
+import { sonar } from '@/lib/sonido'
 import { Check, Layers, Lightbulb, Lock } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Arrastre, useArrastre } from '@/components/arrastre'
@@ -919,6 +920,9 @@ function CartaViajera({ viaje }: { viaje: Viaje }) {
         el.style.opacity = '0'
       }),
     )
+    // It lands with a sound (Phase 151).
+    const ms = viaje.ms ?? MS_DE_VIAJE
+    sonar('carta', { en: Math.round(ms * 0.85) })
     return () => cancelAnimationFrame(marco)
   }, [viaje])
 

@@ -11,6 +11,8 @@
  * is this player's view, built by the server.
  */
 
+import { sonar } from '@/lib/sonido'
+import { InterruptorDeSonido } from '@/components/sonido'
 import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network } from 'lucide-react'
@@ -171,6 +173,11 @@ function Tablero({
 
   const puedeEscribir = Boolean(propio && actual) && empezo && !termine && !enviando && !cierre && !verReglas && capaGrafo === null
   const avisoDelServidor = error && tic.local - error.vez < 1800 ? mensajeDeCamino(error.code) || error.texto : null
+  // A refused step sounds as it shakes (Phase 151).
+  const vezDelError = error?.vez ?? 0
+  useEffect(() => {
+    if (vezDelError) sonar('error')
+  }, [vezDelError])
 
   const enviarPalabra = useCallback(
     async (palabra: string) => {
@@ -182,10 +189,12 @@ function Tablero({
         | null
       if (!r?.ok) return
       const despues = r.mesa.vista.propio
+      // A step lands; the goal rings (Phase 151).
       if (despues && despues.terminadas.length > antes) {
+        sonar('acierto')
         setCierre(despues.terminadas[antes])
         setTimeout(() => setCierre(null), MS_FIN_DE_CAMINO)
-      }
+      } else sonar('paso')
     },
     [propio, onEnviar],
   )
@@ -199,6 +208,7 @@ function Tablero({
         if (palabra === fila.base) return
         return void enviarPalabra(palabra)
       }
+      sonar('tecla')
       if (valor === 'BORRAR') return setFila((f) => ({ ...f, letras: base }))
       if (valor === 'IZQUIERDA') return setFila((f) => ({ ...f, cursor: Math.max(0, f.cursor - 1) }))
       if (valor === 'DERECHA') return setFila((f) => ({ ...f, cursor: Math.min(base.length - 1, f.cursor + 1) }))
@@ -363,6 +373,7 @@ function Tablero({
 
       {verReglas && (
         <Hoja titulo="Cómo se juega" detalle="Camino de palabras" onCerrar={cerrarReglas}>
+          <InterruptorDeSonido className="mb-5" />
           {reglas}
         </Hoja>
       )}
