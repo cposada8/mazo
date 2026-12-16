@@ -1,8 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* A trial palette, off unless chosen: see the file. */
-@import "./paleta-sangre.css";
 
 @custom-variant dark (&:is(.dark *));
 
