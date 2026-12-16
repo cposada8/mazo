@@ -14,6 +14,7 @@ import { buscarCamino } from '@/lib/engine/camino/busqueda'
 import { esLargoCamino, LARGOS_CAMINO } from '@/lib/engine/camino/opciones'
 import { aceptadasDe, normalizar } from '@/lib/engine/comun/diccionario/listas'
 import { COOKIE_DEL_PANEL, claveCorrecta } from '@/lib/server/panel'
+import { alDiaConElDiccionario } from '@/lib/server/diccionario'
 
 export type RespuestaDeBusqueda =
   | { readonly mensaje: string }
@@ -31,6 +32,7 @@ export async function buscar(desde: string, hasta: string): Promise<RespuestaDeB
   if (!esLargoCamino(largo)) {
     return { mensaje: `Las palabras deben tener ${LARGOS_CAMINO.join(', ').replace(/, (\d+)$/, ' o $1')} letras.` }
   }
+  await alDiaConElDiccionario()
   const palabras = aceptadasDe(largo)
   for (const palabra of [de, a]) {
     if (!palabras.has(palabra)) return { mensaje: `${palabra} no está en la lista de palabras.` }

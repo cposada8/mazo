@@ -5247,8 +5247,51 @@ eight 75 486 → 16 061. Every answer kept; Camino still deals 20 ladders
 at every length and difficulty. Tested (`__tests__/engine/diccionario.test.ts`).
 On dev.
 
+### Phase 147 — The words, in the panel ✅
+*The owner, 2026-12-15: «agregues la lista de excluidas al panel. Así yo
+puedo mirar e incluir yo mismo lo que queda excluido.»*
+
+- **«Las palabras» in the panel** (`/panel/palabras`, behind the key): look
+  a word up and see where it stands — a common word (always in), in play,
+  taken out by the cleaning, taken out by hand in code, or in no list.
+- **Keep it out or let it in,** with a reason if wanted. A word in no list
+  can be added too. A common word cannot be kept out: ladders and secret
+  words come from them.
+- **Decided by hand:** the panel's edits and `excluidas.ts`, each with its
+  reason and one tap to reverse it.
+- **What the cleaning took out,** browsed by length and first letters, a
+  tap to look at one and bring it back.
+- **No deploy:** the edits live in the database (`AjusteDePalabra`) and are
+  laid over the lists in code; every instance reads them at most every 15
+  seconds, and Camino's graphs are rebuilt when they change.
+
+**Done.** `prisma/sql/147-ajustes-de-palabras.sql` (additive) applied to
+`mazo-dev`; `mazo` takes it before the release. `lib/server/diccionario.ts`;
+the words the cleaning took out kept in `retiradas-{4..8}.ts`, loaded only
+by the panel. Tested (`__tests__/server/diccionario.test.ts`), and walked
+through in the browser. On dev.
+
+### Phase 148 — Camino with seven letters
+*The owner, 2026-12-15: «que el juego de camino de palabras pueda ir hasta
+palabras de longitud 7. Eso no está aún y lo quiero.»*
+
+- **7 among the lengths** in the lobby: 4, 5, 6 or 7.
+- **The catch, measured on the cleaned dictionary:** seven-letter words
+  hang together poorly. Of the 1 348 common seven-letter words, 1 037 have
+  a neighbour, but the largest connected group holds only 104 of them
+  (2 437 words in all) — six letters has 607. CANTERA → CARTERA is a
+  ladder; PALOMAS → PALABRA and CASTIGO → CANTADO are not. So what to
+  build first is how start and goal are chosen at seven: only pairs with a
+  path, from that group and the smaller ones, and whether frequent
+  accepted words (not only the common list) may be a start or a goal.
+- **Difficulty at seven** may need its own bands, and a race of 20 ladders
+  may not have 20 distinct ones — measure before promising.
+- Camino a dos at seven: both words must be in the same group, or the
+  «no hay camino» alert will be the usual answer — the same rule, said.
+- The specs' «Seven and more are too patchy» (`camino-rules.md`) changes.
+
 ### Proposed, waiting for the owner's word
-- **Phase 147 — Carioca: the table tells it.** Cards that travel with
+- **Phase 149 — Carioca: the table tells it.** Cards that travel with
   weight, a «te toca» that arrives, the end of a ronda and of the partida
   celebrated before the marcador.
 - **Sounds,** short and quiet, in every game — a key, a tile turning, right,

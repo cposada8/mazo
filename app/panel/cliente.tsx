@@ -136,6 +136,10 @@ export function Panel({
           Buscar un camino
           <span className="text-muted-foreground"> — la búsqueda en anchura entre dos palabras, paso a paso</span>
         </Link>
+        <Link href="/panel/palabras" className="w-fit underline underline-offset-2">
+          Las palabras
+          <span className="text-muted-foreground"> — qué queda fuera del diccionario, y devolver o sacar una</span>
+        </Link>
         <Link href="/panel/comodines" className="w-fit underline underline-offset-2">
           Los comodines
           <span className="text-muted-foreground"> — subir y borrar fotos de la galería</span>

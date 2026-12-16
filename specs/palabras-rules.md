@@ -54,7 +54,9 @@ wins.
     dictionary's attic** (the owner, 2026-12-15, on finding ACLLA): a word
     stays only if it is an answer or appears at least 10 times in the
     Spanish subtitles counted by FrequencyWords (CC BY-SA 4.0); names and
-    typos that slip through are taken out by hand (`excluidas.ts`).
+    typos that slip through are taken out by hand (`excluidas.ts`). The
+    owner looks words up, keeps them out or lets them in from the panel
+    (`/panel/palabras`, Phase 147) — never a common word out.
 - **The bag** is n answers drawn **without repetition** from the partida's
   seed, so the same seed always draws the same words in the same order.
 - **n is chosen at creation** (Mazo's call: **3, 5, 10, 15 or 20**,

@@ -12,7 +12,7 @@
  * Server only: it holds the word lists.
  */
 
-import { aceptadasDe, respuestasDe } from '../comun/diccionario/listas'
+import { aceptadasDe, respuestasDe, versionDelDiccionario } from '../comun/diccionario/listas'
 
 export type Grafo = {
   readonly largo: number
@@ -22,9 +22,16 @@ export type Grafo = {
 }
 
 const grafos = new Map<number, Grafo>()
+/** The dictionary's version the graphs were built on (Phase 147): the panel may change the lists. */
+let construidosCon = versionDelDiccionario()
 
-/** The graph of one length, built once per process. */
+/** The graph of one length, built once per process — again when the panel changes the lists. */
 export function grafoDe(largo: number): Grafo {
+  if (construidosCon !== versionDelDiccionario()) {
+    grafos.clear()
+    hastaLaMetaGuardadas.clear()
+    construidosCon = versionDelDiccionario()
+  }
   let grafo = grafos.get(largo)
   if (grafo) return grafo
   const palabras = aceptadasDe(largo)
