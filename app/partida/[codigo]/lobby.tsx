@@ -1098,7 +1098,9 @@ function AjustesCamino({
             ? 'Como el ejemplo de Carroll: CASA, COSA, COTA.'
             : partida.largo === 6
               ? 'Caminos más largos, con palabras más raras en Difícil.'
-              : 'Las que más se conectan entre sí.'
+              : partida.largo === 7
+                ? 'Las más largas: muchos caminos pasan por participios, CONTADO, CANTADO.'
+                : 'Las que más se conectan entre sí.'
         }
         opciones={LARGOS_CAMINO}
         valor={(LARGOS_CAMINO as readonly number[]).includes(partida.largo) ? (partida.largo as (typeof LARGOS_CAMINO)[number]) : 5}

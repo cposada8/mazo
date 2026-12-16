@@ -5271,24 +5271,30 @@ the words the cleaning took out kept in `retiradas-{4..8}.ts`, loaded only
 by the panel. Tested (`__tests__/server/diccionario.test.ts`), and walked
 through in the browser. On dev.
 
-### Phase 148 — Camino with seven letters
+### Phase 148 — Camino with seven letters ✅
 *The owner, 2026-12-15: «que el juego de camino de palabras pueda ir hasta
-palabras de longitud 7. Eso no está aún y lo quiero.»*
+palabras de longitud 7. Eso no está aún y lo quiero.» Then: «implementa el
+camino a longitud 7.»*
 
-- **7 among the lengths** in the lobby: 4, 5, 6 or 7.
-- **The catch, measured on the cleaned dictionary:** seven-letter words
-  hang together poorly. Of the 1 348 common seven-letter words, 1 037 have
-  a neighbour, but the largest connected group holds only 104 of them
-  (2 437 words in all) — six letters has 607. CANTERA → CARTERA is a
-  ladder; PALOMAS → PALABRA and CASTIGO → CANTADO are not. So what to
-  build first is how start and goal are chosen at seven: only pairs with a
-  path, from that group and the smaller ones, and whether frequent
-  accepted words (not only the common list) may be a start or a goal.
-- **Difficulty at seven** may need its own bands, and a race of 20 ladders
-  may not have 20 distinct ones — measure before promising.
-- Camino a dos at seven: both words must be in the same group, or the
-  «no hay camino» alert will be the usual answer — the same rule, said.
-- The specs' «Seven and more are too patchy» (`camino-rules.md`) changes.
+- **7 among the lengths** in the lobby: 4, 5, 6 or 7, with its line
+  («Las más largas: muchos caminos pasan por participios»).
+- **The worry, measured, was smaller than it looked:** the largest piece
+  of the seven-letter graph holds only 104 common words, but the other
+  pieces hold many more. Counting every ladder the dealer could make
+  (par within the difficulty, at most two uncommon words on the best
+  path): 2 194 at fácil, 1 818 at media, 1 012 at difícil — fewer than six
+  letters' 5 756 / 5 968 / 3 056, plenty for a race of 40 «contra reloj»,
+  dealt in milliseconds. Many ladders walk through participles
+  (TENTADO → MENTADO → MONTADO → CONTADO → CANTADO → CAPTADO → RAPTADO).
+  The dealer needed no change.
+- **The tiles step down at seven** so a 360 px phone holds the word
+  (the big row would have been 384 px).
+- Camino a dos and «Buscar un camino» take seven too; at seven, two words
+  often have no path between them, and the alert says so as always.
+
+**Done.** `LARGOS_CAMINO` gains 7; the lobby, the tiles, the specs. Tested
+(dealing at seven, at every difficulty), and a seven-letter race walked
+in the browser at 360 px. On dev. No SQL.
 
 ### Proposed, waiting for the owner's word
 - **Phase 149 — Carioca: the table tells it.** Cards that travel with

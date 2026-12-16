@@ -23,10 +23,14 @@ scored like golf — steps over par.
 
 ## The words
 
-- **4, 5 or 6 letters**, the host's choice (the owner, 2026-12-04). Four
+- **4, 5, 6 or 7 letters**, the host's choice (the owner, 2026-12-04;
+  seven since Phase 148, 2026-12-15). Four
   is Carroll's own length, with a list of its own; five holds together
-  best; six makes longer ladders and, at difícil, odd words. Seven and
-  more are too patchy and are left out.
+  best; six makes longer ladders and, at difícil, odd words. Seven hangs
+  in several pieces, each with enough common words to deal 40 ladders at
+  every difficulty, many through participles (CONTADO → CANTADO); in
+  Camino a dos at seven, «no hay camino» comes more often. Eight is too
+  patchy and is left out.
 - **Start and goal** are always common words: Palabras' answers of that
   length.
 - **A step** may be any real word: Palabras' accepted words of that
