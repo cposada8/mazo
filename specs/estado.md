@@ -1,6 +1,6 @@
 # Project status — pick up here
 
-Last updated after Phase 142, on dev — the redesign (Phases 137–142): Mazo's own look, the audit, the games as rooms you touch, Carioca's table and your side of it upright. Production is v2.12.0 (Phase 136, «Buscar un camino»); the redesign is not released yet.
+Last updated after v2.13.0 — the redesign (Phases 137–142) in production: Mazo's own look, the audit, the games as rooms you touch, Carioca's table and your side of it upright, and the home page's cards (Carioca's dark deck, every card a 3·2·3, Punto y Fama's 023).
 
 Read this first, then `mission.md` for the why, `carioca-rules.md` for the game,
 `tech-stack.md` for the stack, and `roadmap.md` for what comes next. This file is
@@ -19,13 +19,12 @@ Carioca (finished as a game since Milestone 7), el Mentiroso (**on hold —
 not to be touched; the owner may take it off the list**), Palabras, Punto y
 Fama and Camino de palabras — against bots and people, refereed by the
 server, with a door (guest or Clerk) and statistics for the word and number
-games. Production is **v2.12.0**.
+games. Production is **v2.13.0**.
 
-**On dev and not released: the redesign** (Phases 137–142, asked for on
-2026-12-15) — one look for the whole site, the games as full-screen rooms
+**The redesign is in production as v2.13.0** (Phases 137–142, asked for
+and released on 2026-12-15) — one look for the whole site, the games as full-screen rooms
 with tiles and keys that press, Carioca's room and felt, and its hand and
-buttons fitting upright. No SQL. It goes to production on the owner's word,
-with `npm run publicar` (a minor: it is new).
+buttons fitting upright. No SQL.
 
 **What is deliberately not done**, and stays that way until somebody asks:
 the *After* list in `roadmap.md`, the stronger bot's missing components
@@ -298,10 +297,9 @@ forwards dev to main so dev knows the number it builds on. Vercel deploys
 
 ## What comes next
 
-**Next — the redesign to production** (Phases 137–142, on dev), when the
-owner says so: no SQL, `npm run publicar`. After it, whichever of
-`roadmap.md`'s *Proposed, waiting for the owner's word* the owner picks —
-Carioca's Phase 143 first, if asked.
+**The redesign, Phases 137–142, released as v2.13.0 on 2026-12-15.** No
+SQL. Next is whichever of `roadmap.md`'s *Proposed, waiting for the owner's
+word* the owner picks — Carioca's Phase 143 first, if asked.
 
 **Production got Punto y Fama in v2.4.0** (2026-11-16), with Palabras'
 penalty, wait, chained words and sum of tries, and Carioca's mid-partida
