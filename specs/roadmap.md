@@ -5191,8 +5191,8 @@ colours over it; a ladder not ended offers no search; tested.
 - **No path:** both are told so, and **each one types another word**;
   again until a pair has a path.
 - **To settle (defaults, for the owner to correct):** one ladder per
-  partida, or as many as the host chose, each one a new pair; humans
-  only — no bot seat; the same word on both sides is refused; the
+  partida, or as many as the host chose, each one a new pair; the same
+  word on both sides is refused; the
   winner is decided as in Camino's race (first to arrive, then fewer
   steps).
 
