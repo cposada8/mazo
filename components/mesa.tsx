@@ -641,7 +641,7 @@ export function Mano({
             />
           )}
           {esTuTurno && (
-            <span className="relative overflow-hidden rounded-full bg-amber-500 px-1.5 py-px text-[0.92em] font-semibold text-amber-950">
+            <span className="tu-turno-llega relative overflow-hidden rounded-full bg-amber-500 px-1.5 py-px text-[0.92em] font-semibold text-amber-950">
               {/* The badge empties left to right, the same countdown the
                   ring draws (Phase 36). */}
               {reloj && (
@@ -905,25 +905,51 @@ function CartaViajera({ viaje }: { viaje: Viaje }) {
     const a = desde.getBoundingClientRect()
     const b = hasta.getBoundingClientRect()
     const propia = el.getBoundingClientRect()
-
-    el.style.transform = `translate(${a.x + a.width / 2 - propia.width / 2 - caja.x}px, ${a.y - caja.y}px)`
-    el.style.opacity = '1'
-
-    // Two frames: one to paint the start, one to begin the trip.
-    const marco = requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const ms = viaje.ms ?? MS_DE_VIAJE
-        // The fade ends exactly on landing, when the move shows where it
-        // arrived: fading past it drew the card twice for a moment (Phase 60).
-        el.style.transition = `transform ${ms}ms ease-in-out, opacity ${Math.round(ms * 0.4)}ms ease-in ${Math.round(ms * 0.6)}ms`
-        el.style.transform = `translate(${b.x + b.width / 2 - propia.width / 2 - caja.x}px, ${b.y + b.height / 2 - propia.height / 2 - caja.y}px)`
-        el.style.opacity = '0'
-      }),
-    )
-    // It lands with a sound (Phase 151).
+    const x0 = a.x + a.width / 2 - propia.width / 2 - caja.x
+    const y0 = a.y - caja.y
+    const x1 = b.x + b.width / 2 - propia.width / 2 - caja.x
+    const y1 = b.y + b.height / 2 - propia.height / 2 - caja.y
     const ms = viaje.ms ?? MS_DE_VIAJE
+    // It lands with a sound (Phase 151).
     sonar('carta', { en: Math.round(ms * 0.85) })
-    return () => cancelAnimationFrame(marco)
+
+    // Without motion, no trip: the move shows where it arrived, as it always does.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || typeof el.animate !== 'function') return
+
+    /*
+     * With weight (Phase 150): the card is lifted off the pile — up in an
+     * arc, a little bigger and tilted the way it goes, its shadow longer —
+     * and set down, settling a hair below its size before it is still. The
+     * fade still ends exactly on landing (Phase 60): past it, the card
+     * would be drawn twice for a moment.
+     */
+    const distancia = Math.hypot(x1 - x0, y1 - y0)
+    const alto = Math.min(80, 18 + distancia * 0.22)
+    const giro = (x1 >= x0 ? 1 : -1) * Math.min(9, 3 + distancia / 60)
+    const vuelo = el.animate(
+      [
+        { transform: `translate(${x0}px, ${y0}px) rotate(0deg) scale(1)`, filter: 'drop-shadow(0 2px 2px rgb(0 0 0 / 0.35))', opacity: 1 },
+        {
+          offset: 0.5,
+          transform: `translate(${(x0 + x1) / 2}px, ${(y0 + y1) / 2 - alto}px) rotate(${giro}deg) scale(1.12)`,
+          filter: 'drop-shadow(0 16px 14px rgb(0 0 0 / 0.45))',
+          opacity: 1,
+        },
+        { offset: 0.65, opacity: 1 },
+        { offset: 0.9, transform: `translate(${x1}px, ${y1}px) rotate(0deg) scale(0.96)`, filter: 'drop-shadow(0 1px 1px rgb(0 0 0 / 0.3))' },
+        { transform: `translate(${x1}px, ${y1}px) rotate(0deg) scale(1)`, opacity: 0 },
+      ],
+      { duration: ms, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' },
+    )
+    // Where it lands gives under it, a little, and comes back.
+    const golpe = hasta.animate(
+      [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(3px) scale(0.97)' }, { transform: 'translateY(0) scale(1)' }],
+      { duration: 260, delay: Math.round(ms * 0.88), easing: 'ease-out', composite: 'add' },
+    )
+    return () => {
+      vuelo.cancel()
+      golpe.cancel()
+    }
   }, [viaje])
 
   return (

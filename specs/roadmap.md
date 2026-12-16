@@ -5320,9 +5320,29 @@ ways in the browser. On dev. No SQL.
 *The owner, 2026-12-15: «vamos con los puntos 1, 2, 3 y 4» — the four
 proposals. Done in the order 153, 152, 151, 150: shortest first.*
 
-### Phase 150 — Carioca: the table tells it
+### Phase 150 — Carioca: the table tells it ✅
 Cards that travel with weight, a «te toca» that arrives, the end of a ronda
 and of the partida celebrated before the marcador.
+
+- **Cards with weight:** a card no longer slides in a straight line. It
+  is lifted off the pile in an arc, a little bigger and tilted the way
+  it goes, its shadow longer, and set down settling a hair below its size;
+  where it lands gives under it and comes back. Same timing as before, so
+  the told sequence (Phases 58–60) is untouched; the fade still ends on
+  landing. Reduced motion: no trip.
+- **«Te toca» arrives:** when your turn comes — once the table has told
+  every move before it — «Te toca» drops onto the middle of the felt,
+  holds a breath and lifts away; the «Tu turno» badge by the hand pops in.
+  Ivory, not amber: no new yellow.
+- **The end, told before it is counted:** a ronda's end opens on who won,
+  dropped in with weight — confetti and the chime when it is you — then
+  the mesa as it was left, then the marcador. The partida's end the same,
+  bigger: a trophy, more confetti, «¡Ganaste la partida!» or who won.
+  A tap skips it.
+
+**Done.** Walked through in the browser at 412 × 892, shot mid-motion:
+cards in the air, «Te toca» landing, a ronda's end dropping in before the
+mesa. On dev. No SQL.
 
 ### Phase 151 — Sounds ✅
 Short and quiet, in every game — a key, a tile turning, right, wrong — with
