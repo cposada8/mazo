@@ -31,7 +31,7 @@ the *After* list in `roadmap.md`, the stronger bot's missing components
 ("Deferred: the components of a stronger bot"), a table of **two bots**
 that can stall trading the descarte — see *Open questions* — and what
 `roadmap.md` lists under *Proposed, waiting for the owner's word*
-(Carioca's Phase 144, sounds, the rules as sheets, the audit's leftovers).
+(Carioca's Phase 146, sounds, the rules as sheets, the audit's leftovers).
 
 The table below is Carioca's and el Mentiroso's first 81 phases; from 82
 on, `roadmap.md` is the list (Milestones 9–11 and what was asked for after
@@ -299,7 +299,7 @@ forwards dev to main so dev knows the number it builds on. Vercel deploys
 
 **The redesign, Phases 137–142, released as v2.13.0 on 2026-12-15.** No
 SQL. Next is whichever of `roadmap.md`'s *Proposed, waiting for the owner's
-word* the owner picks — Carioca's Phase 144 first, if asked.
+word* the owner picks — Camino's Phases 144 (the search on the race's graph) and 145 (Camino a dos: each one puts a word) first — the owner put them ahead of everything else.
 
 **Production got Punto y Fama in v2.4.0** (2026-11-16), with Palabras'
 penalty, wait, chained words and sum of tries, and Carioca's mid-partida

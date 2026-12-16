@@ -5151,8 +5151,57 @@ card height is capped by the width upright.
 **Done.** `components/ilustraciones.tsx`: one `CARTA_OSCURA` for every
 face on the door (near-black, the dark deck's red). On dev.
 
+## Asked for after v2.13.0 — first in line
+
+*The owner, 2026-12-15, prioritised ahead of everything proposed below:
+«me encantó la animación del bfs, así todos podrán tener eso disponible
+pero no usarlo para hacer trampa»; and a new way to play Camino between
+two.*
+
+### Phase 144 — The search, on the race's graph
+- **«Ver la búsqueda»** in every graph view of a race — the finish
+  table's «Ver el grafo» (Phases 132–133) — beside the replay: the
+  breadth-first search of Phase 136 between that ladder's two words,
+  played ring by ring until the first path is found, with its controls
+  (play, pause, ×4, a slider, the end).
+- **The players on it:** the paths of you and of the rivals whose
+  ladder is in your view drawn over the search, each in their colour
+  (`--jugador-1..3`, three at a time as in Phase 133); their words found
+  by the search carry that colour too, so where each one walked is seen
+  against everything the search opened.
+- **No cheating:** the same rule as the graph — only for a ladder already
+  ended for you, never mid-race; the rivals' paths only once ended for
+  them too.
+- **One search, two homes:** `/panel/camino` keeps its own; the drawing
+  (`components/camino/busqueda.tsx`) is shared, fed the ladder's words
+  instead of two typed ones.
+
+**Done when:** at 412×892, after a race of three, the finish table opens a
+ladder's search, plays to the path, and shows the three paths in their
+colours over it; a ladder not ended offers no search; tested.
+
+### Phase 145 — Camino a dos: each one puts a word
+- **A new mode of Camino, for exactly two players** (host and guest):
+  instead of drawn ladders, **each one types a word** of the length the
+  host chose, from the accepted list, without seeing the other's.
+- **The server checks the pair with the search:** if there is a path from
+  the host's word to the guest's, both are told **the length of the
+  shortest path** and play that ladder — **from the host's word to the
+  guest's** — as a race, by Camino's usual rules.
+- **No path:** both are told so, and **each one types another word**;
+  again until a pair has a path.
+- **To settle (defaults, for the owner to correct):** one ladder per
+  partida, or as many as the host chose, each one a new pair; humans
+  only — no bot seat; the same word on both sides is refused; the
+  winner is decided as in Camino's race (first to arrive, then fewer
+  steps).
+
+**Done when:** two browsers play a partida a dos: a pair with no path
+asks again, a pair with a path shows its length and races host → guest;
+tested.
+
 ### Proposed, waiting for the owner's word
-- **Phase 144 — Carioca: the table tells it.** Cards that travel with
+- **Phase 146 — Carioca: the table tells it.** Cards that travel with
   weight, a «te toca» that arrives, the end of a ronda and of the partida
   celebrated before the marcador.
 - **Sounds,** short and quiet, in every game — a key, a tile turning, right,
