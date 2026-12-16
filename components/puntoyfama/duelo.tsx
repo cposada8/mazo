@@ -9,6 +9,7 @@
  */
 
 import { CircleHelp, Lock, LogOut, Trophy } from 'lucide-react'
+import { sonar } from '@/lib/sonido'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Confeti, CuentaAtras, Hud, Reloj, formatoDeTiempo } from '@/components/carrera/comun'
 import {
@@ -86,12 +87,22 @@ export function TableroDuelo({
   const avisoDelServidor = error && tic.local - error.vez < 1800 ? error.texto : null
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
+  // Sounds (Phase 151): a refusal, and the end — won or not.
+  useEffect(() => {
+    if (haySacudida) sonar('error')
+  }, [sacudida, haySacudida])
 
   const poniendo = yo !== null && yo.secreto === null
   const esperandoAlOtro = yo?.secreto !== null && vista.inicio === null
   const empezo = vista.inicio !== null && tic.reloj >= vista.inicio
   const lotengo = yo?.terminoEn !== null && yo?.terminoEn !== undefined
   const fin = vista.resultado !== null
+  // Only when it changes here, not on coming back to a duel already solved.
+  const loteniaAntes = useRef(lotengo)
+  useEffect(() => {
+    if (lotengo && !loteniaAntes.current) sonar('acierto', { en: 300 })
+    loteniaAntes.current = lotengo
+  }, [lotengo])
   const puedeEscribir = !enviando && !fin && !verReglas && (poniendo || (empezo && !lotengo))
   // Marks and the note are for guessing their number, not for setting yours.
   const conApuntes = Boolean(apuntes) && !poniendo && !fin
@@ -118,7 +129,8 @@ export function TableroDuelo({
     if (!poniendo) {
       setLlegando(fila)
       setTimeout(() => setLlegando(null), 1200)
-    }
+      sonar('ficha', { en: 200, tono: 1 })
+    } else sonar('paso')
   }, [puedeEscribir, escritura, yo, poniendo, onPoner, onIntentar, digitos])
 
   const tecla = useCallback(
@@ -127,6 +139,7 @@ export function TableroDuelo({
       if (lapiz && conApuntes && valor === 'ENVIAR') return setLapiz(false)
       if (lapiz && conApuntes && /^\d$/.test(valor)) return marcar(valor)
       if (valor === 'ENVIAR') return void enviar()
+      sonar('tecla')
       if (valor === 'BORRAR') return setEscritura(borrar)
       if (valor === 'IZQUIERDA') return setEscritura((e) => mover(e, e.cursor === null ? cursorDe(e) : e.cursor - 1))
       if (valor === 'DERECHA') return setEscritura((e) => mover(e, cursorDe(e) + 1))

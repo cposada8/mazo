@@ -9,8 +9,9 @@
  * any tap closes it, so on a phone it is one tap in and one tap out.
  */
 
+import { useEscape } from '@/components/capa'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { X } from 'lucide-react'
 import type { CaraDeGaleria } from '@/lib/galeria'
 import { cn } from '@/lib/utils'
@@ -24,14 +25,8 @@ export function GaleriaDeComodines({
 }) {
   const [abierta, setAbierta] = useState<CaraDeGaleria | null>(null)
 
-  useEffect(() => {
-    if (!abierta) return
-    const alTeclear = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setAbierta(null)
-    }
-    window.addEventListener('keydown', alTeclear)
-    return () => window.removeEventListener('keydown', alTeclear)
-  }, [abierta])
+  // Escape closes the photo alone, not the layer the gallery sits in (Phase 153).
+  useEscape(abierta !== null, () => setAbierta(null))
 
   if (caras.length === 0) {
     return (

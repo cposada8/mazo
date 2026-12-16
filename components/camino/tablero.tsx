@@ -11,8 +11,11 @@
  * is this player's view, built by the server.
  */
 
+import { sonar } from '@/lib/sonido'
+import { InterruptorDeSonido } from '@/components/sonido'
+import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
-import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
+import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network } from 'lucide-react'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALTO_DE_TABLERO, CuentaAtras, Ficha, Hud, Progreso, Reloj, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
@@ -170,6 +173,11 @@ function Tablero({
 
   const puedeEscribir = Boolean(propio && actual) && empezo && !termine && !enviando && !cierre && !verReglas && capaGrafo === null
   const avisoDelServidor = error && tic.local - error.vez < 1800 ? mensajeDeCamino(error.code) || error.texto : null
+  // A refused step sounds as it shakes (Phase 151).
+  const vezDelError = error?.vez ?? 0
+  useEffect(() => {
+    if (vezDelError) sonar('error')
+  }, [vezDelError])
 
   const enviarPalabra = useCallback(
     async (palabra: string) => {
@@ -181,10 +189,12 @@ function Tablero({
         | null
       if (!r?.ok) return
       const despues = r.mesa.vista.propio
+      // A step lands; the goal rings (Phase 151).
       if (despues && despues.terminadas.length > antes) {
+        sonar('acierto')
         setCierre(despues.terminadas[antes])
         setTimeout(() => setCierre(null), MS_FIN_DE_CAMINO)
-      }
+      } else sonar('paso')
     },
     [propio, onEnviar],
   )
@@ -198,6 +208,7 @@ function Tablero({
         if (palabra === fila.base) return
         return void enviarPalabra(palabra)
       }
+      sonar('tecla')
       if (valor === 'BORRAR') return setFila((f) => ({ ...f, letras: base }))
       if (valor === 'IZQUIERDA') return setFila((f) => ({ ...f, cursor: Math.max(0, f.cursor - 1) }))
       if (valor === 'DERECHA') return setFila((f) => ({ ...f, cursor: Math.min(base.length - 1, f.cursor + 1) }))
@@ -361,17 +372,10 @@ function Tablero({
       )}
 
       {verReglas && (
-        <div className="bg-background/95 fixed inset-0 z-30 overflow-y-auto">
-          <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
-            <div className="flex items-center justify-between">
-              <h2 className="titulo text-3xl">Cómo se juega</h2>
-              <button type="button" onClick={() => cerrarReglas()} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-            {reglas}
-          </div>
-        </div>
+        <Hoja titulo="Cómo se juega" detalle="Camino de palabras" onCerrar={cerrarReglas}>
+          <InterruptorDeSonido className="mb-5" />
+          {reglas}
+        </Hoja>
       )}
     </main>
   )

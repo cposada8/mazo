@@ -14,6 +14,7 @@
  * the distances): this file holds no word list.
  */
 
+import { useEscape } from '@/components/capa'
 import { ExternalLink, Lightbulb, Pause, Play, X } from 'lucide-react'
 import { Estrella, useInteres } from '@/components/interes'
 import { useEffect, useMemo, useState } from 'react'
@@ -184,8 +185,35 @@ export function GrafoDeCamino({
           height={alto}
           viewBox={`0 0 ${ancho} ${alto}`}
           className="block"
-          role="img"
-          aria-label={`El grafo de ${inicio} a ${meta}, par ${par}`}
+          role="group"
+          aria-label={`El grafo de ${inicio} a ${meta}, par ${par}. Flechas para moverse entre palabras, Enter para ver una.`}
+          onKeyDown={(e) => {
+            // By keyboard (Phase 153): arrows go to the nearest word that way.
+            const direccion = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]
+            const desde = (e.target as Element).closest?.('[data-palabra]')?.getAttribute('data-palabra')
+            if (!direccion || !desde) return
+            const aqui = centro(desde)
+            if (!aqui) return
+            let mejor: string | null = null
+            let menor = Infinity
+            for (const n of nodos) {
+              const c = centro(n.palabra)
+              if (!c || n.palabra === desde) continue
+              const dx = c.x - aqui.x
+              const dy = c.y - aqui.y
+              const avance = dx * direccion[0] + dy * direccion[1]
+              if (avance <= 1) continue
+              // Ahead counts once; off to the side counts double.
+              const costo = avance + 2 * Math.abs(dx * direccion[1] + dy * direccion[0])
+              if (costo < menor) {
+                menor = costo
+                mejor = n.palabra
+              }
+            }
+            if (!mejor) return
+            e.preventDefault()
+            e.currentTarget.querySelector<SVGGElement>(`[data-palabra="${mejor}"]`)?.focus()
+          }}
         >
           {/* The rows: steps left to the goal — unnumbered while it is still being walked. */}
           {!red && Array.from({ length: completo.alto + 1 }, (_, i) => {
@@ -293,10 +321,28 @@ export function GrafoDeCamino({
                 key={n.palabra}
                 transform={`translate(${c.x - w / 2} ${c.y - ALTO_DE_FICHA / 2})`}
                 onClick={() => setElegida((e) => (e === n.palabra ? null : n.palabra))}
-                className="cursor-pointer"
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return
+                  e.preventDefault()
+                  setElegida((x) => (x === n.palabra ? null : n.palabra))
+                }}
+                className="nodo-grafo cursor-pointer outline-none"
                 role="button"
-                aria-label={n.palabra}
+                tabIndex={0}
+                data-palabra={n.palabra}
+                aria-pressed={elegida === n.palabra}
+                aria-label={[
+                  n.palabra,
+                  n.inicio ? 'el inicio' : n.meta ? 'la meta' : null,
+                  distancias && distancias[n.palabra] !== undefined && !n.meta
+                    ? `a ${distancias[n.palabra]} ${distancias[n.palabra] === 1 ? 'paso' : 'pasos'} de la meta`
+                    : null,
+                  callejon ? 'callejón' : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
               >
+                <rect x={-5} y={-5} width={w + 10} height={ALTO_DE_FICHA + 10} rx={17} fill="none" strokeWidth={2} className="anillo-de-foco" />
                 {aqui && paso < total && (
                   <rect x={-4} y={-4} width={w + 8} height={ALTO_DE_FICHA + 8} rx={16} fill="none" stroke={color.get(aqui[0])} strokeWidth={2} strokeOpacity={0.5} className="grafo-aqui" />
                 )}
@@ -362,7 +408,7 @@ export function GrafoDeCamino({
       </div>
 
       {elegidoNodo && (
-        <div className="bg-card flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-3 py-2 text-sm">
+        <div aria-live="polite" className="bg-card flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-3 py-2 text-sm">
           <span className="flex items-center gap-1.5">
             <Estrella palabra={elegidoNodo.palabra} />
             <span className="font-mono font-semibold">{elegidoNodo.palabra}</span>
@@ -499,11 +545,7 @@ export function VentanaDelGrafo({
   children: React.ReactNode
   onCerrar: () => void
 }) {
-  useEffect(() => {
-    const alPresionar = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar()
-    window.addEventListener('keydown', alPresionar)
-    return () => window.removeEventListener('keydown', alPresionar)
-  }, [onCerrar])
+  useEscape(true, onCerrar)
   return (
     <div className="bg-background fixed inset-0 z-30 overflow-y-auto" role="dialog" aria-modal>
       <div className="mx-auto flex max-w-lg flex-col gap-3 px-4 py-5">

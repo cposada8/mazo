@@ -10,7 +10,7 @@
 
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import type { PartidaDelPanel } from '@/lib/server/panel'
 import { NOMBRE_DE_JUEGO } from '@/lib/juegos'
 import { cn } from '@/lib/utils'
@@ -91,9 +91,13 @@ export function Panel({
           </form>
           {terminadas > 0 && (
             <form action={limpiarTerminadas}>
-              <button type="submit" className="bg-card hover:bg-accent rounded-md border px-2.5 py-1.5">
+              <Confirmado
+                pregunta={`¿Borrar ${terminadas === 1 ? 'la terminada' : `las ${terminadas} terminadas`}? No se puede deshacer.`}
+                si="Sí, borrar"
+                className="bg-card hover:bg-accent rounded-md border px-2.5 py-1.5"
+              >
                 Borrar {terminadas} terminada{terminadas === 1 ? '' : 's'}
-              </button>
+              </Confirmado>
             </form>
           )}
           <form action={salir}>
@@ -236,15 +240,53 @@ function Fila({ partida, ahora }: { partida: PartidaDelPanel; ahora: number }) {
       {!cerrada && (
         <form action={cerrar}>
           <input type="hidden" name="codigo" value={partida.codigo} />
-          <button
-            type="submit"
+          <Confirmado
+            pregunta={`¿Cerrar ${partida.codigo}? Quien esté jugando sale de la mesa.`}
+            si="Sí, cerrar"
             className="bg-card hover:bg-accent rounded-md border px-3 py-1.5 text-xs"
           >
             Cerrar
-          </button>
+          </Confirmado>
         </form>
       )}
     </li>
+  )
+}
+
+/**
+ * A button that asks once before it submits (Phase 153, from the audit):
+ * «Cerrar» and «Borrar terminadas» cannot be undone. The question appears in
+ * place of the button, with «Sí» and «No» — no browser dialog.
+ */
+function Confirmado({
+  pregunta,
+  si,
+  className,
+  children,
+}: {
+  pregunta: string
+  si: string
+  className: string
+  children: React.ReactNode
+}) {
+  const [preguntando, setPreguntando] = useState(false)
+  if (!preguntando) {
+    return (
+      <button type="button" onClick={() => setPreguntando(true)} className={className}>
+        {children}
+      </button>
+    )
+  }
+  return (
+    <span role="group" aria-label={pregunta} className="flex flex-wrap items-center gap-2 text-xs">
+      <span>{pregunta}</span>
+      <button type="submit" autoFocus className="bg-destructive rounded-md px-2.5 py-1.5 text-white">
+        {si}
+      </button>
+      <button type="button" onClick={() => setPreguntando(false)} className="text-muted-foreground underline">
+        No
+      </button>
+    </span>
   )
 }
 

@@ -11,10 +11,13 @@
  * guess shakes; a number got is said, then the next one opens.
  */
 
+import { sonar } from '@/lib/sonido'
+import { InterruptorDeSonido } from '@/components/sonido'
+import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
 import Link from 'next/link'
-import { CircleHelp, Delete, LogOut, Pencil, X } from 'lucide-react'
+import { CircleHelp, Delete, LogOut, Pencil } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CuentaAtras,
@@ -128,7 +131,9 @@ export function TableroPuntoYFama({
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
   useEffect(() => {
-    if (haySacudida) vibrar(VIBRA_NO)
+    if (!haySacudida) return
+    vibrar(VIBRA_NO)
+    sonar('error')
   }, [sacudida, haySacudida])
 
   // «Cada uno pone uno»: until every number is in, only yours to write.
@@ -195,6 +200,13 @@ export function TableroPuntoYFama({
     setTimeout(() => setLlegando(null), (digitos + 1) * MS_POR_MARCA + 300)
     const despues = respuesta.mesa.vista.propio
     const terminado = despues && despues.terminadas.length > antes ? despues.terminadas[antes] : null
+    // A knock per mark as it lands — puntos, then famas, higher — or one low for «nada» (Phase 151).
+    const marcas = (terminado ? terminado.intentos.at(-1) : despues?.intentos[fila]) ?? null
+    if (marcas) {
+      const tonos = [...Array<number>(marcas.puntos).fill(1), ...Array<number>(marcas.famas).fill(2)]
+      ;(tonos.length > 0 ? tonos : [0]).forEach((tono, k) => sonar('ficha', { en: (k + 1) * MS_POR_MARCA, tono }))
+    }
+    if (terminado) sonar(terminado.acertada ? 'acierto' : 'fallo', { en: (digitos + 1) * MS_POR_MARCA + 150 })
     if (terminado) {
       setCierre(terminado)
       if (terminado.acertada) vibrar(VIBRA_SI)
@@ -208,6 +220,7 @@ export function TableroPuntoYFama({
       if (lapiz && valor === 'ENVIAR' && !poniendo) return setLapiz(false)
       if (lapiz && !poniendo && /^\d$/.test(valor)) return marcar(valor)
       if (valor === 'ENVIAR') return void enviar()
+      sonar('tecla')
       if (valor === 'BORRAR') return setEscritura(borrar)
       if (valor === 'IZQUIERDA') return setEscritura((e) => mover(e, e.cursor === null ? cursorDe(e) : e.cursor - 1))
       if (valor === 'DERECHA') return setEscritura((e) => mover(e, cursorDe(e) + 1))
@@ -422,25 +435,27 @@ export function Leyenda({ className }: { className?: string }) {
 
 /** The ⓘ's sheet over a board: the legend first, then the whole of «Cómo se juega». */
 export function HojaDeReglas({ reglas, onCerrar }: { reglas: ReactNode; onCerrar: () => void }) {
+  // A sheet from the bottom since Phase 152.
   return (
-    <div className="bg-background animate-in fade-in fixed inset-0 z-50 overflow-y-auto">
-      <div className="mx-auto flex max-w-md flex-col gap-6 px-6 py-8">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold tracking-tight">Cómo se juega</h2>
-          <button type="button" onClick={onCerrar} aria-label="Cerrar las reglas" className="hover:bg-accent -mr-2 rounded-md p-2">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
+    <Hoja
+      titulo="Cómo se juega"
+      detalle="Punto y Fama"
+      onCerrar={onCerrar}
+      pie={(cerrar) => (
+        <button type="button" onClick={cerrar} className="boton w-full">
+          Volver
+        </button>
+      )}
+    >
+      <div className="flex flex-col gap-6">
+        <InterruptorDeSonido />
         <div className="bg-card rounded-lg border p-4">
           <h3 className="rotulo mb-2">Las marcas</h3>
           <Leyenda />
         </div>
         {reglas}
-        <button type="button" onClick={onCerrar} className="boton">
-          Volver
-        </button>
       </div>
-    </div>
+    </Hoja>
   )
 }
 

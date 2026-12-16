@@ -10,6 +10,7 @@
  * behind one button now, together.
  */
 
+import { InterruptorDeSonido } from '@/components/sonido'
 import { Popover } from '@base-ui/react/popover'
 import { SunMoon } from 'lucide-react'
 import Link from 'next/link'
@@ -66,6 +67,7 @@ function Pantalla() {
                 Más bajo de noche, más alto a pleno día.
               </p>
             </div>
+            <InterruptorDeSonido />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

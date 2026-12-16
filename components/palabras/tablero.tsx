@@ -13,6 +13,9 @@
  * player's view, which the server built.
  */
 
+import { sonar } from '@/lib/sonido'
+import { InterruptorDeSonido } from '@/components/sonido'
+import { Hoja } from '@/components/hoja'
 import { enUnCampo } from '@/lib/teclas'
 import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
 import { CircleHelp, Delete, LogOut, Table2, X } from 'lucide-react'
@@ -75,6 +78,18 @@ const VALOR: Record<Color, string> = {
   gris: 'oklch(0.45 0 0)',
 }
 const RANGO: Record<Color, number> = { gris: 0, amarillo: 1, verde: 2 }
+
+/** What a colour says, aloud (Phase 153): a screen reader hears the marks, not the paint. */
+const DICHO: Record<Color, string> = {
+  verde: 'en su lugar',
+  amarillo: 'en otro lugar',
+  gris: 'no está',
+}
+
+/** A scored try, read aloud: «PERRO: P en su lugar, E no está, …». */
+export function intentoDicho(palabra: string, colores: readonly Color[]): string {
+  return `${palabra}: ${[...palabra].map((letra, i) => `${letra} ${DICHO[colores[i]]}`).join(', ')}`
+}
 
 /**
  * The keyboard's own colours (the owner, 2026-11-15): a key not tried yet is
@@ -139,7 +154,9 @@ export function TableroPalabras({
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
   useEffect(() => {
-    if (haySacudida) vibrar(VIBRA_NO)
+    if (!haySacudida) return
+    vibrar(VIBRA_NO)
+    sonar('error')
   }, [sacudida, haySacudida])
 
   // «Cada uno pone una»: until every word is in, there is no race to show —
@@ -228,6 +245,10 @@ export function TableroPalabras({
       despues && despues.terminadas.length > antes ? despues.terminadas[antes] : null
     if (terminada) setCierre(terminada)
     if (terminada?.acertada) setTimeout(() => vibrar(VIBRA_SI), largo * MS_POR_FICHA)
+    // Each tile knocks as it turns, by its mark; then right or wrong (Phase 151).
+    const colores = (terminada ? terminada.intentos.at(-1) : despues?.intentos[fila])?.colores
+    colores?.forEach((color, i) => sonar('ficha', { en: i * MS_POR_FICHA + MS_POR_FICHA / 2, tono: RANGO[color] }))
+    if (terminada) sonar(terminada.acertada ? 'acierto' : 'fallo', { en: largo * MS_POR_FICHA + 150 })
     setVolteando(fila)
     setTimeout(() => setVolteando(null), largo * MS_POR_FICHA + 350)
     if (terminada) {
@@ -248,6 +269,7 @@ export function TableroPalabras({
     (valor: string) => {
       if (!puedeEscribir) return
       if (valor === 'ENVIAR') return void enviar()
+      sonar('tecla')
       if (valor === 'BORRAR') return setEscritura(borrar)
       if (valor === 'IZQUIERDA') return setEscritura((e) => mover(e, e.cursor === null ? cursorDe(e) : e.cursor - 1))
       if (valor === 'DERECHA') return setEscritura((e) => mover(e, cursorDe(e) + 1))
@@ -468,29 +490,19 @@ export function TableroPalabras({
       )}
 
       {verReglas && (
-        <div className="bg-background animate-in fade-in fixed inset-0 z-50 overflow-y-auto">
-          <div className="mx-auto flex max-w-md flex-col gap-6 px-6 py-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-semibold tracking-tight">Cómo se juega</h2>
-              <button
-                type="button"
-                onClick={() => cerrarReglas()}
-                aria-label="Cerrar las reglas"
-                className="hover:bg-accent -mr-2 rounded-md p-2"
-              >
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-            <ComoSeJuegaPalabras />
-            <button
-              type="button"
-              onClick={() => cerrarReglas()}
-              className="boton"
-            >
+        <Hoja
+          titulo="Cómo se juega"
+          detalle="Palabras"
+          onCerrar={cerrarReglas}
+          pie={(cerrar) => (
+            <button type="button" onClick={cerrar} className="boton w-full">
               Volver a la carrera
             </button>
-          </div>
-        </div>
+          )}
+        >
+          <InterruptorDeSonido className="mb-5" />
+          <ComoSeJuegaPalabras />
+        </Hoja>
       )}
 
       {(poniendo ? puestas.mia === null : !termine) && (
@@ -526,8 +538,14 @@ function Grilla({
   // Tiles as big as fit: by width for long words, by height on a short phone.
   const ancho = `min(${largo * 62}px, calc(100vw - 32px), calc((100dvh - 430px) / ${INTENTOS_POR_PALABRA} * ${largo}))`
   const filaActual = cierre ? -1 : intentos.length
+  const ultimo = intentos.at(-1)
 
   return (
+    <>
+    {/* The newest try, said once its tiles have turned (Phase 153). */}
+    <p className="sr-only" aria-live="polite">
+      {ultimo && volteando === null ? intentoDicho(ultimo.palabra, ultimo.colores) : ''}
+    </p>
     <div
       className="grid gap-2"
       style={{ width: ancho, gridTemplateRows: `repeat(${INTENTOS_POR_PALABRA}, 1fr)` }}
@@ -542,6 +560,10 @@ function Grilla({
             key={esActual ? `actual-${sacudida}` : fila}
             className={cn('grid gap-2', esActual && sacudida && 'palabras-sacudir')}
             style={{ gridTemplateColumns: `repeat(${largo}, 1fr)` }}
+            // A scored row is read as one line once its tiles have turned (Phase 153).
+            {...(intento && fila !== volteando
+              ? { role: 'group', 'aria-label': `Intento ${fila + 1}, ${intentoDicho(intento.palabra, intento.colores)}` }
+              : {})}
           >
             {Array.from({ length: largo }, (_, i) => {
               const letra = intento
@@ -557,6 +579,7 @@ function Grilla({
               return (
                 <Ficha
                   key={i}
+                  aria-hidden={intento && fila !== volteando ? true : undefined}
                   {...(tocable
                     ? {
                         type: 'button' as const,
@@ -594,6 +617,7 @@ function Grilla({
         )
       })}
     </div>
+    </>
   )
 }
 

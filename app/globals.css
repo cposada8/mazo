@@ -1129,3 +1129,65 @@
     max-width: 9rem;
   }
 }
+
+/* Camino's graph by keyboard (Phase 153): the focused word wears a ring. */
+.nodo-grafo .anillo-de-foco { stroke: transparent; }
+.nodo-grafo:focus-visible .anillo-de-foco { stroke: var(--ring); }
+
+/* The sheet (Phase 152): it rises with a little weight, and goes down quicker. */
+@keyframes hoja-sube { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes hoja-baja { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes hoja-fondo { from { opacity: 0; } to { opacity: 1; } }
+.hoja-sube { animation: hoja-sube 320ms cubic-bezier(0.22, 1.12, 0.36, 1) both; }
+.hoja-baja { animation: hoja-baja 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+.hoja-fondo { animation: hoja-fondo 240ms ease-out both; }
+.hoja-fondo-se-va { animation: hoja-fondo 200ms ease-in reverse both; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-sube, .hoja-baja, .hoja-fondo, .hoja-fondo-se-va { animation-duration: 1ms; }
+}
+
+/* Carioca, the table tells it (Phase 150). «Te toca» drops in with weight, holds, and lifts away. */
+@keyframes te-toca {
+  0% { opacity: 0; transform: translateY(-28px) scale(0.7); }
+  18% { opacity: 1; transform: translateY(4px) scale(1.06); }
+  28% { transform: translateY(0) scale(1); }
+  78% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+}
+.te-toca { animation: te-toca 1500ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+/* Without motion: there, then gone. */
+@keyframes te-toca-quieto { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+/* The badge by the hand pops in as the banner leaves. */
+@keyframes tu-turno-llega {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.tu-turno-llega { animation: tu-turno-llega 420ms cubic-bezier(0.3, 0.7, 0.3, 1.2) both; }
+@media (prefers-reduced-motion: reduce) {
+  .te-toca { animation: te-toca-quieto 1500ms linear both; }
+  .tu-turno-llega { animation: none; }
+}
+
+/* The end of a ronda and of a partida, told before the marcador (Phase 150). */
+@keyframes festejo-fondo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes festejo-titulo {
+  0% { opacity: 0; transform: translateY(-36px) scale(1.25); }
+  55% { opacity: 1; transform: translateY(5px) scale(0.97); }
+  75% { transform: translateY(-2px) scale(1.01); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes festejo-detalle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes festejo-trofeo {
+  0% { opacity: 0; transform: translateY(24px) scale(0.5) rotate(-12deg); }
+  60% { opacity: 1; transform: translateY(-6px) scale(1.12) rotate(4deg); }
+  100% { transform: none; }
+}
+.festejo-fondo { animation: festejo-fondo 260ms ease-out both; }
+.festejo-sale { animation: festejo-fondo 320ms ease-in reverse both; }
+.festejo-titulo { animation: festejo-titulo 640ms cubic-bezier(0.3, 0.7, 0.3, 1) 120ms both; }
+.festejo-detalle { animation: festejo-detalle 400ms ease-out 560ms both; }
+.festejo-trofeo { animation: festejo-trofeo 700ms cubic-bezier(0.3, 0.7, 0.3, 1.2) both; }
+@media (prefers-reduced-motion: reduce) {
+  .festejo-fondo, .festejo-sale, .festejo-titulo, .festejo-detalle, .festejo-trofeo { animation-duration: 1ms; animation-delay: 0ms; }
+}

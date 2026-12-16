@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +13,7 @@ import {
   Menu,
   Minimize,
   Spade,
+  Trophy,
 } from 'lucide-react'
 import { Carta } from '@/components/carta'
 import { Marcador } from '@/components/marcador'
@@ -55,6 +56,11 @@ import { CarasDeComodinProvider } from '@/components/caras'
 import { GaleriaDeComodines } from '@/components/galeria'
 import { ordenarGaleria } from '@/lib/galeria'
 import { useIdentidad } from '@/components/identidad'
+import { useEscape } from '@/components/capa'
+import { Hoja } from '@/components/hoja'
+import { InterruptorDeSonido } from '@/components/sonido'
+import { type Sonido, sonar } from '@/lib/sonido'
+import { Confeti } from '@/components/carrera/comun'
 import { BotonDeBaraja, SEGUNDOS, recordarBaraja } from './ajustes'
 import type { useMesa } from './useMesa'
 import { usePartida } from './usePartida'
@@ -195,6 +201,27 @@ export function Tablero({
 
   const { partida, vista: ronda, esTuTurno, aviso, resumen } = juego
 
+  /*
+   * «Te toca» arrives (Phase 150): when your turn comes, once the table has
+   * told everything before it — a bot's discard lands first, then it is you.
+   * On the change, not on coming back to a table already at your turn.
+   */
+  const teTocaAhora = esTuTurno && !juego.contando && !resumen
+  const [turnoVisto, setTurnoVisto] = useState(teTocaAhora)
+  const [teToca, setTeToca] = useState(0)
+  if (teTocaAhora !== turnoVisto) {
+    setTurnoVisto(teTocaAhora)
+    if (teTocaAhora) setTeToca((n) => n + 1)
+  }
+
+  // Sounds (Phase 151): your turn arriving, and a ronda ending.
+  const antes = useRef({ teToca, resumen: Boolean(resumen) })
+  useEffect(() => {
+    if (teToca !== antes.current.teToca) sonar('turno')
+    if (resumen && !antes.current.resumen) sonar('fin')
+    antes.current = { teToca, resumen: Boolean(resumen) }
+  }, [teToca, resumen])
+
   /**
    * One partida finished is the guide's whole job done, so it puts itself
    * away — and only if nobody ever touched the switch, which is why the
@@ -286,6 +313,7 @@ export function Tablero({
           cartasOscuras && 'cartas-oscuras',
         )}
       >
+        {teToca > 0 && <TeToca key={teToca} />}
         <Mesa
           // Drawn as it has been told (Phase 59): a move shows on the piles
           // and the mesa when its card lands, not a beat before.
@@ -481,6 +509,7 @@ function MenuDePartida({
   onSalir: () => void
 }) {
   const enPantallaCompleta = usePantallaCompleta()
+  useEscape(true, onCerrar)
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
@@ -603,6 +632,8 @@ function MenuDePartida({
               className="size-4 shrink-0 accent-amber-600"
             />
           </label>
+
+          <InterruptorDeSonido className="bg-transparent border-input hover:bg-accent rounded-md" />
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-3">
@@ -674,28 +705,20 @@ function Reglas({
   cartasOscuras: boolean
   onCerrar: () => void
 }) {
+  // A sheet from the bottom since Phase 152: the felt stays in view above it.
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border">
-        <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-          <h2 className="text-base font-semibold">Cómo se juega</h2>
-          <span className="text-muted-foreground text-xs">Carioca</span>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <ComoSeJuega cartasOscuras={cartasOscuras} />
-        </div>
-        <div className="flex justify-end border-t px-4 py-3">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Volver a la mesa
-          </button>
-        </div>
-      </div>
-    </div>
+    <Hoja
+      titulo="Cómo se juega"
+      detalle="Carioca"
+      onCerrar={onCerrar}
+      pie={(cerrar) => (
+        <button type="button" onClick={cerrar} className="bg-primary text-primary-foreground w-full rounded-md px-3 py-2 text-sm font-medium">
+          {'Volver a la mesa'}
+        </button>
+      )}
+    >
+      <ComoSeJuega cartasOscuras={cartasOscuras} />
+    </Hoja>
   )
 }
 
@@ -721,29 +744,18 @@ function Comodines({
   const caras = ordenarGaleria(galeria, enJuego)
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border">
-        <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-          <h2 className="text-base font-semibold">Los comodines</h2>
-          <span className="text-muted-foreground text-xs">
-            {caras.length} {caras.length === 1 ? 'cara' : 'caras'}
-          </span>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <GaleriaDeComodines caras={caras} />
-        </div>
-        <div className="flex justify-end border-t px-4 py-3">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Volver a la mesa
-          </button>
-        </div>
-      </div>
-    </div>
+    <Hoja
+      titulo="Los comodines"
+      detalle={`${caras.length} ${caras.length === 1 ? 'cara' : 'caras'}`}
+      onCerrar={onCerrar}
+      pie={(cerrar) => (
+        <button type="button" onClick={cerrar} className="bg-primary text-primary-foreground w-full rounded-md px-3 py-2 text-sm font-medium">
+          {'Volver a la mesa'}
+        </button>
+      )}
+    >
+      <GaleriaDeComodines caras={caras} />
+    </Hoja>
   )
 }
 
@@ -761,12 +773,8 @@ function PilaDeDescarte({
   const desdeArriba = [...cartas].reverse()
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-background max-h-full w-full max-w-md overflow-y-auto rounded-lg border p-4">
-        <p className="rotulo mb-3">
-          El descarte, de arriba hacia abajo · {cartas.length}
-        </p>
-        <div className="flex flex-wrap items-start gap-1.5">
+    <Hoja titulo="El descarte" detalle={`de arriba hacia abajo · ${cartas.length}`} onCerrar={onCerrar}>
+        <div className="flex flex-wrap items-start gap-1.5 pb-4">
           {desdeArriba.map((card, indice) => (
             <div key={card.id} className="relative">
               <Carta card={card} size="sm" />
@@ -778,18 +786,7 @@ function PilaDeDescarte({
             </div>
           ))}
         </div>
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Cerrar
-          </button>
-        </div>
-      </div>
-    </div>
+    </Hoja>
   )
 }
 
@@ -812,12 +809,8 @@ function HistorialDeRonda({
   const recientesPrimero = [...historia].reverse()
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border p-4">
-        <p className="rotulo mb-2">
-          Lo que ha pasado · lo último primero
-        </p>
-        <ol className="min-h-0 flex-1 overflow-y-auto text-sm">
+    <Hoja titulo="Lo que ha pasado" detalle="lo último primero" onCerrar={onCerrar}>
+        <ol className="text-sm">
           {recientesPrimero.length === 0 && (
             <li className="text-muted-foreground py-1">
               Todavía no pasa nada en esta ronda.
@@ -832,18 +825,7 @@ function HistorialDeRonda({
             </li>
           ))}
         </ol>
-        <div className="mt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={onCerrar}
-            autoFocus
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm"
-          >
-            Cerrar
-          </button>
-        </div>
-      </div>
-    </div>
+    </Hoja>
   )
 }
 
@@ -1066,6 +1048,83 @@ function Boton({
 }
 
 /**
+ * «Te toca» (Phase 150): it drops onto the middle of the felt with a little
+ * weight, holds a breath, and lifts away — the «Tu turno» badge by the hand
+ * is what stays. Keyed by the turn, so each one arrives anew; it never
+ * takes a tap.
+ */
+function TeToca() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+      <span className="te-toca titulo rounded-full bg-stone-100 px-6 py-2 text-3xl text-stone-900 shadow-[0_4px_0_rgb(0_0_0/0.35),0_14px_30px_rgb(0_0_0/0.45)]">
+        Te toca
+      </span>
+    </div>
+  )
+}
+
+/**
+ * The end, told before it is counted (Phase 150): who won drops onto the
+ * screen with weight — confetti when it is you, or at the end of a partida
+ * — holds, and lifts away onto the table and the marcador. A tap skips it.
+ */
+function Festejo({
+  titulo,
+  detalle,
+  rotulo,
+  confeti,
+  grande = false,
+  sonido,
+  onFin,
+}: {
+  titulo: string
+  detalle?: string
+  rotulo?: string
+  confeti: boolean
+  /** The end of a partida: bigger, longer, a trophy. */
+  grande?: boolean
+  sonido?: Sonido
+  onFin: () => void
+}) {
+  const [saliendo, setSaliendo] = useState(false)
+  const fin = useRef(onFin)
+  useEffect(() => {
+    fin.current = onFin
+  })
+  useEffect(() => {
+    if (sonido) sonar(sonido, { en: 350 })
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const sale = window.setTimeout(() => setSaliendo(true), quieto ? 1200 : grande ? 2600 : 1900)
+    return () => window.clearTimeout(sale)
+  }, [sonido, grande])
+  useEffect(() => {
+    if (!saliendo) return
+    const t = window.setTimeout(() => fin.current(), 320)
+    return () => window.clearTimeout(t)
+  }, [saliendo])
+
+  return (
+    <div
+      role="status"
+      onClick={() => setSaliendo(true)}
+      className={cn(
+        'sala fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center gap-3 px-6 text-center',
+        saliendo ? 'festejo-sale' : 'festejo-fondo',
+      )}
+    >
+      <div className="relative flex flex-col items-center gap-3">
+        {confeti && <Confeti piezas={grande ? 72 : 40} />}
+        {grande && <Trophy className="festejo-trofeo size-14 text-stone-100" aria-hidden />}
+        {rotulo && <p className="rotulo festejo-detalle text-tinta-suave">{rotulo}</p>}
+        <h1 className={cn('titulo festejo-titulo text-stone-50', grande ? 'text-5xl' : 'text-4xl')}>{titulo}</h1>
+        {detalle && <p className="festejo-detalle text-tinta-suave max-w-xs text-balance">{detalle}</p>}
+      </div>
+      <p className="festejo-detalle text-tinta-tenue absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] text-xs">Toca para seguir</p>
+    </div>
+  )
+}
+
+/**
  * A ronda has ended. Who went out, what it cost everyone, and where that leaves
  * the partida — held until whoever is at the phone says to deal the next one.
  */
@@ -1108,9 +1167,29 @@ function FinDeRonda({
   const [paso, setPaso] = useState<'mesa' | 'puntaje'>(
     resumen.mesa ? 'mesa' : 'puntaje',
   )
+  // Before the mesa and the score, the moment itself (Phase 150).
+  const [festejando, setFestejando] = useState(true)
+  const festejo = festejando && (
+    <Festejo
+      rotulo={resumen.contrato.nombre}
+      titulo={tablas ? 'Tablas' : ganaste ? '¡Ganaste la ronda!' : `Ganó ${nombres[resumen.ganador as number]}`}
+      detalle={
+        tablas
+          ? 'El mazo se agotó: nadie salió.'
+          : ganaste
+            ? 'Te quedaste sin cartas primero.'
+            : `Te quedaste con ${tuyos} punto${tuyos === 1 ? '' : 's'} en la mano.`
+      }
+      confeti={ganaste}
+      sonido={ganaste ? 'acierto' : undefined}
+      onFin={() => setFestejando(false)}
+    />
+  )
 
   if (paso === 'mesa' && resumen.mesa) {
     return (
+      <>
+      {festejo}
       <MesaFinal
         resumen={resumen}
         nombres={nombres}
@@ -1121,11 +1200,13 @@ function FinDeRonda({
         galeriaDeComodines={galeriaDeComodines}
         onSeguir={() => setPaso('puntaje')}
       />
+      </>
     )
   }
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-12">
+      {festejo}
       <div className="flex flex-col gap-2">
         <p className="rotulo">
           {resumen.contrato.nombre}
@@ -1313,9 +1394,22 @@ function FinDePartida({
 }) {
   const ganadores = partida.ganadores ?? []
   const ganaste = ganadores.includes(asiento)
+  // The partida's end is celebrated before its marcador (Phase 150).
+  const [festejando, setFestejando] = useState(true)
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-12">
+      {festejando && (
+        <Festejo
+          grande
+          rotulo={`Se acabaron los ${partida.config.contratos.length} contratos`}
+          titulo={ganaste ? '¡Ganaste la partida!' : `Gana${ganadores.length > 1 ? 'n' : ''} ${ganadores.map((seat) => nombres[seat]).join(' y ')}`}
+          detalle={ganaste ? 'Menos puntos que nadie.' : 'Menos puntos que nadie en la mesa.'}
+          confeti
+          sonido={ganaste ? 'acierto' : 'fin'}
+          onFin={() => setFestejando(false)}
+        />
+      )}
       <div className="flex flex-col gap-2">
         <h1 className="titulo text-4xl">
           {ganaste ? '¡Ganaste!' : 'Se acabó'}
