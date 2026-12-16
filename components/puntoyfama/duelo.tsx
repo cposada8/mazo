@@ -10,7 +10,7 @@
 
 import { CircleHelp, Lock, LogOut, Trophy } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { CuentaAtras, formatoDeTiempo } from '@/components/carrera/comun'
+import { Confeti, CuentaAtras, Hud, Reloj, formatoDeTiempo } from '@/components/carrera/comun'
 import {
   type Escritura,
   borrar,
@@ -155,40 +155,46 @@ export function TableroDuelo({
   const tiempo = vista.inicio !== null && empezo ? (yo?.terminoEn ?? tic.reloj - vista.inicio) : 0
 
   return (
-    <main className={cn('mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pt-1 pb-3', ALTO_DE_TABLERO)}>
-      <header className="flex items-center justify-between gap-3">
-        <span className="-ml-1 flex items-center gap-1">
-          <button type="button" onClick={onSalir} aria-label="Salir del duelo" className="text-muted-foreground hover:text-foreground p-1">
-            <LogOut className="size-4" aria-hidden />
-          </button>
-          {reglas && (
-            <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
-              <CircleHelp className="size-4" aria-hidden />
+    <main className={ALTO_DE_TABLERO}>
+      <Hud
+        izquierda={
+          <>
+            <button type="button" onClick={onSalir} aria-label="Salir del duelo" className="boton-hud">
+              <LogOut className="size-[18px]" aria-hidden />
             </button>
-          )}
-          {conApuntes && !lotengo && (
-            <BotonDeNota abierta={nota.abierta} onCambiar={nota.cambiar} conNota={notas.nota.trim() !== ''} />
-          )}
-        </span>
-        <div className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Duelo</span>
-          <span className="max-w-48 truncate text-sm font-semibold">contra {nombreRival}</span>
-        </div>
-        <div className="flex flex-col items-end leading-tight">
-          <span className="font-mono text-lg tabular-nums">{formatoDeTiempo(tiempo)}</span>
-          {yo?.secreto && (
-            <span className="text-muted-foreground flex items-center gap-1 text-xs">
-              <Lock className="size-3" aria-hidden /> tu número {yo.secreto}
-            </span>
-          )}
-        </div>
-      </header>
+            {reglas && (
+              <button type="button" onClick={() => setVerReglas(true)} aria-label="Cómo se juega" className="boton-hud">
+                <CircleHelp className="size-[18px]" aria-hidden />
+              </button>
+            )}
+            {conApuntes && !lotengo && (
+              <BotonDeNota abierta={nota.abierta} onCambiar={nota.cambiar} conNota={notas.nota.trim() !== ''} />
+            )}
+          </>
+        }
+        centro={
+          <>
+            <span className="text-muted-foreground text-xs font-semibold">Duelo</span>
+            <span className="max-w-40 truncate text-sm font-bold">contra {nombreRival}</span>
+          </>
+        }
+        derecha={
+          <>
+            <Reloj ms={tiempo} />
+            {yo?.secreto && (
+              <span className="text-muted-foreground flex items-center gap-1 pr-1 text-[11px]">
+                <Lock className="size-3" aria-hidden /> tu número <span className="font-mono">{yo.secreto}</span>
+              </span>
+            )}
+          </>
+        }
+      />
 
       {fin ? (
         <Resultado vista={vista} nombres={nombres} />
       ) : poniendo ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <h2 className="text-xl font-semibold">Tu número para {nombreRival}</h2>
+          <h2 className="titulo text-3xl">Tu número para {nombreRival}</h2>
           <p className="text-muted-foreground max-w-72 text-sm">
             {digitos} cifras sin repetir. {nombreRival} no lo verá hasta el final.
           </p>
@@ -196,13 +202,13 @@ export function TableroDuelo({
         </div>
       ) : esperandoAlOtro ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <h2 className="text-xl font-semibold">Esperando a {nombreRival}…</h2>
+          <h2 className="titulo text-3xl">Esperando a {nombreRival}…</h2>
           <p className="text-muted-foreground text-sm">Está escribiendo el número que tú vas a adivinar.</p>
         </div>
       ) : (
         <div className="relative flex min-h-0 flex-1 flex-col gap-2">
           {!empezo && vista.inicio !== null && <CuentaAtras restan={vista.inicio - tic.reloj} />}
-          <div className="bg-card flex items-center justify-between rounded-lg border px-3 py-2 text-sm">
+          <div className="flex items-center justify-between rounded-2xl border border-[var(--hud-borde)] bg-[var(--hud)] px-3 py-2 text-sm">
             <span className="truncate">
               {nombreRival} · {rival?.respuestas.length ?? 0}{' '}
               {rival?.respuestas.length === 1 ? 'intento' : 'intentos'}
@@ -232,7 +238,7 @@ export function TableroDuelo({
       )}
 
       {(aviso ?? avisoDelServidor) && (
-        <p className="text-center text-sm font-medium text-red-600 dark:text-red-400">{aviso ?? avisoDelServidor}</p>
+        <p className="aviso-juego bg-foreground text-background self-center text-center" role="alert">{aviso ?? avisoDelServidor}</p>
       )}
 
       {!fin && !esperandoAlOtro && !lotengo && (
@@ -280,8 +286,13 @@ function Resultado({ vista, nombres }: { vista: VistaDelDuelo; nombres: Readonly
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 flex flex-1 flex-col gap-5 overflow-y-auto">
       <div className="flex flex-col items-center gap-1 text-center">
-        <Trophy className="size-7" aria-hidden />
-        <h2 className="text-2xl font-semibold">{titulo}</h2>
+        <span className="relative mb-2 flex size-20 items-center justify-center">
+          {r.tipo !== 'empate' && r.asiento === yo.asiento && <Confeti />}
+          <span className="medalla bg-primary text-primary-foreground flex size-20 items-center justify-center rounded-full shadow-[0_5px_0_color-mix(in_oklch,var(--primary)_60%,black),0_14px_30px_-8px_rgb(0_0_0/0.6)]">
+            <Trophy className="size-9" aria-hidden />
+          </span>
+        </span>
+        <h2 className="titulo text-4xl">{titulo}</h2>
         <p className="text-muted-foreground text-sm">{porque}</p>
       </div>
       <div className="grid grid-cols-2 gap-3">

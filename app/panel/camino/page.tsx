@@ -37,7 +37,7 @@ export default async function BuscarCamino({ searchParams }: PageProps<'/panel/c
           <ChevronLeft className="size-4" aria-hidden />
           Panel
         </Link>
-        <h1 className="text-4xl font-semibold tracking-tight">Buscar un camino</h1>
+        <h1 className="titulo text-4xl">Buscar un camino</h1>
         <p className="text-muted-foreground text-balance">
           Dos palabras, y la búsqueda en anchura entre ellas: desde la primera, todas las que están a un paso, luego
           todas las que están a dos, y así hasta dar con la segunda.

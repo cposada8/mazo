@@ -76,7 +76,7 @@ export function EditorDeComodines({
           <ChevronLeft className="size-4" aria-hidden />
           Panel
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Los comodines</h1>
+        <h1 className="titulo text-2xl">Los comodines</h1>
         <p className="text-muted-foreground text-sm">
           {comodines.length === 1 ? 'Una cara' : `${comodines.length} caras`}. Lo que
           subas o quites vale para las partidas nuevas; las que están en juego siguen
@@ -99,7 +99,9 @@ export function EditorDeComodines({
         />
       </label>
       {(errorLocal ?? error) && (
-        <p className="text-sm text-red-600 dark:text-red-400">{errorLocal ?? error}</p>
+        <p className="text-destructive text-sm" role="alert">
+          {errorLocal ?? error}
+        </p>
       )}
 
       {comodines.length === 0 ? (

@@ -43,7 +43,7 @@ function Cabecera({
         Mazo
       </Link>
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight">Tus estadísticas</h1>
+        <h1 className="titulo text-3xl">Tus estadísticas</h1>
         <p className="text-muted-foreground text-sm">{nombre}</p>
       </div>
       <nav className="flex border-b" aria-label="Juego">
@@ -94,7 +94,7 @@ function Partidas({ partidas, ganadas }: { partidas: number; ganadas: number }) 
   if (partidas === 0) return null
   return (
     <section className="text-muted-foreground flex flex-col gap-1 border-t pt-4 text-sm">
-      <h2 className="text-xs font-medium tracking-widest uppercase">Partidas</h2>
+      <h2 className="rotulo text-foreground">Partidas</h2>
       <p>
         <span className="text-foreground tabular-nums">{partidas}</span> {partidas === 1 ? 'jugada' : 'jugadas'},{' '}
         <span className="text-foreground tabular-nums">{ganadas}</span> {ganadas === 1 ? 'ganada' : 'ganadas'}.
@@ -131,7 +131,7 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
           <TablaPorPalabra filas={datos.tabla} />
           {datos.masUsadas.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+              <h2 className="rotulo">
                 Las palabras que más usas
               </h2>
               <ul className="flex flex-wrap gap-1.5">
@@ -149,7 +149,7 @@ export function PaginaDeEstadisticas({ nombre, datos }: { nombre: string; datos:
           )}
           {datos.adivinadas.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+              <h2 className="rotulo">
                 Las que adivinaste, de la más reciente
               </h2>
               <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
@@ -185,7 +185,7 @@ function Reparto({ reparto }: { reparto: readonly number[] }) {
   const maximo = Math.max(1, ...reparto)
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo">
         En cuántos intentos
       </h2>
       <ul className="flex flex-col gap-1">
@@ -240,7 +240,7 @@ function TablaPorPalabra({ filas }: { filas: readonly FilaDePalabra[] }) {
   if (filas.length === 0) return null
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo">
         Tu tabla por palabra · {filas.length}
       </h2>
       <div className="-mx-4 overflow-x-auto px-4">
@@ -346,7 +346,7 @@ function RepartoPF({ datos }: { datos: EstadisticasPF }) {
   const maximo = Math.max(1, ...filas.map((f) => f.n))
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">En cuántos intentos</h2>
+      <h2 className="rotulo">En cuántos intentos</h2>
       <ul className="flex flex-col gap-1">
         {filas.map((f) => (
           <li key={f.etiqueta} className="group flex items-center gap-2 text-xs" title={f.texto}>
@@ -392,7 +392,7 @@ function PalabrasDeInteres() {
   if (!lista) return null
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      <h2 className="rotulo">
         Tus palabras de interés{lista.length > 0 && ` · ${lista.length}`}
       </h2>
       {lista.length === 0 ? (

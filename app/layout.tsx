@@ -1,15 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Familjen_Grotesk, Geist_Mono, Young_Serif } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { esES } from "@clerk/localizations";
 import { Cuenta } from "@/components/cuenta";
 import { ProveedorDeConsultas } from "@/components/consultas";
 import { ProveedorDeIdentidad } from "@/components/identidad";
-import { ProveedorDeTema, SelectorDeTema } from "@/components/tema";
-import { ControlDeBlanco, GUION_DEL_BLANCO } from "@/components/blanco";
+import { ProveedorDeTema } from "@/components/tema";
+import { Barra } from "@/components/barra";
+import { GUION_DEL_BLANCO } from "@/components/blanco";
 import { parsearAlias } from "@/lib/alias";
 
 /**
@@ -30,9 +31,21 @@ function leerAliases(): string[] {
   }
 }
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+/*
+ * The type (the redesign, 2026-12). Familjen Grotesk for everything read: a
+ * grotesk with ink traps and a little warmth, legible small on a phone. Young
+ * Serif for the few titles that are a name — Mazo, a game, a page — the way
+ * a deck's box is lettered.
+ */
+const texto = Familjen_Grotesk({
+  variable: "--font-texto",
+  subsets: ["latin", "latin-ext"],
+});
+
+const titulo = Young_Serif({
+  variable: "--font-titulo",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
@@ -42,7 +55,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Mazo",
-  description: "Carioca, el Mentiroso, Palabras y Punto y Fama.",
+  description: "Carioca, Mentiroso, Palabras, Punto y Fama y Camino de palabras: juegos de mesa para jugar entre amigos, cada uno desde su teléfono.",
 };
 
 // `cover` lets the table reach the notch's row instead of living in a
@@ -50,8 +63,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfcfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1a15" },
   ],
 };
 
@@ -60,7 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${texto.variable} ${titulo.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {/* Before anything paints: the chosen white lands on <html> the way
@@ -71,14 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ProveedorDeTema>
           <ProveedorDeConsultas>
             <ProveedorDeIdentidad aliases={leerAliases()}>
-              <div className="mx-auto flex w-full max-w-3xl items-center justify-end gap-3 px-4 pt-3">
-                {HAY_PUERTA && <Cuenta />}
-                {/* Brightness sits beside the theme because it is the same
-                    kind of decision: how this screen should look in the room
-                    it is being read in. */}
-                <ControlDeBlanco className="w-28" />
-                <SelectorDeTema />
-              </div>
+              <Barra cuenta={HAY_PUERTA ? <Cuenta /> : undefined} />
               {children}
             </ProveedorDeIdentidad>
           </ProveedorDeConsultas>
@@ -95,10 +101,38 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
  */
 const HAY_PUERTA = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
+/**
+ * Clerk's forms dressed in Mazo's own tokens (the redesign, 2026-12): CSS
+ * variables, so they follow the theme and the white's knob like every page.
+ */
+const APARIENCIA_DE_CLERK = {
+  variables: {
+    colorPrimary: "var(--primary)",
+    colorPrimaryForeground: "var(--primary-foreground)",
+    colorBackground: "var(--card)",
+    colorForeground: "var(--foreground)",
+    colorMuted: "var(--muted)",
+    colorMutedForeground: "var(--muted-foreground)",
+    colorInput: "var(--background)",
+    colorInputForeground: "var(--foreground)",
+    colorBorder: "var(--border)",
+    colorRing: "var(--ring)",
+    colorNeutral: "var(--foreground)",
+    colorDanger: "var(--destructive)",
+    fontFamily: "inherit",
+    borderRadius: "0.75rem",
+  },
+} as const;
+
 function ConPuerta({ children }: { children: React.ReactNode }) {
   if (!HAY_PUERTA) return <>{children}</>;
   return (
-    <ClerkProvider localization={esES} signInUrl="/entrar" signUpUrl="/registro">
+    <ClerkProvider
+      localization={esES}
+      signInUrl="/entrar"
+      signUpUrl="/registro"
+      appearance={APARIENCIA_DE_CLERK}
+    >
       {children}
     </ClerkProvider>
   );

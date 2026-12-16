@@ -18,12 +18,12 @@ export default async function Estadisticas({ searchParams }: PageProps<'/estadis
   if (quien?.tipo !== 'usuario') {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Tus estadísticas</h1>
+        <h1 className="titulo text-2xl">Tus estadísticas</h1>
         <p className="text-muted-foreground text-sm">
           Como invitado no se guarda nada. Inicia sesión con una cuenta y desde tu próxima partida de
           Palabras o Punto y Fama empiezan a contar: cada palabra, cada número y en cuántos intentos.
         </p>
-        <Link href="/entrar?volver=%2Festadisticas" className="bg-primary text-primary-foreground rounded-md px-4 py-2.5 text-sm font-medium">
+        <Link href="/entrar?volver=%2Festadisticas" className="boton">
           Iniciar sesión
         </Link>
         <Link href="/" className="text-muted-foreground hover:text-foreground text-sm">

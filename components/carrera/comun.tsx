@@ -8,8 +8,9 @@
  * famas), how a secret's tries are drawn small, and what a secret is called.
  */
 
-import { Check, Heart, SkipForward, Trophy } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Check, Heart, SkipForward, Timer, Trophy } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
+import { colorDeAsiento, iniciales } from '@/components/mesa'
 import type { IntentoBase } from '@/lib/engine/comun/carrera'
 import type { VistaCarrera, VistaDeRivalEn } from '@/lib/engine/comun/vista-carrera'
 import { cn } from '@/lib/utils'
@@ -26,11 +27,128 @@ export const PALABRA: Sustantivo = { uno: 'palabra', varios: 'palabras', articul
 export const NUMERO: Sustantivo = { uno: 'número', varios: 'números', articulo: 'lo' }
 
 /**
- * A board is exactly the screen under the site's bar (42px), never taller:
- * what grows scrolls inside it, so the keyboard stays in view however many
- * guesses or steps there are (Phase 111; Camino de palabras, Phase 128).
+ * A board is exactly the screen, never taller: what grows scrolls inside it,
+ * so the keyboard stays in view however many guesses or steps there are
+ * (Phase 111; Camino de palabras, Phase 128). Since the second redesign the
+ * board is its own room (`.escena`, globals.css) — the whole screen, with no
+ * site bar over it, as the card tables always were.
  */
-export const ALTO_DE_TABLERO = 'h-[calc(100dvh-42px)] min-h-0'
+export const ALTO_DE_TABLERO = 'escena'
+
+/**
+ * The heads-up line over a board: round buttons on the left, where you are
+ * in the middle, the clock on the right. Three columns so the middle stays
+ * in the middle whatever the sides hold.
+ */
+export function Hud({ izquierda, centro, derecha }: { izquierda: ReactNode; centro: ReactNode; derecha: ReactNode }) {
+  return (
+    <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <span className="flex items-center gap-1.5">{izquierda}</span>
+      <div className="flex flex-col items-center leading-tight">{centro}</div>
+      <div className="flex flex-col items-end gap-0.5 leading-tight">{derecha}</div>
+    </header>
+  )
+}
+
+/**
+ * Which one of how many: «Palabra 3 de 10», drawn as a row of pips when the
+ * list is short enough to be counted at a glance, as a number when it is not.
+ */
+export function Progreso({
+  rotulo,
+  n,
+  total,
+  hechas,
+}: {
+  rotulo: string
+  n: number
+  /** Null against the clock: there is no end to count to. */
+  total: number | null
+  /** How many are behind you, for the pips. */
+  hechas?: number
+}) {
+  const pips = total !== null && total > 1 && total <= 12
+  return (
+    <>
+      <span className="text-muted-foreground text-xs font-semibold">
+        {rotulo}{' '}
+        <span className="text-foreground tabular-nums">
+          {n}
+          {total !== null && <span className="text-muted-foreground"> de {total}</span>}
+        </span>
+      </span>
+      {pips && (
+        <span className="mt-1 flex gap-1" aria-hidden>
+          {Array.from({ length: total }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                'h-1.5 rounded-full transition-all duration-300',
+                i === n - 1 ? 'bg-foreground w-4' : 'w-1.5',
+                i < (hechas ?? n - 1) && i !== n - 1 && 'bg-foreground/55',
+                i >= (hechas ?? n - 1) && i !== n - 1 && 'bg-foreground/15',
+              )}
+            />
+          ))}
+        </span>
+      )}
+    </>
+  )
+}
+
+/** The clock as a chip; red, and beating, when little is left. */
+export function Reloj({ ms, poco = false }: { ms: number; poco?: boolean }) {
+  return (
+    <span className="reloj-chip" data-poco={poco} role="timer" aria-label={`Tiempo: ${formatoDeTiempo(ms)}`}>
+      <Timer className="size-4 opacity-60" aria-hidden />
+      {formatoDeTiempo(ms)}
+    </span>
+  )
+}
+
+/** A player's face in the race: their initial on their seat's colour. */
+export function Ficha({ asiento, nombre, className }: { asiento: number; nombre: string; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.2)]',
+        className,
+      )}
+      style={{ background: colorDeAsiento(asiento) }}
+    >
+      {iniciales(nombre)}
+    </span>
+  )
+}
+
+/** Paper thrown in the table's colours — ivory, felt, the card's red. Never yellow. */
+const COLORES_DE_CONFETI = ['oklch(0.95 0.015 90)', 'oklch(0.62 0.12 158)', 'oklch(0.62 0.19 25)', 'oklch(0.45 0.09 160)']
+export function Confeti({ piezas = 36 }: { piezas?: number }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-visible">
+      {Array.from({ length: piezas }, (_, i) => {
+        const angulo = (i / piezas) * Math.PI * 2 + (i % 3) * 0.3
+        const distancia = 90 + ((i * 37) % 80)
+        return (
+          <span
+            key={i}
+            className="confeti"
+            style={
+              {
+                background: COLORES_DE_CONFETI[i % COLORES_DE_CONFETI.length],
+                '--x': `${Math.cos(angulo) * distancia}px`,
+                '--y': `${Math.sin(angulo) * distancia + 60}px`,
+                '--giro': `${(i % 2 ? 1 : -1) * (200 + ((i * 53) % 340))}deg`,
+                animationDelay: `${(i % 6) * 25}ms`,
+              } as CSSProperties
+            }
+          />
+        )
+      })}
+    </span>
+  )
+}
 
 export function formatoDeTiempo(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -43,7 +161,7 @@ export function formatoDeTiempo(ms: number): string {
 /** Lives left as hearts (Phase 90): full for each left, outlined for each lost. */
 export function Vidas({ quedan, de }: { quedan: number; de: number }) {
   return (
-    <span className="mt-0.5 flex gap-0.5" aria-label={`${quedan} de ${de} vidas`}>
+    <span className="mt-0.5 flex gap-0.5" role="img" aria-label={`${quedan} de ${de} vidas`}>
       {Array.from({ length: de }, (_, i) => (
         <Heart
           key={`${i}-${i < quedan}`}
@@ -61,10 +179,14 @@ export function Vidas({ quedan, de }: { quedan: number; de: number }) {
 export function CuentaAtras({ restan }: { restan: number }) {
   const n = Math.max(1, Math.ceil(restan / 1000))
   return (
-    <div className="bg-background/85 absolute inset-0 z-10 flex flex-col items-center justify-center gap-2">
-      <span className="text-muted-foreground text-sm">Todos parten a la vez</span>
-      <span key={n} className="animate-in zoom-in-50 fade-in text-7xl font-bold tabular-nums">
-        {n}
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 backdrop-blur-[2px]">
+      <span className="text-muted-foreground text-sm font-semibold">Todos parten a la vez</span>
+      <span className="relative flex size-36 items-center justify-center">
+        <span key={`onda-${n}`} className="cuenta-onda border-foreground/40 absolute inset-0 rounded-full border-4" aria-hidden />
+        <span className="bg-primary text-primary-foreground absolute inset-3 rounded-full shadow-[0_6px_0_color-mix(in_oklch,var(--primary)_60%,black),0_16px_30px_-8px_rgb(0_0_0/0.6)]" aria-hidden />
+        <span key={n} className="cuenta-golpe titulo text-primary-foreground relative text-7xl tabular-nums">
+          {n}
+        </span>
       </span>
     </div>
   )
@@ -91,12 +213,13 @@ export function Rivales<I extends IntentoBase, M>({
           <li
             key={rival.asiento}
             className={cn(
-              'bg-card flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5',
+              'flex shrink-0 items-center gap-2 rounded-2xl border border-[var(--hud-borde)] bg-[var(--hud)] py-1.5 pr-2.5 pl-1.5',
               rival.retirado && 'opacity-40',
             )}
           >
+            <Ficha asiento={rival.asiento} nombre={nombres.get(rival.asiento) ?? '?'} />
             <span className="flex flex-col leading-tight">
-              <span className="max-w-24 truncate text-xs font-medium">
+              <span className="max-w-24 truncate text-xs font-semibold">
                 {nombres.get(rival.asiento) ?? '—'}
               </span>
               <span className="text-muted-foreground text-xs tabular-nums">
@@ -155,18 +278,34 @@ export function Llegada<I extends IntentoBase, M>({
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 flex w-full flex-col gap-5">
       <div className="flex flex-col items-center gap-1 text-center">
+        <span className="relative mb-2 flex size-20 items-center justify-center">
+          {terminada && ganador?.asiento === propio.asiento && <Confeti />}
+          <span
+            className={cn(
+              'medalla flex size-20 items-center justify-center rounded-full',
+              terminada && ganador
+                ? 'bg-primary text-primary-foreground shadow-[0_5px_0_color-mix(in_oklch,var(--primary)_60%,black),0_14px_30px_-8px_rgb(0_0_0/0.6)]'
+                : 'border-[var(--hud-borde)] bg-[var(--hud)] border',
+            )}
+          >
+            {terminada && ganador ? (
+              <Trophy className="size-9" aria-hidden />
+            ) : propio.vidas === 0 ? (
+              <Heart className="text-muted-foreground size-8" aria-hidden />
+            ) : (
+              <Check className="size-9" aria-hidden />
+            )}
+          </span>
+        </span>
         {terminada && ganador ? (
-          <>
-            <Trophy className="size-7" aria-hidden />
-            <h2 className="text-2xl font-semibold">
-              {ganador.asiento === propio.asiento
-                ? '¡Ganaste!'
-                : `Ganó ${nombres.get(ganador.asiento) ?? '—'}`}
-            </h2>
-          </>
+          <h2 className="titulo text-4xl">
+            {ganador.asiento === propio.asiento
+              ? '¡Ganaste!'
+              : `Ganó ${nombres.get(ganador.asiento) ?? '—'}`}
+          </h2>
         ) : (
-          <h2 className="text-2xl font-semibold">
-            {propio.vidas === 0 ? 'Te quedaste sin vidas' : 'Terminaste'}
+          <h2 className="titulo text-4xl">
+            {propio.vidas === 0 ? 'Sin vidas' : '¡Llegaste!'}
           </h2>
         )}
         {conTiempo ? (
@@ -219,7 +358,7 @@ export function Llegada<I extends IntentoBase, M>({
         <button
           type="button"
           onClick={onCerrar}
-          className="border-input hover:bg-accent rounded-md border px-4 py-2.5 text-sm"
+          className="boton boton-suave"
         >
           Cerrar la carrera ahora
         </button>

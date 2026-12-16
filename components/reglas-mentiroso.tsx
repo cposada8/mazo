@@ -125,7 +125,7 @@ export function ComoSeJuegaMentiroso({ cartasOscuras = true }: { cartasOscuras?:
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      <h2 className="titulo text-foreground text-[1.375rem]">
         {titulo}
       </h2>
       <div className="flex flex-col gap-2.5 text-sm leading-relaxed">{children}</div>

@@ -136,7 +136,7 @@ export function BuscadorDeCamino({
         <button
           type="submit"
           disabled={cargando || !de.trim() || !a.trim()}
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium disabled:opacity-50"
+          className="boton"
         >
           {cargando ? 'Buscando…' : 'Buscar'}
         </button>

@@ -16,9 +16,12 @@
   --color-tinta-suave: var(--tinta-suave);
   --color-tinta-tenue: var(--tinta-tenue);
   --color-linea: var(--linea);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-texto), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  /* The display face: titles and the name, the way a deck's box is lettered. */
+  --font-heading: var(--font-titulo);
+  --color-pano: var(--pano);
+  --color-rojo-naipe: var(--rojo-naipe);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -80,85 +83,103 @@
  */
 :root {
   --blanco: 0.79;
-  --tinta: oklch(var(--blanco) 0 0);
-  --tinta-suave: oklch(calc(var(--blanco) - 0.08) 0 0);
-  --tinta-tenue: oklch(calc(var(--blanco) - 0.24) 0 0);
-  --linea: oklch(calc(var(--blanco) - 0.35) 0 0);
+  /*
+   * The whites carry a breath of ivory (the redesign, 2026-12): card stock,
+   * not a screen. Same single knob — only the hue moved, never the lightness.
+   */
+  --tinta: oklch(var(--blanco) 0.012 85);
+  --tinta-suave: oklch(calc(var(--blanco) - 0.08) 0.01 85);
+  --tinta-tenue: oklch(calc(var(--blanco) - 0.24) 0.008 85);
+  --linea: oklch(calc(var(--blanco) - 0.35) 0.006 85);
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /*
+   * Mazo's palette, taken from its own table (the redesign, 2026-12):
+   *   paño   — the felt, the ground under everything
+   *   naipe  — card stock, the ink and the light theme's ground
+   *   marfil — card stock: by night, what you can press
+   *   rojo   — the card back and the hearts: what is lost or refused
+   * The light theme is a card face: white stock, ink the colour of the felt.
+   */
+  --pano: oklch(0.36 0.075 160);
+  --rojo-naipe: oklch(0.58 0.19 25);
+
+  --background: oklch(0.985 0.003 150);
+  --foreground: oklch(0.22 0.035 165);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.22 0.035 165);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.22 0.035 165);
+  --primary: oklch(0.4 0.08 160);
+  --primary-foreground: oklch(0.985 0.01 95);
+  --secondary: oklch(0.95 0.01 155);
+  --secondary-foreground: oklch(0.25 0.04 165);
+  --muted: oklch(0.955 0.008 155);
+  --muted-foreground: oklch(0.47 0.025 165);
+  --accent: oklch(0.945 0.014 155);
+  --accent-foreground: oklch(0.22 0.035 165);
+  --destructive: var(--rojo-naipe);
+  --border: oklch(0.89 0.012 155);
+  --input: oklch(0.86 0.014 155);
+  --ring: oklch(0.5 0.09 160);
+  --chart-1: oklch(0.4 0.08 160);
+  --chart-2: oklch(0.55 0.06 230);
+  --chart-3: oklch(0.58 0.19 25);
+  --chart-4: oklch(0.6 0.05 300);
+  --chart-5: oklch(0.7 0.03 160);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.97 0.006 155);
+  --sidebar-foreground: oklch(0.22 0.035 165);
+  --sidebar-primary: oklch(0.4 0.08 160);
+  --sidebar-primary-foreground: oklch(0.985 0.01 95);
+  --sidebar-accent: oklch(0.945 0.014 155);
+  --sidebar-accent-foreground: oklch(0.22 0.035 165);
+  --sidebar-border: oklch(0.89 0.012 155);
+  --sidebar-ring: oklch(0.5 0.09 160);
 }
 
 /*
  * Dark is where this game is actually played — on a phone, at night, often
  * with the lights off. So nothing here is pure white: the brightest tone is
- * a soft off-white, and the filled slabs (a chosen option, Repartir, a
- * ticked box) are dimmer still. Contrast against the near-black ground is
- * far above what legibility needs even after the drop; what it stops being
- * is a lamp pointed at the reader.
+ * a soft ivory, and the ground is not grey but the felt with the lamp off — a
+ * green so deep it reads as black until it sits next to a black.
+ *
+ * What you can press is card stock: the ivory of a card's face on the felt,
+ * with felt-green letters. No hue of its own (the owner hates yellow, and
+ * brass read as yellow). It is made of the same knob as the whites, so the
+ * slider still turns the whole screen down at once.
  */
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.175 0.02 165);
   --foreground: var(--tinta);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.215 0.024 165);
   --card-foreground: var(--tinta);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.235 0.026 165);
   --popover-foreground: var(--tinta);
-  --primary: oklch(calc(var(--blanco) - 0.17) 0 0);
-  --primary-foreground: oklch(0.16 0 0);
-  --secondary: oklch(0.269 0 0);
+  --primary: oklch(calc(var(--blanco) + 0.02) 0.014 90);
+  --primary-foreground: oklch(0.22 0.045 165);
+  --secondary: oklch(0.27 0.028 165);
   --secondary-foreground: var(--tinta);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(calc(var(--blanco) - 0.19) 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: oklch(0.255 0.026 165);
+  --muted-foreground: oklch(calc(var(--blanco) - 0.2) 0.02 150);
+  --accent: oklch(0.27 0.03 165);
   --accent-foreground: var(--tinta);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(calc(var(--blanco) - 0.234) 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --destructive: oklch(0.68 0.17 25);
+  --border: oklch(0.9 0.05 150 / 11%);
+  --input: oklch(0.9 0.05 150 / 17%);
+  --ring: oklch(0.72 0.06 160);
+  --chart-1: oklch(0.8 0.012 90);
+  --chart-2: oklch(0.65 0.1 160);
+  --chart-3: oklch(0.68 0.17 25);
+  --chart-4: oklch(0.7 0.07 230);
+  --chart-5: oklch(0.5 0.03 160);
+  --sidebar: oklch(0.215 0.024 165);
   --sidebar-foreground: var(--tinta);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: var(--tinta);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-primary: oklch(calc(var(--blanco) + 0.02) 0.014 90);
+  --sidebar-primary-foreground: oklch(0.22 0.045 165);
+  --sidebar-accent: oklch(0.27 0.03 165);
   --sidebar-accent-foreground: var(--tinta);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(calc(var(--blanco) - 0.234) 0 0);
+  --sidebar-border: oklch(0.9 0.05 150 / 11%);
+  --sidebar-ring: oklch(0.72 0.06 160);
 }
 
 @layer base {
@@ -167,9 +188,137 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
   }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  /* Titles wrap in balanced lines and never leave one word alone. */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /*
+   * Fast taps are how these games are played (the audit, 2026-12): without
+   * this, two quick taps on the same key or card zoom the page on iOS.
+   */
+  button,
+  a,
+  [role="button"],
+  .cancha {
+    touch-action: manipulation;
+  }
+  /*
+   * Reduced motion reaches the library's entrances too (tw-animate's
+   * animate-in/out and Tailwind's pulse), which no block below covered. The
+   * timers that carry time left (.badge-agota, .reloj-arco, .ventana-agota)
+   * are information, not decoration, and keep running.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-in,
+    .animate-out,
+    .animate-pulse,
+    .grafo-aqui {
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * A section's name (the redesign, 2026-12). It used to be tracked-out
+   * capitals — the commonest tell of a page nobody designed. Now it is said
+   * the way a heading in a sentence is said: small, set apart by weight.
+   */
+  .rotulo {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--muted-foreground);
+  }
+  /*
+   * A game at the door, drawn as a card (the redesign, 2026-12). By day a
+   * white card face with felt-green ink; by night a piece of the table's
+   * felt with a fine ivory line inside its edge, the way a card's border
+   * is printed — the same felt as .fieltro, so the door and the table are
+   * one place.
+   */
+  .naipe {
+    --naipe-tinta: var(--foreground);
+    --naipe-tenue: var(--muted-foreground);
+    --naipe-rojo: var(--rojo-naipe);
+    position: relative;
+    color: var(--naipe-tinta);
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 1px 0 oklch(0.2 0.03 165 / 0.04),
+      0 6px 16px -10px oklch(0.2 0.03 165 / 0.35);
+    transition:
+      transform 160ms ease-out,
+      box-shadow 160ms ease-out,
+      border-color 160ms ease-out;
+    touch-action: manipulation;
+  }
+  .naipe:hover:not(:disabled) {
+    border-color: oklch(0.4 0.08 160 / 0.45);
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 oklch(0.2 0.03 165 / 0.04),
+      0 14px 24px -12px oklch(0.2 0.03 165 / 0.45);
+  }
+  .naipe:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+  .dark .naipe {
+    --naipe-tenue: oklch(calc(var(--blanco) - 0.16) 0.03 150);
+    --naipe-rojo: oklch(0.7 0.16 25);
+    border-color: transparent;
+    background: radial-gradient(
+      ellipse 90% 80% at 50% 30%,
+      oklch(0.34 0.07 160) 0%,
+      oklch(0.27 0.055 162) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px oklch(0.9 0.015 90 / 0.18),
+      0 10px 24px -12px rgb(0 0 0 / 0.7);
+  }
+  .dark .naipe:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px oklch(0.9 0.015 90 / 0.45),
+      0 16px 28px -12px rgb(0 0 0 / 0.8);
+  }
+  .naipe-tenue {
+    color: var(--naipe-tenue);
+  }
+  .naipe-rojo {
+    color: var(--naipe-rojo);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .naipe,
+    .naipe:hover:not(:disabled),
+    .naipe:active:not(:disabled) {
+      transform: none;
+      transition: none;
+    }
+  }
+  /* The display face, for the few titles that are a name. */
+  .titulo {
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
   }
 }
 
@@ -220,9 +369,9 @@
     /* The mesa's cards never grow past this, however empty the table is. */
     --carta-mesa-max: calc(var(--carta-md) * 0.72);
     --carta-md-px: var(--carta-md);
-    --ficha: clamp(1.625rem, 10.5cqh, 2.625rem);
+    --ficha: clamp(2rem, 11.5cqh, 3.25rem);
     /* Seat names, pile counts, the relato: legible, never dominant. */
-    --texto-mesa: clamp(0.625rem, 3.9cqh, 0.8125rem);
+    --texto-mesa: clamp(0.6875rem, 4cqh, 0.875rem);
     /* A seat on the far edge, and a narrower one at the sides. */
     --ancho-asiento: clamp(5rem, 17cqw, 8rem);
     --ancho-lado: clamp(4.5rem, 14.5cqw, 6.5rem);
@@ -239,6 +388,7 @@
     --banda-arriba: calc(var(--ficha) + var(--texto-mesa) * 1.5 + 1.35rem);
   }
 
+
   /*
    * The felt (Phase 46). A green baize under a lamp — lighter at the middle,
    * falling off to the rail — and a wooden rail with a thin brass line on
@@ -246,16 +396,26 @@
    * the felt is the largest thing on the screen.
    */
   .fieltro {
-    inset: 1.5cqh 1.5cqw calc(var(--zona-mano) * 0.42) 1.5cqw;
-    border-radius: 18cqh / 30cqh;
+    inset: 1cqh 1.5cqw calc(var(--zona-mano) * 0.42) 1.5cqw;
+    border-radius: clamp(1.25rem, 9cqh, 3rem);
     background:
-      radial-gradient(ellipse 70% 65% at 50% 42%, oklch(0.46 0.085 158) 0%, oklch(0.36 0.075 160) 55%, oklch(0.27 0.06 162) 100%);
+      radial-gradient(ellipse 75% 60% at 50% 45%, oklch(0.47 0.085 158) 0%, oklch(0.37 0.075 160) 50%, oklch(0.28 0.06 162) 100%);
+    /*
+     * The second redesign: no wooden rail. A felt that ends in a fine
+     * stitched line and a soft drop into the dark — the table, not the
+     * furniture, is what is on the screen.
+     */
     box-shadow:
-      inset 0 0 0 1px oklch(0.72 0.09 80 / 0.55),
-      inset 0 0 40px rgba(0, 0, 0, 0.45),
-      0 0 0 max(4px, 1.3cqh) #3a2418,
-      0 0 0 calc(max(4px, 1.3cqh) + 1px) #1a0f0a,
-      0 10px 30px rgba(0, 0, 0, 0.7);
+      inset 0 0 0 1px oklch(1 0 0 / 0.07),
+      inset 0 0 0 5px oklch(0 0 0 / 0.12),
+      inset 0 0 0 6px oklch(0.72 0.09 80 / 0.28),
+      inset 0 0 60px rgba(0, 0, 0, 0.45),
+      0 18px 40px -10px rgba(0, 0, 0, 0.75);
+  }
+  /* The room around the table: the same lamp as every board, the walls dark. */
+  .sala {
+    background:
+      radial-gradient(ellipse 120% 70% at 50% 40%, oklch(0.22 0.035 162) 0%, oklch(0.12 0.015 165) 70%);
   }
   /* The felt's grain: two faint crossing hatches, enough to read as cloth. */
   .fieltro::after {
@@ -276,6 +436,7 @@
   .zona-mano {
     height: var(--zona-mano);
   }
+
   .linea-relato {
     bottom: var(--zona-mano);
     height: var(--linea-relato);
@@ -517,7 +678,7 @@
    one by one and only then show their colour, a refusal shakes, a solve jumps. */
 @keyframes palabras-voltea {
   0% { transform: rotateX(0); }
-  49% { transform: rotateX(90deg); background: transparent; border-color: var(--border); color: inherit; }
+  49% { transform: rotateX(90deg); }
   50% { transform: rotateX(90deg); background: var(--final); border-color: var(--final); color: white; }
   100% { transform: rotateX(0); background: var(--final); border-color: var(--final); color: white; }
 }
@@ -578,4 +739,393 @@
 
 @media (prefers-reduced-motion: reduce) {
   .palabras-voltea, .palabras-sacudir, .palabras-cae, .palabras-salta, .grafo-traza, .grafo-aqui { animation-duration: 1ms; }
+}
+
+/*
+ * The game is touched (the second redesign, 2026-12). The first pass gave
+ * the site a face; the boards were still forms on a flat ground. A game is
+ * made of pieces, so here everything you play with is a piece: a letter you
+ * type lands as a tile of card stock with an edge under it, a key stands up
+ * and goes down under the finger, a button you commit with has a lip and
+ * sinks when pressed, and the board is a room lit from above, not a page.
+ *
+ * Still no hue of its own: felt, ivory, the card's red. The colours of the
+ * games' own answers (green, the Wordle present, grey) are the owner's and
+ * stay as they were.
+ */
+:root {
+  /* The room: a lamp over the table, the walls falling off into the dark. */
+  --escena-luz: oklch(0.985 0.006 150);
+  --escena-fondo: oklch(0.93 0.014 155);
+  /* A tile of card stock, and its edge. */
+  --ficha-cara: oklch(1 0 0);
+  --ficha-canto: oklch(0.8 0.02 155);
+  --ficha-tinta: oklch(0.24 0.04 165);
+  /* An empty slot: a hollow pressed into the table. */
+  --hueco: oklch(0.2 0.03 165 / 0.06);
+  --hueco-sombra: oklch(0.2 0.03 165 / 0.14);
+  --hueco-borde: oklch(0.2 0.03 165 / 0.1);
+  /* A key that has not been tried. */
+  --tecla: oklch(0.45 0 0);
+  --tecla-canto: oklch(0.3 0 0);
+  /* The heads-up buttons over a board. */
+  --hud: oklch(0.2 0.03 165 / 0.05);
+  --hud-borde: oklch(0.2 0.03 165 / 0.1);
+}
+.dark {
+  --escena-luz: oklch(0.285 0.05 160);
+  --escena-fondo: oklch(0.135 0.018 165);
+  --ficha-cara: oklch(calc(var(--blanco) - 0.02) 0.014 90);
+  --ficha-canto: oklch(calc(var(--blanco) - 0.32) 0.02 120);
+  --ficha-tinta: oklch(0.2 0.04 165);
+  --hueco: oklch(0 0 0 / 0.22);
+  --hueco-sombra: oklch(0 0 0 / 0.45);
+  --hueco-borde: oklch(1 0 0 / 0.06);
+  --hud: oklch(1 0 0 / 0.06);
+  --hud-borde: oklch(1 0 0 / 0.09);
+}
+
+@layer components {
+  /*
+   * The room a board is played in: the whole screen, under no bar, as the
+   * card tables are — and the safe areas of a phone with a notch kept clear.
+   */
+  .escena {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: calc(env(safe-area-inset-top) + 0.5rem) calc(env(safe-area-inset-right) + 1rem)
+      calc(env(safe-area-inset-bottom) + 0.75rem) calc(env(safe-area-inset-left) + 1rem);
+  }
+  /* The room's light and grain cover the whole screen, behind a centred board. */
+  .escena::before,
+  .escena::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .escena::before {
+    background:
+      radial-gradient(ellipse 130% 60% at 50% 22%, var(--escena-luz) 0%, transparent 70%),
+      var(--escena-fondo);
+  }
+  /* Grain, so the light falls on a surface and not on a screen. */
+  .escena::after {
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* A round button over the board: leave, the rules, the table. */
+  .boton-hud {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    background: var(--hud);
+    border: 1px solid var(--hud-borde);
+    transition:
+      color 150ms,
+      background-color 150ms,
+      transform 80ms;
+  }
+  .boton-hud:hover {
+    color: var(--foreground);
+  }
+  .boton-hud:active {
+    transform: scale(0.92);
+  }
+  .boton-hud[aria-pressed="true"] {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+
+  /* The clock, as a chip: what a glance across the board looks for. */
+  .reloj-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    background: var(--hud);
+    border: 1px solid var(--hud-borde);
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .reloj-chip[data-poco="true"] {
+    color: oklch(0.98 0 0);
+    background: var(--rojo-naipe);
+    border-color: transparent;
+    animation: reloj-late 1s ease-in-out infinite;
+  }
+
+  /*
+   * The button you commit with: a slab with a lip under it that goes down
+   * when pressed — Repartir, Empezar, Enviar, Volver a la carrera.
+   */
+  .boton {
+    --boton-fondo: var(--primary);
+    --boton-tinta: var(--primary-foreground);
+    --boton-canto: color-mix(in oklch, var(--boton-fondo) 62%, black);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 1.25rem;
+    border-radius: 0.875rem;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.005em;
+    color: var(--boton-tinta);
+    background: var(--boton-fondo);
+    box-shadow:
+      0 4px 0 var(--boton-canto),
+      0 8px 18px -6px rgb(0 0 0 / 0.45);
+    transition:
+      transform 70ms ease-out,
+      box-shadow 70ms ease-out,
+      filter 150ms;
+    user-select: none;
+  }
+  .boton:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .boton:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 var(--boton-canto),
+      0 3px 8px -4px rgb(0 0 0 / 0.45);
+  }
+  .boton:disabled {
+    opacity: 0.45;
+    box-shadow: 0 2px 0 var(--boton-canto);
+  }
+  .boton-rojo {
+    --boton-fondo: var(--rojo-naipe);
+    --boton-tinta: oklch(0.99 0 0);
+  }
+  .boton-pano {
+    --boton-fondo: oklch(0.45 0.09 160);
+    --boton-tinta: oklch(0.98 0.01 90);
+  }
+  .boton-suave {
+    --boton-fondo: var(--secondary);
+    --boton-tinta: var(--foreground);
+    --boton-canto: color-mix(in oklch, var(--secondary) 55%, black);
+    font-weight: 600;
+  }
+
+  /*
+   * A slot on a board. Empty, it is a hollow in the table; with a letter in
+   * it, the letter is a tile of card stock standing in it; once judged, the
+   * tile is painted, and keeps its edge.
+   */
+  .hueco {
+    background: var(--hueco);
+    border: 1px solid var(--hueco-borde);
+    box-shadow: inset 0 2px 5px var(--hueco-sombra);
+    border-radius: 0.5rem;
+  }
+  .ficha {
+    color: var(--ficha-tinta);
+    background: var(--ficha-cara);
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow:
+      0 3px 0 var(--ficha-canto),
+      0 6px 10px -4px rgb(0 0 0 / 0.4);
+  }
+  .ficha-pintada {
+    border-radius: 0.5rem;
+    color: white;
+    box-shadow:
+      inset 0 -3px 0 rgb(0 0 0 / 0.2),
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 3px 8px -3px rgb(0 0 0 / 0.45);
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+  }
+  .ficha-cursor {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  /* A key: it stands up off the board and goes down under the finger. */
+  .tecla {
+    border-radius: 0.5rem;
+    box-shadow:
+      0 3px 0 rgb(0 0 0 / 0.38),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    transition:
+      transform 60ms ease-out,
+      box-shadow 60ms ease-out,
+      background-color 200ms,
+      filter 150ms;
+    user-select: none;
+  }
+  .tecla:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.38),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    filter: brightness(1.12);
+  }
+
+  /* A small word that lands over the board and leaves: «¡Genial!», «Faltan letras». */
+  .aviso-juego {
+    border-radius: 9999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.55);
+    animation: aviso-llega 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+@keyframes reloj-late {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes aviso-llega {
+  from { transform: translateY(-8px) scale(0.85); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* The finish: a medal that lands, and paper thrown in the table's colours. */
+@keyframes medalla {
+  0% { transform: scale(0.3) rotate(-25deg); opacity: 0; }
+  60% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+  100% { transform: none; }
+}
+.medalla { animation: medalla 640ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes confeti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) rotate(var(--giro)); opacity: 0; }
+}
+.confeti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation: confeti 1.3s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+/* The countdown: each number lands hard and leaves a ring behind. */
+@keyframes cuenta-golpe {
+  0% { transform: scale(1.8); opacity: 0; }
+  55% { transform: scale(0.94); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.cuenta-golpe { animation: cuenta-golpe 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes cuenta-onda {
+  from { transform: scale(0.6); opacity: 0.55; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.cuenta-onda { animation: cuenta-onda 900ms ease-out both; }
+/* Something new on the table comes in from below, slightly late. */
+@keyframes sube {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.sube { animation: sube 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reloj-chip[data-poco="true"], .aviso-juego, .medalla, .cuenta-golpe, .cuenta-onda, .sube {
+    animation: none !important;
+  }
+  .confeti { display: none; }
+  .boton, .tecla, .boton-hud { transition: none; }
+  .boton:active:not(:disabled), .tecla:active, .boton-hud:active { transform: none; }
+}
+
+/* Carioca's table (phase 1): the round's contract lands on the felt; a seat in play breathes. */
+@keyframes contrato-entra {
+  0% { transform: translateY(18px) scale(0.85) rotate(-3deg); opacity: 0; }
+  60% { transform: translateY(-3px) scale(1.03) rotate(0.5deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.contrato-entra { animation: contrato-entra 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+@keyframes asiento-piensa {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(251 191 36 / 0.55); }
+  50% { box-shadow: 0 0 0 0.45rem rgb(251 191 36 / 0); }
+}
+.asiento-piensa { animation: asiento-piensa 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .contrato-entra, .asiento-piensa { animation: none !important; }
+}
+
+/*
+ * Carioca upright (phase 2 of the second redesign). One row held the piles,
+ * the hand and the turn's buttons, and upright that is not enough width:
+ * twelve cards next to the piles and a column of buttons were cut off on
+ * the right, and the buttons climbed onto the felt. So upright your side of
+ * the table is three rows — the piles in the bottom-left corner with your
+ * hand's heading beside them, the hand across the whole width, and the
+ * turn's buttons under it, where the thumb is. The room for the buttons is
+ * reserved always, so the hand never jumps when your turn begins. Lying
+ * down nothing changes: one row, buttons in a column on the right.
+ *
+ * Unlayered on purpose: these override the table's Tailwind utilities.
+ */
+@container (orientation: portrait) {
+  .cancha > * {
+    /* Thirteen cards — a full hand and the one just drawn — fit across the
+       screen with each corner showing (ajuste-de-mesa's tightest fan: 0.3
+       of a card's height per card, plus one whole card), instead of
+       scrolling off the right edge. */
+    --carta-md: clamp(3rem, min(25cqh, calc((100cqw - 2.5rem) / 4.33)), 6rem);
+    --zona-mano: calc(var(--carta-sm) + 1.9rem + var(--carta-md) * 1.16 + 2.625rem + 1.25rem + 1.5cqh);
+  }
+  .zona-mano {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "pilas ."
+      "mano mano"
+      "acciones acciones";
+    align-content: end;
+    row-gap: 0.5rem;
+    column-gap: 0.75rem;
+  }
+  .pilas-mano {
+    grid-area: pilas;
+    align-items: flex-start;
+  }
+  .columna-mano {
+    grid-area: mano;
+  }
+  .acciones-turno {
+    grid-area: acciones;
+    min-height: 2.625rem;
+  }
+  /* The hand's heading sits beside the piles, against the right edge. */
+  .cabecera-mano {
+    left: auto !important;
+    right: 0;
+    max-width: calc(100cqw - var(--carta-sm) * 1.65 - 2.5rem) !important;
+  }
+  .controles {
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+  }
+  .controles > * {
+    flex: 1 1 0;
+    max-width: 9rem;
+  }
 }

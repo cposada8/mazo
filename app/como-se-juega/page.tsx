@@ -28,7 +28,7 @@ export default function Reglas() {
           <ChevronLeft className="size-4" aria-hidden />
           Mazo
         </Link>
-        <h1 className="text-4xl font-semibold tracking-tight">Cómo se juega</h1>
+        <h1 className="titulo text-4xl">Cómo se juega</h1>
         <p className="text-muted-foreground text-balance">
           Carioca, en una pantalla. Se lee en cinco minutos y se aprende
           jugando: la primera partida trae una guía que te va diciendo qué
@@ -57,7 +57,7 @@ export default function Reglas() {
       <footer className="mt-4 flex flex-col gap-3">
         <Link
           href="/"
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-center text-sm font-medium"
+          className="boton text-center"
         >
           Jugar
         </Link>

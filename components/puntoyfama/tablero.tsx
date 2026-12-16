@@ -11,16 +11,20 @@
  * guess shakes; a number got is said, then the next one opens.
  */
 
+import { enUnCampo } from '@/lib/teclas'
+import { VIBRA_NO, VIBRA_SI, vibrar } from '@/lib/vibrar'
 import Link from 'next/link'
 import { CircleHelp, Delete, LogOut, Pencil, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CuentaAtras,
+  Hud,
   Llegada,
   NUMERO,
+  Progreso,
+  Reloj,
   Rivales,
   TiraDePasar,
-  formatoDeTiempo,
 } from '@/components/carrera/comun'
 import {
   type Escritura,
@@ -123,6 +127,9 @@ export function TableroPuntoYFama({
   const avisoDelServidor = error && tic.local - error.vez < 1800 ? error.texto : null
   const sacudida = `${sacudir}-${error?.vez ?? 0}`
   const haySacudida = sacudir > 0 || error !== null
+  useEffect(() => {
+    if (haySacudida) vibrar(VIBRA_NO)
+  }, [sacudida, haySacudida])
 
   // «Cada uno pone uno»: until every number is in, only yours to write.
   const puestas = vista.puestas
@@ -190,6 +197,7 @@ export function TableroPuntoYFama({
     const terminado = despues && despues.terminadas.length > antes ? despues.terminadas[antes] : null
     if (terminado) {
       setCierre(terminado)
+      if (terminado.acertada) vibrar(VIBRA_SI)
       setTimeout(() => setCierre(null), (digitos + 1) * MS_POR_MARCA + 300 + MS_FIN_DE_NUMERO)
     }
   }, [puedeEscribir, propio, escritura, digitos, onEnviar, onPoner, poniendo])
@@ -240,42 +248,42 @@ export function TableroPuntoYFama({
   const quedaPoco = conTiempo && empezo && !termine && tiempo <= 30_000
 
   return (
-    <main className={cn('mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pt-1 pb-3', ALTO_DE_TABLERO)}>
-      <header className="flex items-center justify-between gap-3">
-        <span className="-ml-1 flex items-center gap-1">
-          <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="text-muted-foreground hover:text-foreground p-1">
-            <LogOut className="size-4" aria-hidden />
-          </button>
-          {reglas && (
-            <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
-              <CircleHelp className="size-4" aria-hidden />
+    <main className={ALTO_DE_TABLERO}>
+      <Hud
+        izquierda={
+          <>
+            <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="boton-hud">
+              <LogOut className="size-[18px]" aria-hidden />
             </button>
-          )}
-          {apuntes && !termine && !poniendo && (
-            <BotonDeNota abierta={nota.abierta} onCambiar={nota.cambiar} conNota={notas.nota.trim() !== ''} />
-          )}
-        </span>
-        <div className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Número</span>
-          <span className="text-lg font-semibold tabular-nums">
-            {numeroEnJuego}
-            {!conTiempo && <span className="text-muted-foreground">/{vista.total}</span>}
-          </span>
-        </div>
-        <div className="flex flex-col items-end leading-tight">
-          <span className={cn('font-mono text-lg tabular-nums', quedaPoco && 'text-red-600 dark:text-red-400')}>
-            {formatoDeTiempo(tiempo)}
-          </span>
-          {conTiempo && (
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {resueltos} {resueltos === 1 ? 'adivinado' : 'adivinados'}
+            {reglas && (
+              <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="boton-hud">
+                <CircleHelp className="size-[18px]" aria-hidden />
+              </button>
+            )}
+            {apuntes && !termine && !poniendo && (
+              <BotonDeNota abierta={nota.abierta} onCambiar={nota.cambiar} conNota={notas.nota.trim() !== ''} />
+            )}
+          </>
+        }
+        centro={
+          <Progreso
+            rotulo="Número"
+            n={numeroEnJuego}
+            total={conTiempo ? null : vista.total}
+            hechas={propio?.terminadas.length}
+          />
+        }
+        derecha={
+          <>
+            <Reloj ms={tiempo} poco={quedaPoco} />
+            <span className="text-muted-foreground pr-1 text-[11px] tabular-nums">
+              {conTiempo
+                ? `${resueltos} ${resueltos === 1 ? 'adivinado' : 'adivinados'}`
+                : `${intentosPropios} ${intentosPropios === 1 ? 'intento' : 'intentos'}`}
             </span>
-          )}
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {intentosPropios} {intentosPropios === 1 ? 'intento' : 'intentos'}
-          </span>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {!poniendo && (
         <Rivales vista={vista} nombres={nombres} marcas={(rival) => <RespuestasDeRival respuestas={rival.colores} />} />
@@ -356,12 +364,12 @@ export function TableroPuntoYFama({
         )}
         <div className="pointer-events-none absolute inset-x-0 top-1 flex justify-center">
           {(aviso ?? avisoDelServidor) && (
-            <span className="bg-foreground text-background rounded-md px-3 py-1.5 text-sm font-medium shadow">
+            <span className="aviso-juego bg-foreground text-background">
               {aviso ?? avisoDelServidor}
             </span>
           )}
           {cierre && llegando === null && (
-            <span className="animate-in fade-in zoom-in-95 bg-foreground text-background rounded-md px-3 py-1.5 text-sm font-semibold shadow">
+            <span className="aviso-juego bg-primary text-primary-foreground">
               ¡Era {cierre.palabra}! · {cierre.intentos.length} {cierre.intentos.length === 1 ? 'intento' : 'intentos'}
             </span>
           )}
@@ -424,11 +432,11 @@ export function HojaDeReglas({ reglas, onCerrar }: { reglas: ReactNode; onCerrar
           </button>
         </div>
         <div className="bg-card rounded-lg border p-4">
-          <h3 className="text-muted-foreground mb-2 text-xs font-medium tracking-widest uppercase">Las marcas</h3>
+          <h3 className="rotulo mb-2">Las marcas</h3>
           <Leyenda />
         </div>
         {reglas}
-        <button type="button" onClick={onCerrar} className="bg-primary text-primary-foreground rounded-md px-4 py-3 text-sm font-medium">
+        <button type="button" onClick={onCerrar} className="boton">
           Volver
         </button>
       </div>
@@ -459,13 +467,14 @@ export function Marcas({
   return (
     <span
       className={cn(apiladas ? 'grid grid-flow-col grid-rows-2 gap-0.5' : 'flex items-center gap-1')}
+      role="img"
       aria-label={`${respuesta.puntos} puntos, ${respuesta.famas} famas`}>
       {marcas.map((tipo, i) => (
         <span
           key={i}
           className={cn(
-            'rounded-full',
-            chico ? 'size-2' : apiladas ? 'size-2.5' : 'size-3',
+            'rounded-full shadow-[inset_0_-1.5px_0_rgb(0_0_0/0.25)]',
+            chico ? 'size-2' : apiladas ? 'size-2.5' : 'size-3.5',
             tipo === 'fama' ? 'bg-[oklch(0.6_0.12_148)]' : 'bg-[oklch(0.72_0.13_88)]',
             llegando && 'palabras-cae',
           )}
@@ -478,16 +487,16 @@ export function Marcas({
 
 export function FilaDeIntento({ intento, numero, llegando }: { intento: IntentoPF; numero: number; llegando: boolean }) {
   return (
-    <li className={cn('flex shrink-0 items-center gap-2 rounded-md px-1', llegando && 'animate-in fade-in slide-in-from-bottom-2')}>
+    <li className={cn('flex shrink-0 items-center gap-2.5 rounded-md px-1 py-1', llegando && 'sube')}>
       <span className="text-muted-foreground w-5 shrink-0 text-right text-xs tabular-nums">{numero}</span>
-      <span className="flex shrink-0 gap-0.5">
+      <span className="flex shrink-0 gap-1">
         {[...intento.palabra].map((cifra, i) => (
           <span
             key={i}
             className={cn(
-              'bg-muted flex items-center justify-center rounded font-mono font-bold',
+              'ficha flex items-center justify-center rounded-md font-mono font-bold',
               // Six digits are narrower, so the note still fits beside them.
-              intento.palabra.length >= 6 ? 'size-6 text-sm' : 'size-7 text-base',
+              intento.palabra.length >= 6 ? 'size-7 text-sm' : 'size-8 text-lg',
             )}
           >
             {cifra}
@@ -527,10 +536,10 @@ export function FilaEscrita({
             onClick={() => onTocar(i)}
             aria-label={`Cifra ${i + 1}${cifra ? `, ${cifra}` : ', vacía'}${seRepite ? ', repetida' : ''}`}
             className={cn(
-              'flex size-14 items-center justify-center rounded-md border-2 font-mono text-3xl font-bold',
-              cifra ? 'border-muted-foreground/60 palabras-cae' : 'border-border',
-              enCursor && 'border-foreground ring-foreground/25 ring-2',
-              seRepite && 'border-red-600 text-red-600 dark:border-red-400 dark:text-red-400',
+              'flex size-14 items-center justify-center font-mono text-3xl font-bold',
+              cifra ? 'ficha palabras-cae' : 'hueco',
+              enCursor && 'ficha-cursor',
+              seRepite && 'text-rojo-naipe outline-rojo-naipe outline-2',
             )}
           >
             {cifra}
@@ -558,13 +567,13 @@ export function TecladoNumerico({
   lapiz?: boolean
   onLapiz?: () => void
 }) {
-  const tecla = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
+  const tecla = 'bg-[var(--tecla)] text-white'
   return (
-    <div className={cn('flex flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div data-teclado className={cn('flex shrink-0 flex-col gap-2 transition-opacity', !activo && 'opacity-60')}>
       {lapiz && <p className="text-muted-foreground animate-in fade-in text-center text-xs">{AYUDA_DEL_LAPIZ}</p>}
-      <div className={cn('flex flex-col gap-1.5 rounded-lg', lapiz && 'ring-[oklch(0.52_0.15_255)] ring-2 ring-offset-4 ring-offset-background')}>
+      <div className={cn('flex flex-col gap-2 rounded-lg', lapiz && 'ring-[oklch(0.52_0.15_255)] ring-2 ring-offset-4 ring-offset-background')}>
         {FILAS_DEL_TECLADO.map((fila) => (
-          <div key={fila} className="flex gap-1.5">
+          <div key={fila} className="flex gap-2">
             {[...fila].map((cifra) => {
               const marca = marcas?.[cifra]
               return (
@@ -573,7 +582,7 @@ export function TecladoNumerico({
                   type="button"
                   onClick={() => onTecla(cifra)}
                   aria-label={`${cifra}${nombreDeMarca(marca)}`}
-                  className={cn('h-13 flex-1 rounded-md font-mono text-xl font-bold transition-colors', estiloDeMarca(marca) ?? tecla)}
+                  className={cn('tecla h-14 flex-1 font-mono text-2xl font-bold', estiloDeMarca(marca) ?? tecla)}
                 >
                   {cifra}
                 </button>
@@ -582,8 +591,8 @@ export function TecladoNumerico({
           </div>
         ))}
       </div>
-      <div className="flex gap-1.5">
-        <button type="button" onClick={() => onTecla('BORRAR')} aria-label="Borrar" className={cn('flex h-13 flex-1 items-center justify-center rounded-md', tecla)}>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => onTecla('BORRAR')} aria-label="Borrar" className={cn('tecla flex h-14 flex-1 items-center justify-center', tecla)}>
           <Delete className="size-5" aria-hidden />
         </button>
         {onLapiz && (
@@ -593,14 +602,14 @@ export function TecladoNumerico({
             aria-label={lapiz ? 'Dejar de marcar' : 'Marcar cifras'}
             aria-pressed={lapiz}
             className={cn(
-              'flex h-13 flex-1 items-center justify-center rounded-md',
+              'tecla flex h-14 flex-1 items-center justify-center',
               lapiz ? 'bg-[oklch(0.52_0.15_255)] text-white' : tecla,
             )}
           >
             <Pencil className="size-5" aria-hidden />
           </button>
         )}
-        <button type="button" onClick={() => onTecla('ENVIAR')} className="bg-primary text-primary-foreground h-13 flex-[2] rounded-md text-sm font-bold">
+        <button type="button" onClick={() => onTecla('ENVIAR')} className="tecla bg-primary text-primary-foreground h-14 flex-[2] text-sm font-extrabold">
           {lapiz ? 'LISTO' : 'ENVIAR'}
         </button>
       </div>
@@ -609,9 +618,7 @@ export function TecladoNumerico({
 }
 
 /** Whether a key press belongs to a field being written in (the note), not to the board. */
-export function enUnCampo(evento: KeyboardEvent): boolean {
-  return evento.target instanceof HTMLElement && evento.target.closest('textarea, input, [contenteditable]') !== null
-}
+export { enUnCampo } from '@/lib/teclas'
 
 /** A rival's answers on the number they are on — the last few, marks only. */
 function RespuestasDeRival({ respuestas }: { respuestas: readonly Respuesta[] }) {
@@ -674,7 +681,7 @@ function PonerNumero({
   return (
     <div className="m-auto flex w-full flex-col items-center gap-4 text-center">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold">
+        <h2 className="titulo text-3xl">
           {mia ? 'Tu número para los demás' : 'Escribe un número para los demás'}
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -688,7 +695,7 @@ function PonerNumero({
           {[...mia].map((cifra, i) => (
             <span
               key={i}
-              className="bg-foreground text-background palabras-cae flex size-14 items-center justify-center rounded-md font-mono text-3xl font-bold"
+              className="ficha palabras-cae flex size-14 items-center justify-center font-mono text-3xl font-bold"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               {cifra}

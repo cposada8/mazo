@@ -5061,6 +5061,96 @@ GATOS, level 6 after 5 532 of 10 836 words, path PERRO PARRO PARAO PARAS
 GARAS GAROS GATOS; FERRO picked from level 1's list, centred with its
 chain.
 
+## Asked for after v2.12.0
+
+*The owner, 2026-12-15, looking at the whole site: «se nota que es hecho en
+ia por inexpertos» — functional, but nothing about it says a professional
+made it. Then, after the first pass: «transforma la experiencia del juego
+desde el front». No yellow anywhere new (the owner hates it); Carioca's own
+amber may stay — «ni siquiera con el amarillo que se ve ahí»; the cards and
+the comodines' faces are the owner's and stay as they are; Mentiroso is
+not touched — the owner may take it off the list.*
+
+### Phase 137 — Mazo's own look ✅
+- **One identity for every page:** the felt, the card stock and a display
+  face, set as tokens in `app/globals.css` (oklch), so the lobby, the home
+  page and the panel look like the same house as the tables.
+- **Ivory, not brass:** the accent that first came out brass read as
+  yellow; it is ivory, and Clerk's forms wear Mazo's colours.
+
+**Done.** `abe6511`, `13f3fc5`, on dev.
+
+### Phase 138 — The audit ✅
+- **Web Interface Guidelines, every page:** keys, tap targets, motion
+  (reduced-motion respected), the notch's safe areas, and what a screen
+  reader hears. Clerk's sign-in checked by hand.
+
+**Done.** `7e0fefa`, on dev. Left for later, written down below: Escape on
+every layer, Camino's graph by keyboard, Palabras' colours announced, a
+confirmation before the panel's «Cerrar» and «Borrar terminadas».
+
+### Phase 139 — The game is touched ✅
+- **Boards as rooms:** Palabras, Punto y Fama and Camino fill the screen
+  (`.escena`), with a HUD — progress pips, the clock as a chip, rivals as
+  coloured fichas — instead of a page with a board in it.
+- **Tiles of card stock, keys that go down:** letters and digits are
+  `ficha`s in `hueco`s; the keyboard's `tecla`s and every button you commit
+  with have a lip that presses; a wrong word shakes and vibrates, a right
+  one too, differently (`lib/vibrar.ts`).
+- **The arrival:** a medal, confeti, «¡Llegaste!»; the duel too.
+- **The lobby and the home page:** the code dealt as tiles on a card, the
+  seats as fichas with empty chairs, an illustration per game.
+
+**Done.** `c5d3b8d`, on dev.
+
+### Phase 140 — The note, narrow ✅
+- Punto y Fama's open note is a narrow column beside the guesses, never
+  over the numbers (the owner: «el ancho se puede recortar bastante»).
+
+**Done.** `42f5746`, on dev.
+
+### Phase 141 — Carioca: the table ✅
+- **The room and the felt:** a lit room around a felt with no wooden rail;
+  the rivals' fichas larger, catching the lamp, a ring that breathes while
+  they think, their hand as a small fan of backs.
+- **The contract on the felt:** a card with the ronda and its contract in
+  the middle while nobody is down; the first bajada clears it; the menu's
+  pill keeps it after.
+- **The piles stay in the bottom-left corner** — moved to the middle at
+  first, and put back at the owner's word: «eso en la mitad le quita mucho
+  espacio a los juegos que se ponen en la mesa». The mesa is the grupos'.
+
+**Done.** `b3a4aa5`, `097ba92`, on dev.
+
+### Phase 142 — Carioca: your side of the table, upright ✅
+- **The whole hand, always:** upright, a full hand and the card just drawn
+  fit across the screen with every corner showing — they used to scroll
+  off the right edge beside the piles.
+- **The turn's buttons under the hand:** upright, «Armar · Bajarme ·
+  Botar» are a row of their own under the hand, where the thumb is, and
+  no longer climb onto the felt; their room is kept always, so the hand
+  does not jump when the turn begins. Lying down nothing changes.
+- **Buttons with a lip,** like every committing button in Mazo; Carioca's
+  colours.
+
+**Done when:** at 412×892 a thirteen-card hand shows every card, and the
+buttons cover nothing; at 844×390 the table is as it was; tested.
+
+**Done.** Upright, your side of the table is three rows (a grid in
+`app/globals.css`, unlayered so it wins over the table's utilities): the
+piles with the hand's heading beside them, the hand, the buttons. The hand's
+card height is capped by the width upright.
+
+### Proposed, waiting for the owner's word
+- **Phase 143 — Carioca: the table tells it.** Cards that travel with
+  weight, a «te toca» that arrives, the end of a ronda and of the partida
+  celebrated before the marcador.
+- **Sounds,** short and quiet, in every game — a key, a tile turning, right,
+  wrong — with a switch to silence them.
+- **The rules as sheets** that rise from the bottom.
+- **The audit's leftovers** (Phase 138).
+- **Mentiroso:** whether it stays on the list.
+
 ## After
 
 Not scheduled, and not to be started before Milestone 3 — online play:

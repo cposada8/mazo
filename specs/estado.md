@@ -1,6 +1,6 @@
 # Project status — pick up here
 
-Last updated after v2.5.0 — Punto y Fama's Phases 107–111 in production: marks without «F · P», puntos before famas, digits typed freely, apuntes (marks on the pad, a note beside the guesses). v2.4.0 in production: Punto y Fama (two races, the duel, the bot), and Palabras' Phases 94–97 and Carioca's Phase 98.
+Last updated after Phase 142, on dev — the redesign (Phases 137–142): Mazo's own look, the audit, the games as rooms you touch, Carioca's table and your side of it upright. Production is v2.12.0 (Phase 136, «Buscar un camino»); the redesign is not released yet.
 
 Read this first, then `mission.md` for the why, `carioca-rules.md` for the game,
 `tech-stack.md` for the stack, and `roadmap.md` for what comes next. This file is
@@ -14,25 +14,29 @@ doc is worse than none.
 
 ## Where things stand
 
-Phases 0–81 are numbered and **all of them are done: Milestones 1 through 7
-are complete, and Carioca is finished as a game.** Open the site on a phone,
-get dealt an alias, create a partida — you host, a short code is dealt,
-three bots sit down at the level you pick — or join one with a code, and
-play every contract including the escaleras, against bots and people at
-once, refereed by the server. The comodines wear the owner's photos, which
-anyone can browse at `/comodines` or from the partida's menu, and which the
-owner edits from the app at `/panel/comodines`.
+**Phases 0–142 are numbered and all of them are done.** Five games:
+Carioca (finished as a game since Milestone 7), el Mentiroso (**on hold —
+not to be touched; the owner may take it off the list**), Palabras, Punto y
+Fama and Camino de palabras — against bots and people, refereed by the
+server, with a door (guest or Clerk) and statistics for the word and number
+games. Production is **v2.12.0**.
+
+**On dev and not released: the redesign** (Phases 137–142, asked for on
+2026-12-15) — one look for the whole site, the games as full-screen rooms
+with tiles and keys that press, Carioca's room and felt, and its hand and
+buttons fitting upright. No SQL. It goes to production on the owner's word,
+with `npm run publicar` (a minor: it is new).
 
 **What is deliberately not done**, and stays that way until somebody asks:
-the *After* list in `roadmap.md` (the app loading with no network, replays
-from seed and move list, private leaderboards), the stronger bot's missing
-components ("Deferred: the components of a stronger bot"), and a table of
-**two bots** that can stall trading the descarte — see *Open questions*.
+the *After* list in `roadmap.md`, the stronger bot's missing components
+("Deferred: the components of a stronger bot"), a table of **two bots**
+that can stall trading the descarte — see *Open questions* — and what
+`roadmap.md` lists under *Proposed, waiting for the owner's word*
+(Carioca's Phase 143, sounds, the rules as sheets, the audit's leftovers).
 
-**Next is a second game, el Mentiroso.** It starts the way Carioca did: its
-rules written down in `specs/` before any code, then the engine split into
-what is shared and what is Carioca's — the roadmap's "real test of the
-engine's separation".
+The table below is Carioca's and el Mentiroso's first 81 phases; from 82
+on, `roadmap.md` is the list (Milestones 9–11 and what was asked for after
+each release).
 
 | Phase | | |
 | --- | --- | --- |
@@ -130,7 +134,7 @@ engine's separation".
   public, no login.
 - **Deploys:** work goes to `dev`, which builds by itself. Production changes
   only by merging `dev` into `main`. Nothing else deploys `main`.
-- **Tests:** 838, all green (the run takes ~45s, mostly the soak). `npm run test:run`, `npx tsc --noEmit`, `npm run lint`.
+- **Tests:** 1117, all green (the run takes ~45s, mostly the soak). `npm run test:run`, `npx tsc --noEmit`, `npm run lint`.
 - **Database:** SQLite via Prisma 7 + libSQL. Local dev uses `prisma/dev.db`;
   **online is live on Turso** — group `mazo` in `aws-us-east-1`, so it sits
   beside Vercel's functions and leaves `fwc_2026`'s group alone. **Two
@@ -294,6 +298,11 @@ forwards dev to main so dev knows the number it builds on. Vercel deploys
 
 ## What comes next
 
+**Next — the redesign to production** (Phases 137–142, on dev), when the
+owner says so: no SQL, `npm run publicar`. After it, whichever of
+`roadmap.md`'s *Proposed, waiting for the owner's word* the owner picks —
+Carioca's Phase 143 first, if asked.
+
 **Production got Punto y Fama in v2.4.0** (2026-11-16), with Palabras'
 penalty, wait, chained words and sum of tries, and Carioca's mid-partida
 pace: `mazo` took `94-castigo.sql`, `95-espera.sql` and
@@ -380,7 +389,7 @@ solver. `roadmap.md` has the phases:
 No SQL for 112–115: `Partida.modo` is a string and takes `'puestas'`.
 Phase 136, «Buscar un camino» (`/panel/camino`, behind the panel's key): the breadth-first
 search between two words the player names, told on a canvas ring by ring
-until the first path found — **on dev**. No SQL.
+until the first path found — **released as v2.12.0 on 2026-12-15**. No SQL.
 
 Camino's star of interest on the graph's words (four letters included;
 `components/interes.tsx` shared) — **released as v2.11.1 on 2026-12-07**.

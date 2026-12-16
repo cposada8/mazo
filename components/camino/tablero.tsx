@@ -11,9 +11,10 @@
  * is this player's view, built by the server.
  */
 
+import { enUnCampo } from '@/lib/teclas'
 import { CircleHelp, CornerUpLeft, Delete, Lightbulb, LogOut, Network, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ALTO_DE_TABLERO, CuentaAtras, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
+import { ALTO_DE_TABLERO, CuentaAtras, Ficha, Hud, Progreso, Reloj, type Sustantivo, TiraDePasar, formatoDeTiempo } from '@/components/carrera/comun'
 import type { CaminoTerminado, Pista, VistaCamino } from '@/lib/engine/camino'
 import { useCapa } from '@/components/capa'
 import { cn } from '@/lib/utils'
@@ -193,7 +194,7 @@ export function TableroCamino({
   }, [tecla])
   useEffect(() => {
     const alPresionar = (evento: KeyboardEvent) => {
-      if (evento.metaKey || evento.ctrlKey || evento.altKey) return
+      if (evento.metaKey || evento.ctrlKey || evento.altKey || enUnCampo(evento)) return
       if (evento.key === 'Enter') teclaRef.current('ENVIAR')
       else if (evento.key === 'Backspace' || evento.key === 'Escape') teclaRef.current('BORRAR')
       else if (evento.key === 'ArrowLeft') teclaRef.current('IZQUIERDA')
@@ -242,41 +243,42 @@ export function TableroCamino({
 
   return (
     // Exactly the screen: the path scrolls, the keyboard never moves (Phase 128).
-    <main className={cn('mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pt-1 pb-3', ALTO_DE_TABLERO)}>
-      <header className="flex shrink-0 items-center justify-between gap-3">
-        <span className="-ml-1 flex items-center gap-1">
-          <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="text-muted-foreground hover:text-foreground p-1">
-            <LogOut className="size-4" aria-hidden />
-          </button>
-          <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="text-muted-foreground hover:text-foreground p-1">
-            <CircleHelp className="size-4" aria-hidden />
-          </button>
-          {empezo && lugarDelGrafo !== null && (
-            <button
-              type="button"
-              onClick={() => abrirGrafo(lugarDelGrafo)}
-              aria-label="Ver el grafo"
-              className="text-muted-foreground hover:text-foreground p-1"
-            >
-              <Network className="size-4" aria-hidden />
+    <main className={ALTO_DE_TABLERO}>
+      <Hud
+        izquierda={
+          <>
+            <button type="button" onClick={onSalir} aria-label="Salir de la carrera" className="boton-hud">
+              <LogOut className="size-[18px]" aria-hidden />
             </button>
-          )}
-        </span>
-        <span className="flex flex-col items-center leading-tight">
-          <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino</span>
-          <span className="text-lg font-semibold tabular-nums">
-            {conTiempo ? `${propio?.terminadas.length ?? 0} ✓` : `${numero}/${vista.total}`}
-          </span>
-        </span>
-        <span className="flex flex-col items-end leading-tight">
-          <span className={cn('font-mono text-lg tabular-nums', conTiempo && tiempo <= 30_000 && 'text-red-600 dark:text-red-400')}>
-            {formatoDeTiempo(tiempo)}
-          </span>
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {propio && propio.terminadas.length > 0 ? `vas ${textoDePuntos(puntosHastaAhora)}` : ' '}
-          </span>
-        </span>
-      </header>
+            <button type="button" onClick={() => abrirReglas(true)} aria-label="Cómo se juega" className="boton-hud">
+              <CircleHelp className="size-[18px]" aria-hidden />
+            </button>
+            {empezo && lugarDelGrafo !== null && (
+              <button type="button" onClick={() => abrirGrafo(lugarDelGrafo)} aria-label="Ver el grafo" className="boton-hud">
+                <Network className="size-[18px]" aria-hidden />
+              </button>
+            )}
+          </>
+        }
+        centro={
+          conTiempo ? (
+            <>
+              <span className="text-muted-foreground text-xs font-semibold">Camino</span>
+              <span className="text-sm font-bold tabular-nums">{propio?.terminadas.length ?? 0} ✓</span>
+            </>
+          ) : (
+            <Progreso rotulo="Camino" n={numero} total={vista.total} hechas={propio?.terminadas.length} />
+          )
+        }
+        derecha={
+          <>
+            <Reloj ms={tiempo} poco={conTiempo && tiempo <= 30_000} />
+            <span className="text-muted-foreground pr-1 text-[11px] tabular-nums">
+              {propio && propio.terminadas.length > 0 ? `vas ${textoDePuntos(puntosHastaAhora)}` : ' '}
+            </span>
+          </>
+        }
+      />
 
       <RivalesDeCamino vista={vista} nombres={nombres} />
 
@@ -317,7 +319,7 @@ export function TableroCamino({
         <div className="bg-background/95 fixed inset-0 z-30 overflow-y-auto">
           <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Cómo se juega</h2>
+              <h2 className="titulo text-3xl">Cómo se juega</h2>
               <button type="button" onClick={() => cerrarReglas()} aria-label="Cerrar" className="hover:bg-accent -mr-2 rounded-md p-2">
                 <X className="size-5" aria-hidden />
               </button>
@@ -353,16 +355,17 @@ function Fichas({
   const antes = anterior ? [...anterior] : null
   const destino = meta ? [...meta] : null
   return (
-    <span className="flex gap-1">
+    <span className={cn('flex', tam === 'md' ? 'gap-2' : 'gap-1')}>
       {letras.map((letra, i) => {
         const cambio = antes !== null && antes[i] !== letra
         const enSuSitio = destino !== null && destino[i] === letra
         const clase = cn(
-          'flex items-center justify-center rounded-md border font-bold uppercase',
-          tam === 'md' ? 'size-11 text-xl' : 'size-7 text-sm',
-          enSuSitio ? 'border-[oklch(0.6_0.12_148)] bg-[oklch(0.6_0.12_148)]/15' : 'border-border',
-          cambio && 'ring-2 ring-amber-500 ring-offset-1 ring-offset-background',
-          cursor === i && 'border-foreground border-2',
+          'flex items-center justify-center font-extrabold uppercase',
+          tam === 'md' ? 'size-12 text-2xl' : 'size-8 text-sm',
+          enSuSitio ? 'ficha-pintada bg-[oklch(0.6_0.12_148)]' : 'ficha',
+          tam === 'sm' && 'rounded-md',
+          cambio && 'ring-2 ring-amber-500 ring-offset-2 ring-offset-[var(--escena-fondo)]',
+          cursor === i && 'ficha-cursor',
           marcada === i && 'outline-2 outline-offset-2 outline-dashed outline-sky-500',
         )
         return onFicha ? (
@@ -426,7 +429,7 @@ function Escalera({
       </p>
       {/* The ladder reads downward: the path, then the row you write in right under it. */}
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto py-1">
-      <ol className="flex w-full flex-col items-center gap-1.5">
+      <ol className="flex w-full flex-col items-center gap-2">
         {camino.map((palabra, i) => {
           const ultima = i === camino.length - 1
           return (
@@ -462,7 +465,7 @@ function Escalera({
           marcada={pista?.letra}
           onFicha={activo ? onCursor : undefined}
         />
-        <p className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
+        <p aria-live="polite" className={cn('h-4 text-xs', aviso ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
           {aviso ?? (activo && !pista ? 'Toca una letra y escribe la nueva.' : '')}
         </p>
         {pista && (
@@ -475,7 +478,7 @@ function Escalera({
           <button
             type="button"
             onClick={onPista}
-            className="text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs"
+            className="boton boton-suave mt-1 min-h-9 rounded-full px-3.5 text-xs"
           >
             <Lightbulb className="size-3.5" aria-hidden />
             {pista ? 'Pista: la palabra' : 'Pista: la letra'} <span className="tabular-nums">(+1)</span>
@@ -485,8 +488,8 @@ function Escalera({
       </div>
       </div>
 
-      <div className="flex w-full shrink-0 flex-col items-center gap-1 border-t pt-2">
-        <span className="text-muted-foreground text-[10px] tracking-widest uppercase">Meta</span>
+      <div className="flex w-full shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-dashed border-[var(--hud-borde)] bg-[var(--hud)] py-2">
+        <span className="rotulo text-xs">Meta</span>
         <Fichas palabra={meta} tam="sm" />
       </div>
     </div>
@@ -500,11 +503,11 @@ function FinDeCamino({ terminado }: { terminado: CaminoTerminado }) {
   const pistas = pistasDe(terminado.intentos)
   return (
     <div className="animate-in fade-in flex flex-1 flex-col items-center justify-center gap-3 text-center">
-      <p className="text-2xl font-semibold">¡Llegaste!</p>
+      <p className="titulo medalla text-4xl">¡Llegaste!</p>
       <p className="text-muted-foreground text-sm">
         {inicio} → {meta} en {camino.length - 1} {camino.length - 1 === 1 ? 'paso' : 'pasos'} · par {par}
       </p>
-      <p className="text-3xl font-bold tabular-nums">{textoDePuntos(puntos)}</p>
+      <p className="bg-primary text-primary-foreground rounded-full px-5 py-1.5 text-3xl font-extrabold tabular-nums shadow-[0_4px_0_color-mix(in_oklch,var(--primary)_60%,black)]">{textoDePuntos(puntos)}</p>
       {pistas > 0 && (
         <p className="text-muted-foreground text-sm">
           con {pistas} {pistas === 1 ? 'pista' : 'pistas'}
@@ -522,8 +525,10 @@ function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: Read
       {vista.rivales.map((rival) => {
         const llego = conTiempo ? rival.termino : rival.tiempo !== null
         return (
-          <li key={rival.asiento} className={cn('bg-card flex shrink-0 flex-col rounded-lg border px-2.5 py-1.5 leading-tight', rival.retirado && 'opacity-40')}>
-            <span className="max-w-24 truncate text-xs font-medium">{nombres.get(rival.asiento) ?? '—'}</span>
+          <li key={rival.asiento} className={cn('flex shrink-0 items-center gap-2 rounded-2xl border border-[var(--hud-borde)] bg-[var(--hud)] py-1.5 pr-2.5 pl-1.5 leading-tight', rival.retirado && 'opacity-40')}>
+            <Ficha asiento={rival.asiento} nombre={nombres.get(rival.asiento) ?? '?'} />
+            <span className="flex flex-col">
+            <span className="max-w-24 truncate text-xs font-semibold">{nombres.get(rival.asiento) ?? '—'}</span>
             <span className="text-muted-foreground text-xs tabular-nums">
               {llego
                 ? conTiempo
@@ -533,6 +538,7 @@ function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: Read
                   ? `${rival.acertadas} ✓ · ${vista.pasos[rival.asiento] ?? 0} pasos`
                   : `${Math.min(rival.terminadas + 1, vista.total)}/${vista.total} · ${vista.pasos[rival.asiento] ?? 0} ${vista.pasos[rival.asiento] === 1 ? 'paso' : 'pasos'}`}
             </span>
+            </span>
           </li>
         )
       })}
@@ -541,23 +547,23 @@ function RivalesDeCamino({ vista, nombres }: { vista: VistaCamino; nombres: Read
 }
 
 function Teclado({ activo, onTecla }: { activo: boolean; onTecla: (valor: string) => void }) {
-  const base = 'bg-[oklch(0.45_0_0)] text-white hover:bg-[oklch(0.5_0_0)]'
+  const base = 'tecla bg-[var(--tecla)] text-white'
   return (
-    <div className={cn('flex shrink-0 flex-col gap-1.5 transition-opacity', !activo && 'opacity-60')}>
+    <div data-teclado className={cn('flex shrink-0 flex-col gap-2 transition-opacity', !activo && 'opacity-60')}>
       {FILAS_DE_TECLADO.map((fila, n) => (
         <div key={fila} className="flex gap-1">
           {n === 2 && (
-            <button type="button" onClick={() => onTecla('ENVIAR')} className={cn(base, 'h-12 flex-[1.6] rounded-md text-xs font-bold')}>
+            <button type="button" onClick={() => onTecla('ENVIAR')} className="tecla bg-primary text-primary-foreground h-13 flex-[1.6] text-xs font-extrabold">
               ENVIAR
             </button>
           )}
           {[...fila].map((letra) => (
-            <button key={letra} type="button" onClick={() => onTecla(letra)} className={cn(base, 'h-12 min-w-0 flex-1 rounded-md text-sm font-bold')}>
+            <button key={letra} type="button" onClick={() => onTecla(letra)} className={cn(base, 'h-13 min-w-0 flex-1 text-base font-bold')}>
               {letra}
             </button>
           ))}
           {n === 2 && (
-            <button type="button" onClick={() => onTecla('BORRAR')} aria-label="Deshacer el cambio" className={cn(base, 'flex h-12 flex-[1.6] items-center justify-center rounded-md')}>
+            <button type="button" onClick={() => onTecla('BORRAR')} aria-label="Deshacer el cambio" className={cn(base, 'flex h-13 flex-[1.6] items-center justify-center')}>
               <Delete className="size-5" aria-hidden />
             </button>
           )}
@@ -758,7 +764,7 @@ function Final({
         <button type="button" onClick={onSalir} className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm">
           <LogOut className="size-4" aria-hidden /> Salir
         </button>
-        <span className="text-muted-foreground text-xs tracking-widest uppercase">Camino de palabras</span>
+        <span className="rotulo">Camino de palabras</span>
       </header>
 
       <section className="flex flex-col items-center gap-1 text-center">

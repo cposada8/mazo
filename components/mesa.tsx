@@ -27,7 +27,7 @@
 import { Check, Layers, Lightbulb, Lock } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Arrastre, useArrastre } from '@/components/arrastre'
-import { Carta, CartaBocaAbajo } from '@/components/carta'
+import { Carta, CartaBocaAbajo, describirCarta } from '@/components/carta'
 import {
   ASOMA,
   HUECO,
@@ -340,34 +340,47 @@ export function Asiento({
             className="absolute -inset-[0.3rem] size-[calc(100%+0.6rem)]"
           />
         )}
+        {/*
+          The second redesign: a larger ficha with a highlight on it, the way
+          a chip catches the lamp, and — while it is their turn — a ring that
+          breathes, so a glance across the table finds who is thinking.
+        */}
         <div
           className={cn(
-            'flex size-[var(--ficha,2rem)] items-center justify-center rounded-full text-[calc(var(--ficha,2rem)*0.38)] font-semibold tracking-tight text-white/90 shadow-[0_2px_6px_rgba(0,0,0,0.5)] ring-2 transition-shadow',
+            'relative flex size-[var(--ficha,2rem)] items-center justify-center rounded-full text-[calc(var(--ficha,2rem)*0.36)] font-bold tracking-tight text-white shadow-[inset_0_-3px_0_rgba(0,0,0,0.25),inset_0_2px_0_rgba(255,255,255,0.18),0_4px_10px_rgba(0,0,0,0.5)] ring-2 transition-shadow [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]',
             esSuTurno
-              ? cn('ring-amber-400', !reloj && 'shadow-[0_0_14px_rgba(251,191,36,0.55)]')
-              : 'ring-black/35',
+              ? cn('ring-amber-400', !reloj && 'asiento-piensa')
+              : 'ring-black/30',
           )}
           style={{ background: colorDeAsiento(seat ?? 0) }}
         >
           {iniciales(nombre)}
         </div>
 
-        {/* The hand, counted: one card back and the number, on the ficha's
-            corner where a glance already lands. */}
+        {/* The hand, counted: a small fan of backs and the number, tucked
+            under the ficha's corner where a glance already lands. */}
         <span
           title={`${jugador.cartas} cartas en la mano`}
-          className="absolute -right-[0.55rem] -bottom-[0.2rem] flex items-center gap-[0.15rem] rounded-full bg-stone-950/90 py-px pr-[0.3rem] pl-[0.2rem] text-[calc(var(--texto-mesa,0.75rem)*0.92)] leading-none font-semibold text-tinta tabular-nums ring-1 ring-white/10"
+          className="absolute -right-[0.8rem] -bottom-[0.3rem] flex items-center gap-[0.2rem] rounded-full bg-stone-950/90 py-[0.1rem] pr-[0.35rem] pl-[0.3rem] text-[calc(var(--texto-mesa,0.75rem)*0.95)] leading-none font-bold text-tinta tabular-nums shadow-[0_2px_4px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
         >
-          <span aria-hidden className="dorso-mini h-[0.85em] w-[0.6em] rounded-[1.5px]" />
+          <span aria-hidden className="relative h-[1em] w-[1.05em]">
+            {[-16, 0, 16].map((giro, i) => (
+              <span
+                key={giro}
+                className="dorso-mini absolute bottom-0 left-[0.2em] h-[1em] w-[0.66em] rounded-[1.5px]"
+                style={{ transform: `rotate(${giro}deg)`, transformOrigin: '50% 100%', zIndex: i }}
+              />
+            ))}
+          </span>
           {jugador.cartas}
         </span>
 
         {bajado && (
           <span
             title="Ya se bajó"
-            className="absolute -top-[0.2rem] -right-[0.3rem] flex size-[1.05rem] items-center justify-center rounded-full bg-emerald-500 text-emerald-950 ring-2 ring-stone-950"
+            className="absolute -top-[0.25rem] -right-[0.35rem] flex size-[1.25rem] items-center justify-center rounded-full bg-emerald-500 text-emerald-950 shadow-[0_2px_4px_rgba(0,0,0,0.5)] ring-2 ring-stone-950"
           >
-            <Check className="size-[0.7rem]" strokeWidth={3.5} aria-hidden />
+            <Check className="size-[0.8rem]" strokeWidth={3.5} aria-hidden />
             <span className="sr-only">bajado</span>
           </span>
         )}
@@ -375,9 +388,9 @@ export function Asiento({
 
       <span
         className={cn(
-          'max-w-full rounded-full px-[0.45rem] py-[0.1rem] text-center text-[calc(var(--texto-mesa,0.75rem)*0.82)] leading-tight font-medium',
-          lateral ? 'line-clamp-2 rounded-[0.6rem] px-[0.3rem] text-balance' : 'truncate',
-          esSuTurno ? 'bg-amber-400 text-amber-950' : 'bg-black/55 text-tinta-suave',
+          'max-w-full rounded-full px-[0.5rem] py-[0.12rem] text-center text-[calc(var(--texto-mesa,0.75rem)*0.9)] leading-tight font-semibold',
+          lateral ? 'line-clamp-2 rounded-[0.6rem] px-[0.35rem] text-balance' : 'truncate',
+          esSuTurno ? 'bg-amber-400 text-amber-950' : 'text-tinta [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]',
         )}
       >
         {nombre}
@@ -460,6 +473,7 @@ export function Pilas({
         data-pila="stock"
         disabled={!activo}
         onClick={() => onRobar?.('stock')}
+        aria-label={`Robar del mazo (${state.stock})`}
         className="relative cursor-default enabled:cursor-pointer"
       >
         <CartaBocaAbajo size="sm" className={estiloPila} />
@@ -471,6 +485,7 @@ export function Pilas({
           type="button"
           disabled={!activo || !arriba}
           onClick={() => onRobar?.('descarte')}
+          aria-label={arriba ? `Robar el ${describirCarta(arriba)} del descarte` : 'Descarte vacío'}
           className="cursor-default enabled:cursor-pointer"
         >
           {arriba ? (
@@ -728,6 +743,8 @@ export function Mano({
                       type="button"
                       onClick={() => onCarta(card.id)}
                       aria-pressed={elegida}
+                      aria-label={describirCarta(card)}
+                      data-carta-de-la-mano
                       data-arrastrable={arrastrable ? card.id : undefined}
                       onPointerDown={arrastrable ? (e) => empezar(e, card.id) : undefined}
                       // A held finger is a pick-up here, not a request for
@@ -951,6 +968,7 @@ export function Mesa({
   relatoLinea,
   guia,
   viaje,
+  contrato,
   onVerDescarte,
   onVerHistorial,
   secciones,
@@ -1004,6 +1022,12 @@ export function Mesa({
   guia?: string | null
   /** A drawn card in flight. Rendered once per `clave`. */
   viaje?: Viaje | null
+  /**
+   * The ronda's contract, drawn on the felt (the second redesign): large in
+   * the middle while nobody is down — the goal of the ronda is the first
+   * thing on the table. Once grupos fill it, the menu's pill carries it.
+   */
+  contrato?: { readonly ronda: number; readonly de: number; readonly nombre: string }
   /** When given, a button in the info strip opens the whole descarte. */
   onVerDescarte?: () => void
   /** When given, the relato line opens the ronda's whole story. */
@@ -1065,7 +1089,7 @@ export function Mesa({
   return (
     <div
       className={cn(
-        'cancha relative h-full w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#2b211c_0%,#15100d_60%,#0b0908_100%)]',
+        'cancha sala relative h-full w-full overflow-hidden',
         lados && 'con-lados',
       )}
       onClick={
@@ -1110,7 +1134,6 @@ export function Mesa({
           and three land at a size worth looking at.
         */}
         <div ref={carril} className="carril-mesa absolute">
-
           <div
             className="grupos-en-mesa relative"
             style={
@@ -1122,7 +1145,14 @@ export function Mesa({
             }
           >
             {enMesa.length === 0 ? (
-              <span className="sr-only">Nadie se ha bajado todavía.</span>
+              // The ronda's goal on the felt while it is empty (the second
+              // redesign): it takes no room from any grupo, because there is
+              // none yet, and the first bajada clears it.
+              contrato ? (
+                <ContratoEnLaMesa key={contrato.ronda} contrato={contrato} />
+              ) : (
+                <span className="sr-only">Nadie se ha bajado todavía.</span>
+              )
             ) : (
               enMesa.map(({ grupo, seat, grupoIndex }) => (
                 <GrupoEnMesa
@@ -1172,7 +1202,7 @@ export function Mesa({
         data-destino={asiento}
         className="zona-mano absolute inset-x-0 bottom-0 flex items-end gap-[2.5cqw] px-[2.5cqw] pb-[1.5cqh]"
       >
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="pilas-mano flex shrink-0 flex-col items-end gap-1">
           {onVerDescarte && state.descarte.length > 0 && (
             <button
               type="button"
@@ -1190,7 +1220,7 @@ export function Mesa({
           <Pilas state={state} onRobar={onRobar} />
         </div>
 
-        <div ref={columnaDeMano} className="flex min-w-0 flex-1 justify-center">
+        <div ref={columnaDeMano} className="columna-mano flex min-w-0 flex-1 justify-center">
           {/*
             The cards alone decide where the hand sits. The line above hangs
             from their top-left corner and may run past their right edge, so
@@ -1200,7 +1230,7 @@ export function Mesa({
           */}
           <div ref={bloqueDeMano} className="relative flex max-w-full min-w-0 flex-col">
             <div
-              className="absolute bottom-full left-0 w-max max-w-[calc(100cqw-2rem)]"
+              className="cabecera-mano absolute bottom-full left-0 w-max max-w-[calc(100cqw-2rem)]"
               style={anchoSobreLaMano ? { maxWidth: anchoSobreLaMano } : undefined}
             >
             <Mano
@@ -1226,8 +1256,26 @@ export function Mesa({
           </div>
         </div>
 
-        {acciones && <div className="shrink-0">{acciones}</div>}
+        {/* Under the right thumb lying down; a row under the hand upright (globals.css). */}
+        {acciones && <div className="acciones-turno shrink-0">{acciones}</div>}
       </div>
+    </div>
+  )
+}
+
+/**
+ * The ronda's goal as a card on the felt, while the mesa is empty: which
+ * ronda, and what it takes to get down. Keyed by the ronda, so each one
+ * lands on the table as it is dealt.
+ */
+function ContratoEnLaMesa({ contrato }: { contrato: NonNullable<Parameters<typeof Mesa>[0]['contrato']> }) {
+  return (
+    <div className="contrato-entra pointer-events-none flex flex-col items-center gap-[0.35rem] rounded-2xl border border-white/10 bg-black/25 px-[1.4em] py-[0.9em] text-center shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)] backdrop-blur-[1px]">
+      <span className="text-[calc(var(--texto-mesa)*0.95)] font-semibold text-tinta-tenue tabular-nums">
+        Ronda {contrato.ronda} de {contrato.de}
+      </span>
+      <span className="titulo text-[clamp(1.5rem,9cqh,2.5rem)] text-tinta">{contrato.nombre}</span>
+      <span className="text-[calc(var(--texto-mesa)*0.9)] text-tinta-tenue">para bajarse</span>
     </div>
   )
 }

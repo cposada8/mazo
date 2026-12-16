@@ -25,7 +25,7 @@
 
 import { CircleHelp, X } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Carta, CartaBocaAbajo } from '@/components/carta'
+import { Carta, CartaBocaAbajo, describirCarta } from '@/components/carta'
 import { colorDeAsiento, iniciales } from '@/components/mesa'
 import { ComoSeJuegaMentiroso } from '@/components/reglas-mentiroso'
 import { type Card, type Rank, isNormal, rankIndex } from '@/lib/engine'
@@ -229,7 +229,7 @@ export function MesaMentiroso({
 
   return (
     <main
-      className="text-tinta fixed inset-0 z-10 flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,oklch(0.26_0.03_250),oklch(0.13_0.02_260)_70%)]"
+      className="text-tinta fixed inset-0 z-10 flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] bg-[radial-gradient(ellipse_at_50%_35%,oklch(0.26_0.03_250),oklch(0.13_0.02_260)_70%)]"
       style={{
         ['--carta-md' as string]: 'clamp(3.5rem, 12dvh, 6.5rem)',
         ['--carta-sm' as string]: 'clamp(3rem, 12dvh, 6rem)',
@@ -333,7 +333,7 @@ export function MesaMentiroso({
             <button
               type="button"
               onClick={onMentiroso}
-              className="w-full max-w-[16rem] rounded-xl bg-red-600 px-6 py-[1.3dvh] text-lg font-bold tracking-wide text-white shadow-lg shadow-black/40 transition active:scale-95"
+              className="boton boton-rojo min-h-[max(3rem,6dvh)] w-full max-w-[16rem] text-lg font-extrabold tracking-wide"
             >
               ¡Mentiroso!
             </button>
@@ -451,11 +451,7 @@ export function MesaMentiroso({
   )
 }
 
-function describir(carta: Card): string {
-  if (!isNormal(carta)) return 'Comodín'
-  const PINTA = { spades: 'picas', hearts: 'corazones', diamonds: 'diamantes', clubs: 'tréboles' }
-  return `${carta.rank} de ${PINTA[carta.suit]}`
-}
+const describir = describirCarta
 
 /** Another seat at the table: who, how many cards, and what it last declared. */
 function Asiento({
@@ -1003,7 +999,7 @@ function Ganador({
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-6">
       <div className="bg-background text-foreground flex w-full max-w-xs flex-col items-center gap-4 rounded-xl border p-6 text-center">
-        <p className="text-muted-foreground text-xs tracking-widest uppercase">Fin de la partida</p>
+        <p className="rotulo">Fin de la partida</p>
         <p className="text-2xl font-semibold">
           {ganador === null ? 'Sin ganador' : ganador === yo ? '¡Ganaste!' : `Ganó ${nombres[ganador]}`}
         </p>
@@ -1020,7 +1016,7 @@ function Ganador({
               type="button"
               onClick={onOtra}
               autoFocus
-              className="bg-primary text-primary-foreground rounded-md px-4 py-2.5 text-sm font-medium"
+              className="boton"
             >
               Otra
             </button>

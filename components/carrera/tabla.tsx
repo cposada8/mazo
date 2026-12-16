@@ -120,6 +120,16 @@ export function TablaDeLlegada<I extends IntentoBase, M>({
                 <Fragment key={fila.indice}>
                   <tr
                     onClick={() => setAbierta(abiertaAqui ? null : fila.indice)}
+                    // Reachable by keyboard too (the audit, 2026-12): Tab to
+                    // the row, Enter or Space opens it. Keys on the star
+                    // inside are the star's own.
+                    tabIndex={0}
+                    onKeyDown={(evento) => {
+                      if (evento.target !== evento.currentTarget) return
+                      if (evento.key !== 'Enter' && evento.key !== ' ') return
+                      evento.preventDefault()
+                      setAbierta(abiertaAqui ? null : fila.indice)
+                    }}
                     aria-expanded={abiertaAqui}
                     className="hover:bg-accent/60 cursor-pointer"
                   >

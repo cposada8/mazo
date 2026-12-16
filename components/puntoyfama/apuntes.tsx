@@ -97,13 +97,10 @@ export function BotonDeNota({ abierta, onCambiar, conNota }: { abierta: boolean;
       onClick={onCambiar}
       aria-label={abierta ? 'Ocultar tu nota' : 'Mostrar tu nota'}
       aria-pressed={abierta}
-      className={cn(
-        'relative rounded-md p-1',
-        abierta ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground',
-      )}
+      className="boton-hud relative"
     >
-      <NotebookPen className="size-4" aria-hidden />
-      {conNota && !abierta && <span className="bg-foreground absolute top-0.5 right-0.5 size-1.5 rounded-full" aria-hidden />}
+      <NotebookPen className="size-[18px]" aria-hidden />
+      {conNota && !abierta && <span className="bg-foreground absolute top-1.5 right-1.5 size-2 rounded-full" aria-hidden />}
     </button>
   )
 }
@@ -155,8 +152,9 @@ export function NotaAlLado({
     <aside
       aria-label="Tu nota"
       className={cn(
-        'bg-card animate-in fade-in slide-in-from-right-2 flex max-w-44 shrink-0 flex-col rounded-md border',
-        angosta ? 'w-[32%]' : 'w-[38%]',
+        // Narrow (the owner, 2026-12): a column beside the guesses, never over them.
+        'bg-card animate-in fade-in slide-in-from-right-2 flex max-w-28 min-w-20 shrink-0 flex-col rounded-md border',
+        angosta ? 'w-[20%]' : 'w-[24%]',
       )}
     >
       {editando ? (
@@ -167,22 +165,22 @@ export function NotaAlLado({
             autoFocus
             placeholder={'1 o 2\n3 o 4'}
             aria-label="Escribe tu nota"
-            className="min-h-0 flex-1 resize-none rounded-t-md bg-transparent p-2 font-mono text-sm leading-snug outline-none"
+            className="min-h-0 flex-1 resize-none rounded-t-md bg-transparent p-1.5 font-mono text-xs leading-snug outline-none"
           />
-          <div className="flex gap-1 border-t p-1">
+          <div className="flex gap-0.5 border-t p-1">
             <button
               type="button"
               onClick={() => onEscribir('')}
               disabled={nota === ''}
               aria-label="Borrar la nota"
-              className="hover:bg-accent text-muted-foreground rounded p-1.5 disabled:opacity-30"
+              className="hover:bg-accent text-muted-foreground rounded p-1 disabled:opacity-30"
             >
               <Trash2 className="size-4" aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => setEditando(false)}
-              className="bg-primary text-primary-foreground flex-1 rounded px-2 py-1.5 text-xs font-semibold"
+              className="bg-primary text-primary-foreground flex-1 rounded px-1 py-1.5 text-xs font-semibold"
             >
               Listo
             </button>
@@ -193,10 +191,10 @@ export function NotaAlLado({
           type="button"
           onClick={() => setEditando(true)}
           aria-label="Editar tu nota"
-          className="flex min-h-0 flex-1 flex-col items-stretch gap-1 overflow-y-auto p-2 text-left"
+          className="flex min-h-0 flex-1 flex-col items-stretch gap-1 overflow-y-auto p-1.5 text-left"
         >
           {nota.trim() ? (
-            <span className="font-mono text-sm leading-snug break-words whitespace-pre-wrap">{nota}</span>
+            <span className="font-mono text-xs leading-snug break-words whitespace-pre-wrap">{nota}</span>
           ) : (
             <span className="text-muted-foreground text-xs">Toca para escribir lo que vas sabiendo.</span>
           )}
@@ -211,8 +209,8 @@ export function NotaAlLado({
 
 /** How a marked key looks on the pad. */
 export function estiloDeMarca(marca: Marca | undefined): string | undefined {
-  if (marca === 'esta') return 'bg-[oklch(0.52_0.15_255)] text-white hover:bg-[oklch(0.56_0.15_255)]'
-  if (marca === 'noesta') return 'bg-[oklch(0.3_0_0)] text-white/35 line-through hover:bg-[oklch(0.33_0_0)]'
+  if (marca === 'esta') return 'bg-[oklch(0.52_0.15_255)] text-white'
+  if (marca === 'noesta') return 'bg-[oklch(0.3_0_0)] text-white/35 line-through'
   return undefined
 }
 

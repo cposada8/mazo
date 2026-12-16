@@ -282,7 +282,7 @@ export function Tablero({
           historial — deal from the same deck as the table. */}
       <div
         className={cn(
-          'relative h-full bg-[#0b0908] pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
+          'sala relative h-full pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
           cartasOscuras && 'cartas-oscuras',
         )}
       >
@@ -301,6 +301,11 @@ export function Tablero({
           }
           guia={linea}
           viaje={juego.viaje}
+          contrato={{
+            ronda: partida.indiceContrato + 1,
+            de: partida.config.contratos.length,
+            nombre: ronda.contrato.nombre,
+          }}
           onVerDescarte={verDescarte ? () => setVerPila(true) : undefined}
           onVerHistorial={verHistorial ? () => setVerHistoria(true) : undefined}
           secciones={juego.secciones}
@@ -317,7 +322,11 @@ export function Tablero({
             // have explained, and the hint a new player needs is Phase 45's to
             // design — somewhere that is not this row.
             <div className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              {aviso && <span className="font-medium text-red-400">{aviso}</span>}
+              {aviso && (
+                <span className="font-medium text-red-400" role="alert">
+                  {aviso}
+                </span>
+              )}
               <Apartadas juego={juego} mano={ronda.mano} />
             </div>
           }
@@ -476,7 +485,7 @@ function MenuDePartida({
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-background max-h-full w-full max-w-md overflow-y-auto rounded-lg border p-4">
-        <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">
+        <p className="rotulo mb-2">
           {contrato} ·{' '}
           {partida.config.comodines ? 'con comodines' : 'sin comodines'} ·{' '}
           {partida.config.bajada === 'estricta' ? 'bajada estricta' : 'bajada libre'} ·{' '}
@@ -485,7 +494,7 @@ function MenuDePartida({
         <Marcador partida={partida} nombres={nombres} yo={partida.asiento} />
 
         <div className="mt-4 flex flex-col gap-2">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             Cuánto piensa un bot
             {!onSegundosBot && ' · lo decide el host'}
           </p>
@@ -516,14 +525,14 @@ function MenuDePartida({
             behind it — but the room you notice it in is this one, with the
             felt filling the screen.
           */}
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             Brillo del blanco
           </p>
           <ControlDeBlanco etiqueta="Brillo del blanco" className="px-1 py-1" />
         </div>
 
         <div className="mt-3 flex flex-col gap-2">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             La baraja
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -754,7 +763,7 @@ function PilaDeDescarte({
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-background max-h-full w-full max-w-md overflow-y-auto rounded-lg border p-4">
-        <p className="text-muted-foreground mb-3 text-xs tracking-wide uppercase">
+        <p className="rotulo mb-3">
           El descarte, de arriba hacia abajo · {cartas.length}
         </p>
         <div className="flex flex-wrap items-start gap-1.5">
@@ -805,7 +814,7 @@ function HistorialDeRonda({
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-background flex max-h-full w-full max-w-md flex-col rounded-lg border p-4">
-        <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">
+        <p className="rotulo mb-2">
           Lo que ha pasado · lo último primero
         </p>
         <ol className="min-h-0 flex-1 overflow-y-auto text-sm">
@@ -978,7 +987,7 @@ function Controles({ juego }: { juego: ReturnType<typeof useMesa> }) {
   // the escalera, and one button lays it down once it is one.
   if (ronda.contrato.escalera) {
     return (
-      <div className="flex w-24 flex-col gap-1.5">
+      <div className="controles flex w-24 flex-col gap-1.5">
         <Boton onClick={juego.bajarEscalera} disabled={!juego.escaleraLista} principal>
           Bajar escalera
         </Boton>
@@ -991,7 +1000,7 @@ function Controles({ juego }: { juego: ReturnType<typeof useMesa> }) {
   }
 
   return (
-    <div className="flex w-24 flex-col gap-1.5">
+    <div className="controles flex w-24 flex-col gap-1.5">
       {!juego.yaBajado && (
         <>
           <Boton onClick={juego.apartarGrupo} disabled={seleccionadas < 3}>
@@ -1035,7 +1044,10 @@ function Boton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'rounded-full px-3 py-[0.45rem] text-xs font-semibold shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-[opacity,transform] active:scale-95 disabled:shadow-none',
+        // The second redesign: a slab with a lip that goes down when pressed,
+        // like every button you commit with across Mazo; the colours are
+        // Carioca's own.
+        'min-h-[2.375rem] rounded-xl px-3 text-[0.8125rem] font-bold whitespace-nowrap transition-[transform,box-shadow] duration-75 enabled:active:translate-y-[2px] disabled:shadow-none',
         // The turn's moves are the one thing on the table meant to be
         // pressed, and they look it: amber and raised, like the chips of
         // the game rather than like a form's buttons (Phase 46).
@@ -1044,8 +1056,8 @@ function Boton({
         disabled
           ? 'bg-stone-900/70 text-tinta-tenue ring-1 ring-white/10'
           : principal
-            ? 'bg-linear-to-b from-amber-300 to-amber-500 text-amber-950'
-            : 'bg-stone-900/85 text-tinta ring-1 ring-white/15',
+            ? 'bg-linear-to-b from-amber-300 to-amber-500 text-amber-950 shadow-[0_3px_0_#92400e,0_6px_12px_-4px_rgba(0,0,0,0.6)] active:shadow-[0_1px_0_#92400e]'
+            : 'bg-stone-900/85 text-tinta ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,0.6)] active:shadow-[0_1px_0_rgba(0,0,0,0.6)]',
       )}
     >
       {children}
@@ -1115,10 +1127,10 @@ function FinDeRonda({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-xs tracking-wide uppercase">
+        <p className="rotulo">
           {resumen.contrato.nombre}
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight">
+        <h1 className="titulo text-4xl">
           {tablas
             ? 'Tablas: nadie ganó'
             : ganaste
@@ -1147,7 +1159,7 @@ function FinDeRonda({
           type="button"
           onClick={onSiguiente}
           autoFocus
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium"
+          className="boton"
         >
           {seAcabo ? 'Ver el resultado' : 'Siguiente reparto'}
         </button>
@@ -1222,10 +1234,10 @@ function MesaFinal({
     <CarasDeComodinProvider value={caras}>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-8">
         <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+          <p className="rotulo">
             {resumen.contrato.nombre}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="titulo text-3xl">
             {tablas
               ? 'Tablas: nadie ganó'
               : ganaste
@@ -1276,7 +1288,7 @@ function MesaFinal({
           type="button"
           onClick={onSeguir}
           autoFocus
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium"
+          className="boton"
         >
           Ver el puntaje
         </button>
@@ -1305,7 +1317,7 @@ function FinDePartida({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight">
+        <h1 className="titulo text-4xl">
           {ganaste ? '¡Ganaste!' : 'Se acabó'}
         </h1>
         <p className="text-muted-foreground">
@@ -1323,7 +1335,7 @@ function FinDePartida({
         <button
           type="button"
           onClick={onOtra}
-          className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-sm font-medium"
+          className="boton"
         >
           Otra partida
         </button>

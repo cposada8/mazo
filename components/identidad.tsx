@@ -153,6 +153,9 @@ export function AliasEditable() {
         </label>
         <input
           id="alias"
+          name="alias"
+          autoComplete="nickname"
+          spellCheck={false}
           autoFocus
           defaultValue={identidad.alias}
           onChange={(evento) => setBorrador(evento.target.value)}

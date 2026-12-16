@@ -17,7 +17,7 @@ export default function ReglasCamino() {
           <ChevronLeft className="size-4" aria-hidden />
           Mazo
         </Link>
-        <h1 className="text-4xl font-semibold tracking-tight">Cómo se juega</h1>
+        <h1 className="titulo text-4xl">Cómo se juega</h1>
         <p className="text-muted-foreground text-balance">
           Camino de palabras, en una pantalla. ¿Buscas otro juego?{' '}
           <Link href="/como-se-juega" className="text-foreground underline underline-offset-2">
@@ -28,7 +28,7 @@ export default function ReglasCamino() {
       </header>
       <ComoSeJuegaCamino />
       <footer className="mt-4 flex flex-col gap-3">
-        <Link href="/" className="bg-primary text-primary-foreground rounded-md px-4 py-3.5 text-center text-sm font-medium">
+        <Link href="/" className="boton text-center">
           Jugar
         </Link>
       </footer>
