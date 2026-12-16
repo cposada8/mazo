@@ -436,6 +436,7 @@
   .zona-mano {
     height: var(--zona-mano);
   }
+
   .linea-relato {
     bottom: var(--zona-mano);
     height: var(--linea-relato);
@@ -1066,4 +1067,65 @@
 .asiento-piensa { animation: asiento-piensa 1.6s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .contrato-entra, .asiento-piensa { animation: none !important; }
+}
+
+/*
+ * Carioca upright (phase 2 of the second redesign). One row held the piles,
+ * the hand and the turn's buttons, and upright that is not enough width:
+ * twelve cards next to the piles and a column of buttons were cut off on
+ * the right, and the buttons climbed onto the felt. So upright your side of
+ * the table is three rows — the piles in the bottom-left corner with your
+ * hand's heading beside them, the hand across the whole width, and the
+ * turn's buttons under it, where the thumb is. The room for the buttons is
+ * reserved always, so the hand never jumps when your turn begins. Lying
+ * down nothing changes: one row, buttons in a column on the right.
+ *
+ * Unlayered on purpose: these override the table's Tailwind utilities.
+ */
+@container (orientation: portrait) {
+  .cancha > * {
+    /* Thirteen cards — a full hand and the one just drawn — fit across the
+       screen with each corner showing (ajuste-de-mesa's tightest fan: 0.3
+       of a card's height per card, plus one whole card), instead of
+       scrolling off the right edge. */
+    --carta-md: clamp(3rem, min(25cqh, calc((100cqw - 2.5rem) / 4.33)), 6rem);
+    --zona-mano: calc(var(--carta-sm) + 1.9rem + var(--carta-md) * 1.16 + 2.625rem + 1.25rem + 1.5cqh);
+  }
+  .zona-mano {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "pilas ."
+      "mano mano"
+      "acciones acciones";
+    align-content: end;
+    row-gap: 0.5rem;
+    column-gap: 0.75rem;
+  }
+  .pilas-mano {
+    grid-area: pilas;
+    align-items: flex-start;
+  }
+  .columna-mano {
+    grid-area: mano;
+  }
+  .acciones-turno {
+    grid-area: acciones;
+    min-height: 2.625rem;
+  }
+  /* The hand's heading sits beside the piles, against the right edge. */
+  .cabecera-mano {
+    left: auto !important;
+    right: 0;
+    max-width: calc(100cqw - var(--carta-sm) * 1.65 - 2.5rem) !important;
+  }
+  .controles {
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+  }
+  .controles > * {
+    flex: 1 1 0;
+    max-width: 9rem;
+  }
 }

@@ -1202,7 +1202,7 @@ export function Mesa({
         data-destino={asiento}
         className="zona-mano absolute inset-x-0 bottom-0 flex items-end gap-[2.5cqw] px-[2.5cqw] pb-[1.5cqh]"
       >
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="pilas-mano flex shrink-0 flex-col items-end gap-1">
           {onVerDescarte && state.descarte.length > 0 && (
             <button
               type="button"
@@ -1220,7 +1220,7 @@ export function Mesa({
           <Pilas state={state} onRobar={onRobar} />
         </div>
 
-        <div ref={columnaDeMano} className="flex min-w-0 flex-1 justify-center">
+        <div ref={columnaDeMano} className="columna-mano flex min-w-0 flex-1 justify-center">
           {/*
             The cards alone decide where the hand sits. The line above hangs
             from their top-left corner and may run past their right edge, so
@@ -1230,7 +1230,7 @@ export function Mesa({
           */}
           <div ref={bloqueDeMano} className="relative flex max-w-full min-w-0 flex-col">
             <div
-              className="absolute bottom-full left-0 w-max max-w-[calc(100cqw-2rem)]"
+              className="cabecera-mano absolute bottom-full left-0 w-max max-w-[calc(100cqw-2rem)]"
               style={anchoSobreLaMano ? { maxWidth: anchoSobreLaMano } : undefined}
             >
             <Mano
@@ -1256,7 +1256,8 @@ export function Mesa({
           </div>
         </div>
 
-        {acciones && <div className="shrink-0">{acciones}</div>}
+        {/* Under the right thumb lying down; a row under the hand upright (globals.css). */}
+        {acciones && <div className="acciones-turno shrink-0">{acciones}</div>}
       </div>
     </div>
   )

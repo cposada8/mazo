@@ -987,7 +987,7 @@ function Controles({ juego }: { juego: ReturnType<typeof useMesa> }) {
   // the escalera, and one button lays it down once it is one.
   if (ronda.contrato.escalera) {
     return (
-      <div className="flex w-24 flex-col gap-1.5">
+      <div className="controles flex w-24 flex-col gap-1.5">
         <Boton onClick={juego.bajarEscalera} disabled={!juego.escaleraLista} principal>
           Bajar escalera
         </Boton>
@@ -1000,7 +1000,7 @@ function Controles({ juego }: { juego: ReturnType<typeof useMesa> }) {
   }
 
   return (
-    <div className="flex w-24 flex-col gap-1.5">
+    <div className="controles flex w-24 flex-col gap-1.5">
       {!juego.yaBajado && (
         <>
           <Boton onClick={juego.apartarGrupo} disabled={seleccionadas < 3}>
@@ -1044,7 +1044,10 @@ function Boton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'rounded-full px-3 py-[0.45rem] text-xs font-semibold shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-[opacity,transform] active:scale-95 disabled:shadow-none',
+        // The second redesign: a slab with a lip that goes down when pressed,
+        // like every button you commit with across Mazo; the colours are
+        // Carioca's own.
+        'min-h-[2.375rem] rounded-xl px-3 text-[0.8125rem] font-bold whitespace-nowrap transition-[transform,box-shadow] duration-75 enabled:active:translate-y-[2px] disabled:shadow-none',
         // The turn's moves are the one thing on the table meant to be
         // pressed, and they look it: amber and raised, like the chips of
         // the game rather than like a form's buttons (Phase 46).
@@ -1053,8 +1056,8 @@ function Boton({
         disabled
           ? 'bg-stone-900/70 text-tinta-tenue ring-1 ring-white/10'
           : principal
-            ? 'bg-linear-to-b from-amber-300 to-amber-500 text-amber-950'
-            : 'bg-stone-900/85 text-tinta ring-1 ring-white/15',
+            ? 'bg-linear-to-b from-amber-300 to-amber-500 text-amber-950 shadow-[0_3px_0_#92400e,0_6px_12px_-4px_rgba(0,0,0,0.6)] active:shadow-[0_1px_0_#92400e]'
+            : 'bg-stone-900/85 text-tinta ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,0.6)] active:shadow-[0_1px_0_rgba(0,0,0,0.6)]',
       )}
     >
       {children}
