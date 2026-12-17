@@ -55,3 +55,59 @@ export function nivelesDe(padres: readonly number[]): number[] {
   for (let i = 0; i < padres.length; i++) niveles.push(padres[i] === -1 ? 0 : niveles[padres[i]] + 1)
   return niveles
 }
+
+/**
+ * The search on a race's ladder with its players on it (the owner, after
+ * v2.16.1): the same search, told up to the goal exactly as `buscarCamino`'s,
+ * then carried on until it has met every word the players typed — so a walk
+ * that wandered farther than the goal still has each of its words in the
+ * drawing, in the ring of its true distance from the start.
+ *
+ * Of what the search met after the goal, only those words are kept, with
+ * the chain each was discovered through: the rest is thousands of words
+ * nobody needs. `corte` is how many words the plain search had found when
+ * it stopped; every word from there on is one of those extras.
+ */
+export function buscarConJugadores(
+  grafo: Grafo,
+  de: string,
+  a: string,
+  tambien: Iterable<string>,
+): Busqueda & { readonly corte: number } {
+  const pendientes = new Set([...tambien].filter((p) => p !== de && grafo.palabras.has(p)))
+  const palabras = [de]
+  const padres = [-1]
+  const indice = new Map([[de, 0]])
+  let meta: number | null = de === a ? 0 : null
+  let corte = meta === 0 ? 1 : 0
+  for (let cabeza = 0; cabeza < palabras.length && (meta === null || pendientes.size > 0); cabeza++) {
+    for (const vecina of grafo.vecinos(palabras[cabeza])) {
+      if (indice.has(vecina)) continue
+      indice.set(vecina, palabras.length)
+      palabras.push(vecina)
+      padres.push(cabeza)
+      pendientes.delete(vecina)
+      if (vecina === a && meta === null) {
+        meta = palabras.length - 1
+        corte = palabras.length
+      }
+    }
+  }
+  if (meta === null) corte = palabras.length
+  // Past the cut, keep the players' words and the chains they hang from.
+  const quedan = new Set<number>()
+  for (const p of tambien) {
+    for (let i = indice.get(p) ?? -1; i >= corte && !quedan.has(i); i = padres[i]) quedan.add(i)
+  }
+  const nuevo = new Map<number, number>()
+  for (let i = 0; i < corte; i++) nuevo.set(i, i)
+  const extras = [...quedan].sort((x, y) => x - y)
+  for (const i of extras) nuevo.set(i, nuevo.size)
+  return {
+    largo: grafo.largo,
+    palabras: [...palabras.slice(0, corte), ...extras.map((i) => palabras[i])],
+    padres: [...padres.slice(0, corte), ...extras.map((i) => nuevo.get(padres[i])!)],
+    meta,
+    corte,
+  }
+}

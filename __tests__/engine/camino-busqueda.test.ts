@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { caminoMasCorto, grafoDe } from '@/lib/engine/camino'
-import { buscarCamino, caminoEncontrado, nivelesDe } from '@/lib/engine/camino/busqueda'
+import { buscarCamino, buscarConJugadores, caminoEncontrado, nivelesDe } from '@/lib/engine/camino/busqueda'
 
 describe('buscarCamino (Phase 136)', () => {
   const grafo = grafoDe(4)
@@ -45,5 +45,42 @@ describe('buscarCamino (Phase 136)', () => {
     const b = buscarCamino(grafo, 'CASA', 'CASA')
     expect(b.meta).toBe(0)
     expect(caminoEncontrado(b)).toEqual(['CASA'])
+  })
+})
+
+describe('buscarConJugadores (after v2.16.1)', () => {
+  const grafo = grafoDe(4)
+
+  it('with no players, is the plain search', () => {
+    const plana = buscarCamino(grafo, 'CASA', 'MAMA')
+    const con = buscarConJugadores(grafo, 'CASA', 'MAMA', [])
+    expect(con.palabras).toEqual(plana.palabras)
+    expect(con.padres).toEqual(plana.padres)
+    expect(con.meta).toBe(plana.meta)
+    expect(con.corte).toBe(plana.palabras.length)
+  })
+
+  it('carries on past the goal to every word a player typed, keeping only those and their chains', () => {
+    const plana = buscarCamino(grafo, 'CASA', 'MAMA')
+    const niveles = nivelesDe(plana.padres)
+    // A word the plain search never met: farther from the start than the goal.
+    const lejos = [...grafo.palabras].find((p) => !plana.palabras.includes(p) && buscarCamino(grafo, 'CASA', p).meta !== null)!
+    const con = buscarConJugadores(grafo, 'CASA', 'MAMA', ['CASO', lejos])
+    expect(con.palabras.slice(0, con.corte)).toEqual(plana.palabras)
+    expect(con.palabras).toContain(lejos)
+    expect(con.palabras.length).toBeLessThan(con.corte + 10)
+    // Every extra hangs from a word before it, one letter apart, a level deeper.
+    const nivelesCon = nivelesDe(con.padres)
+    for (let i = con.corte; i < con.palabras.length; i++) {
+      expect(con.padres[i]).toBeLessThan(i)
+      expect(grafo.vecinos(con.palabras[con.padres[i]])).toContain(con.palabras[i])
+      expect(nivelesCon[i]).toBeGreaterThanOrEqual(niveles[plana.meta!])
+    }
+    expect(caminoEncontrado(con)).toEqual(caminoEncontrado(plana))
+  })
+
+  it('ignores a word that is not in the list', () => {
+    const con = buscarConJugadores(grafo, 'CASA', 'MAMA', ['QXQX'])
+    expect(con.palabras).toEqual(buscarCamino(grafo, 'CASA', 'MAMA').palabras)
   })
 })

@@ -33,6 +33,8 @@ export type BusquedaEnviada = {
   readonly padres: readonly number[]
   readonly meta: number | null
   readonly total: number
+  /** Words the plain search had found at the goal; past it, a race's players' words (after v2.16.1). */
+  readonly corte?: number
 }
 
 /** The search as the page holds it. */
@@ -46,6 +48,12 @@ export type Resultado = {
   readonly camino: readonly string[] | null
   /** Words of that length in the list. */
   readonly total: number
+  /**
+   * How many of `palabras` the search found: the rest (after v2.16.1) are
+   * words a race's players typed farther out than the goal, with the chains
+   * they were discovered through — drawn only as the players walk them.
+   */
+  readonly corte: number
 }
 
 /** From what the server sent to what the drawing reads. `hasta` names the goal when it was never found. */
@@ -64,13 +72,16 @@ export function leerBusqueda(cuerpo: BusquedaEnviada, hasta: string): Resultado 
     meta,
     camino: caminoEncontrado({ palabras, padres, meta }),
     total: cuerpo.total,
+    corte: Math.min(cuerpo.corte ?? palabras.length, palabras.length),
   }
 }
 
 /**
  * A player drawn over the search (Phase 144): every word they typed on the
- * ladder lights in their colour as the search discovers it, and the path
- * they ended with is drawn once the search is over.
+ * ladder lights in their colour as the search discovers it; once the search
+ * and its path are told, each player walks their words step by step (after
+ * v2.16.1) — back-steps leave what they undid dashed — and ends on the path
+ * they ended with.
  */
 export type JugadorEnBusqueda = {
   readonly nombre: string
@@ -135,6 +146,11 @@ const MIN_MS_POR_NIVEL = 800
 const MAX_MS_POR_NIVEL = 2600
 const PAUSA_ANTES_DEL_CAMINO = 600
 const MS_POR_PASO_DEL_CAMINO = 380
+/** After the path found, the players walk: a pause, then one step each per beat. */
+const PAUSA_ANTES_DE_JUGADORES = 700
+const MS_POR_MOVIDA = 520
+/** Each ring past the search's last, for the words only the players reached. */
+const BANDA_DE_JUGADORES = RADIO * 0.16
 /** A word just discovered grows in over this long. */
 const MS_DE_APARICION = 450
 /** Names are drawn when no more than this many words are on screen. */
@@ -280,18 +296,29 @@ function azar(i: number): number {
   return (h >>> 0) / 4294967296
 }
 
-export function disponerBusqueda(padres: readonly number[], niveles: readonly number[]): Disposicion {
+export function disponerBusqueda(
+  padres: readonly number[],
+  niveles: readonly number[],
+  corte: number = padres.length,
+): Disposicion {
   const n = padres.length
-  const ultimo = niveles[n - 1] ?? 0
-  // Each ring's outer edge: its area is its share of the words.
+  const hastaCorte = Math.max(1, Math.min(corte, n))
+  const ultimoDelCorte = niveles[hastaCorte - 1] ?? 0
+  const ultimo = Math.max(ultimoDelCorte, niveles[n - 1] ?? 0)
+  // Each ring's outer edge: its area is its share of the words the search found.
+  // Past it, the players' words get a band each, as narrow as a few words need.
   const radios: number[] = []
   let acumulado = 0
   for (let k = 0, i = 0; k <= ultimo; k++) {
-    while (i < n && niveles[i] === k) {
+    if (k > ultimoDelCorte) {
+      radios.push(radios[k - 1] + BANDA_DE_JUGADORES)
+      continue
+    }
+    while (i < hastaCorte && niveles[i] === k) {
       acumulado++
       i++
     }
-    radios.push(RADIO * Math.sqrt(acumulado / n))
+    radios.push(RADIO * Math.sqrt(acumulado / hastaCorte))
   }
   // Each word's slice of the circle is its share of its parent's, by the words below it.
   const debajo = new Int32Array(n).fill(1)
@@ -333,9 +360,11 @@ type Linea = {
   readonly total: number
   /** Each level's first word. */
   readonly inicioDeNivel: readonly number[]
+  /** When the players' first step is drawn; each next one MS_POR_MOVIDA later. */
+  readonly inicioJugadores: number
 }
 
-function lineaDeTiempo(niveles: readonly number[], largoDelCamino: number | null): Linea {
+function lineaDeTiempo(niveles: readonly number[], largoDelCamino: number | null, movidas = 0): Linea {
   const n = niveles.length
   const aparece = new Float64Array(n)
   const inicioDeNivel = [0]
@@ -356,7 +385,9 @@ function lineaDeTiempo(niveles: readonly number[], largoDelCamino: number | null
   if (largoDelCamino !== null) {
     for (let s = 1; s < largoDelCamino; s++) pasos.push(finBusqueda + PAUSA_ANTES_DEL_CAMINO + s * MS_POR_PASO_DEL_CAMINO)
   }
-  return { aparece, finBusqueda, pasos, total: (pasos.at(-1) ?? finBusqueda) + 400, inicioDeNivel }
+  const inicioJugadores = (pasos.at(-1) ?? finBusqueda) + PAUSA_ANTES_DE_JUGADORES
+  const total = movidas > 0 ? inicioJugadores + (movidas - 1) * MS_POR_MOVIDA + 600 : (pasos.at(-1) ?? finBusqueda) + 400
+  return { aparece, finBusqueda, pasos, total, inicioDeNivel, inicioJugadores }
 }
 
 /** How many words have appeared by `t`. */
@@ -394,22 +425,52 @@ export function BusquedaEnAccion({
   /** The players to draw over it (Phase 144): none in the panel's own search. */
   jugadores?: readonly JugadorEnBusqueda[]
 }) {
-  const { palabras, padres, niveles, meta, camino } = resultado
-  const n = palabras.length
+  const { palabras, padres, niveles, meta, camino, corte } = resultado
+  // What the search found; past `corte`, only words the players walked to.
+  const n = corte
   const indiceDe = useMemo(() => new Map(palabras.map((p, i) => [p, i] as const)), [palabras])
-  // Each player's words and path as indexes into the search; what it never reached is counted apart.
+  // Each player's words as indexes into the search, and their walk as states:
+  // after each step, the path they stood on and how many links they had drawn.
+  // A word the search does not hold (the list changed since) is counted apart.
   const sobre = useMemo(
     () =>
-      jugadores.map((j) => ({
-        ...j,
-        indices: j.palabras.map((p) => indiceDe.get(p)).filter((i): i is number => i !== undefined),
-        tramo: j.camino.map((p) => indiceDe.get(p) ?? -1),
-        fuera: j.palabras.filter((p) => !indiceDe.has(p)).length,
-      })),
+      jugadores.map((j) => {
+        const tramos: [number, number][] = []
+        let pila = [0]
+        const estados = [{ pila, tramos: 0 }]
+        for (const p of j.palabras) {
+          const i = indiceDe.get(p)
+          if (i === undefined) continue
+          const ya = pila.indexOf(i)
+          if (ya >= 0) pila = pila.slice(0, ya + 1)
+          else {
+            tramos.push([pila[pila.length - 1], i])
+            pila = [...pila, i]
+          }
+          estados.push({ pila, tramos: tramos.length })
+        }
+        return {
+          ...j,
+          indices: j.palabras.map((p) => indiceDe.get(p)).filter((i): i is number => i !== undefined),
+          tramos,
+          estados,
+          fuera: j.palabras.filter((p) => !indiceDe.has(p)).length,
+        }
+      }),
     [jugadores, indiceDe],
   )
-  const disposicion = useMemo(() => disponerBusqueda(padres, niveles), [padres, niveles])
-  const linea = useMemo(() => lineaDeTiempo(niveles, camino?.length ?? null), [niveles, camino])
+  const movidas = Math.max(0, ...sobre.map((j) => j.estados.length - 1))
+  const disposicion = useMemo(() => disponerBusqueda(padres, niveles, corte), [padres, niveles, corte])
+  const linea = useMemo(
+    () => lineaDeTiempo(niveles.slice(0, corte), camino?.length ?? null, movidas),
+    [niveles, corte, camino, movidas],
+  )
+  // How far the drawing must reach once the search is over: its last ring, or a player's farthest word.
+  const alcance = useMemo(() => {
+    let r = disposicion.radios[niveles[corte - 1] ?? 0] ?? RADIO
+    for (const j of sobre) for (const i of j.indices) r = Math.max(r, Math.hypot(disposicion.x[i], disposicion.y[i]) + RADIO * 0.04)
+    return r
+  }, [disposicion, niveles, corte, sobre])
   // The path's indexes, goal first.
   const indicesDelCamino = useMemo(() => {
     const lista: number[] = []
@@ -434,6 +495,15 @@ export function BusquedaEnAccion({
   const expandiendo = buscando && vistas < n ? padres[vistas] : null
   const pasosDibujados = linea.pasos.filter((p) => p <= t).length
   const terminado = t >= linea.total
+  // The players' walk: steps taken by now, each one's state, and the words each has stood on.
+  const caminando = movidas > 0 && t >= linea.inicioJugadores
+  const movidasHechas = caminando ? Math.min(movidas, Math.floor((t - linea.inicioJugadores) / MS_POR_MOVIDA) + 1) : 0
+  const andando = sobre.map((j) => {
+    const estado = j.estados[Math.min(movidasHechas, j.estados.length - 1)]
+    const pisadas = new Set<number>(estado.pila)
+    for (const [a, b] of j.tramos.slice(0, estado.tramos)) pisadas.add(a).add(b)
+    return { ...estado, pisadas, sigue: movidasHechas < j.estados.length - 1 }
+  })
 
   // The clock.
   useEffect(() => {
@@ -480,7 +550,7 @@ export function BusquedaEnAccion({
   useEffect(() => {
     if (!siguiendo || tamano.ancho === 0) return
     const cam = camara.current
-    const radio = buscando ? disposicion.radios[Math.max(1, nivelActual)] ?? RADIO : RADIO
+    const radio = buscando ? disposicion.radios[Math.max(1, nivelActual)] ?? RADIO : alcance
     const objetivo = escalaPara(radio * 1.15)
     // Eased while it plays; at once when the slider moves it.
     const paso = cam.k === 0 || !tocando ? 1 : 0.12
@@ -561,7 +631,7 @@ export function BusquedaEnAccion({
     ctx.globalAlpha = 1
 
     // The chain of the word tapped, back to the start.
-    if (elegida !== null && elegida < vistas) {
+    if (elegida !== null && (elegida < vistas || andando.some((x) => x.pisadas.has(elegida)))) {
       ctx.strokeStyle = c.tinta
       ctx.lineWidth = 1.5
       ctx.beginPath()
@@ -574,37 +644,43 @@ export function BusquedaEnAccion({
       ctx.stroke()
     }
 
-    // The players (Phase 144): their paths once the search is over, under the one it found.
-    if (!buscando) {
+    // The players walking (after v2.16.1): each step drawn in turn, all at
+    // once; the links on the path they stand on solid, what they undid dashed.
+    if (caminando) {
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       sobre.forEach((j, cual) => {
-        ctx.strokeStyle = real(j.color)
-        ctx.lineWidth = 3
-        ctx.globalAlpha = 0.9
-        ctx.beginPath()
+        const { pila, tramos } = andando[cual]
+        const vivos = new Set(pila.slice(1).map((b, s) => `${pila[s]}>${b}`))
         // Side by side where two players share a step: each a little apart.
         const corrido = (cual - (sobre.length - 1) / 2) * 3
-        for (let s = 1; s < j.tramo.length; s++) {
-          const a = j.tramo[s - 1]
-          const b = j.tramo[s]
-          if (a < 0 || b < 0) continue
-          const [x0, y0] = enPantalla(a)
-          const [x1, y1] = enPantalla(b)
-          ctx.moveTo(x0 + corrido, y0 + corrido)
-          ctx.lineTo(x1 + corrido, y1 + corrido)
+        for (const vivo of [false, true]) {
+          ctx.strokeStyle = real(j.color)
+          ctx.lineWidth = vivo ? 3 : 1.5
+          ctx.globalAlpha = vivo ? 0.9 : 0.5
+          ctx.setLineDash(vivo ? [] : [4, 4])
+          ctx.beginPath()
+          for (const [a, b] of j.tramos.slice(0, tramos)) {
+            if (vivos.has(`${a}>${b}`) !== vivo) continue
+            const [x0, y0] = enPantalla(a)
+            const [x1, y1] = enPantalla(b)
+            ctx.moveTo(x0 + corrido, y0 + corrido)
+            ctx.lineTo(x1 + corrido, y1 + corrido)
+          }
+          ctx.stroke()
         }
-        ctx.stroke()
+        ctx.setLineDash([])
       })
       ctx.globalAlpha = 1
     }
-    // Every word a player typed, in their colour, as soon as the search finds it.
+    // Every word a player typed, in their colour, as soon as the search finds
+    // it — or, past the search, as soon as they walk to it.
     sobre.forEach((j, cual) => {
       ctx.fillStyle = real(j.color)
       ctx.strokeStyle = real(j.color)
       ctx.lineWidth = 2
       for (const i of j.indices) {
-        if (i >= vistas) continue
+        if (i >= vistas && !(caminando && andando[cual].pisadas.has(i))) continue
         const [px, py] = enPantalla(i)
         ctx.beginPath()
         // The first player fills the dot; the others ring it.
@@ -666,10 +742,27 @@ export function BusquedaEnAccion({
       punto(indicesDelCamino[s], VERDE, 4)
       nombre(indicesDelCamino[s], 'white', VERDE)
     }
-    if (!buscando) {
-      for (const j of sobre) {
-        for (const i of j.tramo) if (i > 0 && i !== meta) nombre(i, 'white', real(j.color))
-      }
+    if (caminando) {
+      sobre.forEach((j, cual) => {
+        const { pila, sigue } = andando[cual]
+        const aqui = pila[pila.length - 1]
+        // Where each one stands while they walk: a ring in their colour.
+        if (sigue) {
+          const [px, py] = enPantalla(aqui)
+          ctx.strokeStyle = real(j.color)
+          ctx.lineWidth = 2.5
+          ctx.beginPath()
+          ctx.arc(px, py, 9 + 3 * cual, 0, 2 * Math.PI)
+          ctx.stroke()
+          if (aqui > 0 && aqui !== meta) nombre(aqui, 'white', real(j.color), true)
+        }
+        for (const i of pila) if (i > 0 && i !== meta) nombre(i, 'white', real(j.color))
+      })
+      // Then the words they walked through and undid: their colour on the page's.
+      sobre.forEach((j, cual) => {
+        const { pila, pisadas } = andando[cual]
+        for (const i of pisadas) if (i > 0 && i !== meta && !pila.includes(i)) nombre(i, real(j.color), c.fondo)
+      })
     }
     if (expandiendo !== null) {
       const [px, py] = enPantalla(expandiendo)
@@ -680,7 +773,7 @@ export function BusquedaEnAccion({
       ctx.stroke()
       nombre(expandiendo, c.tinta, AMBAR, true)
     }
-    if (elegida !== null && elegida < vistas) {
+    if (elegida !== null && (elegida < vistas || andando.some((x) => x.pisadas.has(elegida)))) {
       punto(elegida, c.tinta, 5)
       nombre(elegida, c.fondo, c.tinta, true)
     }
@@ -735,7 +828,8 @@ export function BusquedaEnAccion({
     const cy = tamano.alto / 2 + cam.y
     let mejor = -1
     let distancia = 18 * 18
-    for (let i = 0; i < vistas; i++) {
+    const tocables = [...Array.from({ length: vistas }, (_, i) => i), ...andando.flatMap((a) => [...a.pisadas].filter((i) => i >= vistas))]
+    for (const i of tocables) {
       const dx = cx + disposicion.x[i] * cam.k - sx
       const dy = cy + disposicion.y[i] * cam.k - sy
       const d = dx * dx + dy * dy
@@ -927,10 +1021,15 @@ export function BusquedaEnAccion({
               </span>
             ))}
           </div>
+          <p className="text-muted-foreground">
+            Después del camino encontrado, cada uno recorre sus palabras paso a paso: la línea llena es el camino en
+            que va, la punteada lo que deshizo.{' '}
+            {palabras.length > corte &&
+              'Las palabras más lejos del inicio que la meta, a las que la búsqueda no llegó, aparecen cuando alguien pasa por ellas.'}
+          </p>
           {sobre.some((j) => j.fuera > 0) && (
             <p className="text-muted-foreground">
-              Algunas palabras que escribieron están más lejos del inicio que la meta: la búsqueda se detiene al
-              encontrarla y no llega a ellas, así que no se dibujan.
+              Algunas palabras que escribieron ya no están en el diccionario, así que no se dibujan.
             </p>
           )}
         </div>
@@ -967,7 +1066,7 @@ export function BusquedaEnAccion({
         </div>
       )}
 
-      {!buscando && <PalabrasPorNivel palabras={palabras} inicioDeNivel={linea.inicioDeNivel} alElegir={centrarEn} meta={meta} />}
+      {!buscando && <PalabrasPorNivel palabras={palabras.slice(0, corte)} inicioDeNivel={linea.inicioDeNivel} alElegir={centrarEn} meta={meta} />}
     </section>
   )
 }
