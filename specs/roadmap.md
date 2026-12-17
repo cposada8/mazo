@@ -5401,6 +5401,26 @@ On dev. No SQL.
 
 **Done.** Tested (`__tests__/app/escape.test.tsx`). On dev. No SQL.
 
+## Asked for after v2.16.1
+
+### Phase 154 — Every player's walk in the search ✅
+The owner: in «Ver la búsqueda», a player's path sometimes vanished — it
+went through words the search never reached, since it stops at the goal.
+«Quiero ver los caminos de todos… cómo cada participante transita por las
+palabras hasta llegar a la palabra destino.»
+- **The search goes on for the players** (`buscarConJugadores`): told up to
+  the goal exactly as before, then carried on until it has met every word
+  typed on that ladder that this seat may already see. Of what it met past
+  the goal only those words are sent, with the chain each hangs from.
+- **They sit in their true ring:** past the search's last ring, each level
+  gets a narrow band; the camera opens to the farthest word walked.
+- **Then they walk:** after the path found, every player chosen walks their
+  words step by step, all at once — solid on the path they stand on,
+  dashed what they undid, a ring where each one is, the words they undid
+  named in their colour. «Al final» shows it all.
+
+**Done.** Tested (`__tests__/engine/camino-busqueda.test.ts`). On dev. No SQL.
+
 ### Proposed, waiting for the owner's word
 - **Mentiroso:** whether it stays on the list.
 
