@@ -5421,6 +5421,28 @@ palabras hasta llegar a la palabra destino.»
 
 **Done.** Tested (`__tests__/engine/camino-busqueda.test.ts`). On dev. No SQL.
 
+### Phase 155 — The groups of words ✅
+The owner (2026-12-19): «poder encontrar todos los grupos de palabras que
+hay… escoja la longitud… el total de palabras… por diccionario… hacer y
+poder visualizar el bfs de todo… lo bonito acá es la visualización.»
+`/panel/camino/grupos`, behind the key.
+- **A length and a dictionary,** each dictionary's count on its button; the
+  server sends the chosen words, the page splits them (`lib/engine/camino/
+  grupos.ts`: `vecindario`, `recorrerGrupos`, `buscarDesde`).
+- **The map of every group:** each word a dot, each group a circle by its
+  words (`d3-hierarchy`'s packing), the biggest in the middle. Playing it is
+  the search over everything: from the seed, each group's words light in
+  the order found, laid out as a sunflower so its levels open as rings, then
+  the next group from the first word nobody visited. Green to violet by
+  level, never yellow; zoom names the words, a tap tells a word's group.
+- **The seed:** the first word alphabetically, or any written (the owner:
+  «mejor poder poner otra semilla»); it starts the map and walks its group.
+- **One group at a time** with «Buscar un camino»'s drawing, from a tapped
+  word, a written one, or «Otro grupo al azar» among the ones not seen yet.
+- **The list:** every group by size or by when found; the lonely words apart.
+
+**Done.** Tested (`__tests__/engine/camino-grupos.test.ts`). On dev. No SQL.
+
 ### Proposed, waiting for the owner's word
 - **Mentiroso:** whether it stays on the list.
 

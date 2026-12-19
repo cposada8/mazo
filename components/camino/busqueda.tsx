@@ -133,7 +133,7 @@ export function BusquedaDeEscalera({
 }
 
 /** The words the search is discovering right now. */
-const AZUL = 'oklch(0.62 0.15 250)'
+export const AZUL = 'oklch(0.62 0.15 250)'
 /** The word being expanded. */
 const AMBAR = 'oklch(0.75 0.15 75)'
 
@@ -420,10 +420,16 @@ function leerColores(elemento: HTMLElement): Colores {
 export function BusquedaEnAccion({
   resultado,
   jugadores = [],
+  final,
 }: {
   resultado: Resultado
   /** The players to draw over it (Phase 144): none in the panel's own search. */
   jugadores?: readonly JugadorEnBusqueda[]
+  /**
+   * What to say once it is over, when the search has no goal: a whole group
+   * walked from its seed («Los grupos», Phase 155).
+   */
+  final?: React.ReactNode
 }) {
   const { palabras, padres, niveles, meta, camino, corte } = resultado
   // What the search found; past `corte`, only words the players walked to.
@@ -889,6 +895,8 @@ export function BusquedaEnAccion({
               </>
             )}
           </>
+        ) : final !== undefined ? (
+          final
         ) : meta !== null ? (
           <>
             <strong className="font-mono">{resultado.a}</strong>{' '}
@@ -1010,7 +1018,7 @@ export function BusquedaEnAccion({
         </BotonIcono>
       </div>
 
-      <Leyenda />
+      <Leyenda conMeta={final === undefined} />
       {sobre.length > 0 && (
         <div className="flex flex-col gap-1 text-xs">
           <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -1078,7 +1086,7 @@ function cadenaDe(i: number, padres: readonly number[]): number[] {
   return cadena.reverse()
 }
 
-function Leyenda() {
+function Leyenda({ conMeta }: { conMeta: boolean }) {
   const muestra = (color: string, texto: string, redondo = true) => (
     <span className="flex items-center gap-1.5">
       <span className={cn('inline-block size-2.5', redondo && 'rounded-full')} style={{ background: color }} />
@@ -1091,7 +1099,7 @@ function Leyenda() {
       {muestra(AMBAR, 'Expandiendo')}
       {muestra(AZUL, 'Recién descubiertas', false)}
       {muestra('var(--muted-foreground)', 'Ya vistas', false)}
-      {muestra(VERDE, 'Meta y camino')}
+      {conMeta && muestra(VERDE, 'Meta y camino')}
     </div>
   )
 }
@@ -1173,7 +1181,7 @@ function Nivel({
   )
 }
 
-function BotonIcono({
+export function BotonIcono({
   etiqueta,
   activo,
   onClick,
