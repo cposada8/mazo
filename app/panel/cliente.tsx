@@ -140,6 +140,10 @@ export function Panel({
           Buscar un camino
           <span className="text-muted-foreground"> — la búsqueda en anchura entre dos palabras, paso a paso</span>
         </Link>
+        <Link href="/panel/camino/grupos" className="w-fit underline underline-offset-2">
+          Los grupos de palabras
+          <span className="text-muted-foreground"> — todas las palabras de un largo, en los grupos que el paso une</span>
+        </Link>
         <Link href="/panel/palabras" className="w-fit underline underline-offset-2">
           Las palabras
           <span className="text-muted-foreground"> — qué queda fuera del diccionario, y devolver o sacar una</span>

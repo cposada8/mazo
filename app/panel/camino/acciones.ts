@@ -55,3 +55,33 @@ export async function buscar(desde: string, hasta: string, diccionario: Dicciona
   const busqueda = buscarCamino(grafo, de, a)
   return { largo, palabras: busqueda.palabras.join(''), padres: [...busqueda.padres], meta: busqueda.meta, total: palabras.size }
 }
+
+export type RespuestaDeGrupos =
+  | { readonly mensaje: string }
+  | {
+      readonly largo: number
+      /** The dictionary's words, sorted, as one string: every word is `largo` letters. */
+      readonly palabras: string
+      /** How many words each dictionary holds at this length. */
+      readonly comunes: number
+      readonly completo: number
+    }
+
+/**
+ * «Los grupos» (Phase 155): every word of a length, from the dictionary
+ * chosen, for the page to split into groups itself. Behind the key like the
+ * search: with every group's words in hand, a race's ladder is easy.
+ */
+export async function palabrasDeGrupos(largo: number, diccionario: Diccionario): Promise<RespuestaDeGrupos> {
+  if (!claveCorrecta((await cookies()).get(COOKIE_DEL_PANEL)?.value)) {
+    return { mensaje: 'Hace falta la clave del panel.' }
+  }
+  if (!esLargoCamino(largo)) {
+    return { mensaje: `Las palabras deben tener ${LARGOS_CAMINO.join(', ').replace(/, (\d+)$/, ' o $1')} letras.` }
+  }
+  await alDiaConElDiccionario()
+  const comunes = aceptadasDe(largo)
+  const completo = (await grafoCompletoDe(largo)).palabras
+  const elegidas = diccionario === 'completo' ? completo : comunes
+  return { largo, palabras: [...elegidas].sort().join(''), comunes: comunes.size, completo: completo.size }
+}
